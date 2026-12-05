@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>A · Tokeny i stany</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;family=Source+Code+Pro&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#1a4d8f}
+h2{font-size:30px;line-height:1.2;margin:0 0 16px}
+h3{font-size:21px;margin:0 0 8px}
+@keyframes pulse{50%{opacity:.45}}
+</style>
+</helmet>
+<div style="font-family: 'Source Sans 3', system-ui, sans-serif; color: #16181d; font-size: 19px; line-height: 1.45; max-width: 1180px; margin: 0 auto; padding: 48px 24px 64px; display: flex; flex-direction: column; gap: 56px">
+  <header>
+    <p style="margin: 0; font-weight: 700; color: #1a4d8f">Propozycja A · Urzędowo-spokojna</p>
+    <h1 style="font-size: 44px; margin: 4px 0 8px; line-height: 1.1">Tokeny, warstwy treści i stany</h1>
+    <p style="margin: 0; max-width: 760px; color: #4a5260">Jeden krój, duży tekst bazowy (19 px), ostre krawędzie, brak cieni. Kolor tylko granatowy; żółty wyłącznie dla fokusu. Wszystkie pary tekst/tło spełniają WCAG AA.</p>
+  </header>
+
+  <section aria-labelledby="h-kol">
+    <h2 id="h-kol">Kolory (jasny / ciemny)</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px">
+      <sc-for list="{{colors}}" as="c" hint-placeholder-count="16">
+        <div style="display: flex; gap: 12px; align-items: center; border: 1px solid #a9b0bb; padding: 10px">
+          <span aria-hidden="true" style="{{c.sw}}"></span><span aria-hidden="true" style="{{c.swd}}"></span>
+          <div style="font-size: 15px; line-height: 1.3; min-width: 0"><strong style="font-size: 17px">{{c.name}}</strong><br><code style="font-family: 'Source Code Pro', monospace; font-size: 13px">{{c.v}} · {{c.hex}} / {{c.dark}}</code></div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-wyk">
+    <h2 id="h-wyk">Paleta wykresów</h2>
+    <p style="margin: 0 0 16px; color: #4a5260; max-width: 760px">Kolejność serii odporna na deuteranopię i protanopię (niebieski, pomarańcz, błękit, purpura). Każda seria ma też znacznik kształtu. Plan: jasna wypełnienie z obrysem albo linia przerywana. Wykonanie: kolor pełny.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px">
+      <sc-for list="{{series}}" as="s" hint-placeholder-count="5">
+        <div style="width: 180px; font-size: 15px">
+          <div style="display: flex; height: 56px"><span style="{{s.solid}}"></span><span style="{{s.plan}}"></span></div>
+          <p style="margin: 6px 0 0"><strong>{{s.mark}} {{s.name}}</strong><br><code style="font-family: 'Source Code Pro', monospace; font-size: 13px">{{s.hex}} · plan {{s.tint}}</code></p>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-typ" style="display: flex; flex-wrap: wrap; gap: 48px">
+    <div style="flex: 2 1 520px">
+      <h2 id="h-typ">Typografia: Source Sans 3</h2>
+      <sc-for list="{{type}}" as="t" hint-placeholder-count="7">
+        <div style="display: flex; gap: 20px; align-items: baseline; border-bottom: 1px solid #e1e4e9; padding: 6px 0">
+          <code style="font-family: 'Source Code Pro', monospace; font-size: 13px; width: 150px; flex: none; color: #4a5260">{{t.tok}}</code>
+          <span style="{{t.style}}">{{t.sample}}</span>
+        </div>
+      </sc-for>
+      <p style="margin: 12px 0 0; font-size: 16px; color: #4a5260">Liczby: <code>font-variant-numeric: tabular-nums</code>, format „438,8 mld zł”, „18 000”, „23.11.2026”, minus typograficzny „−284”.</p>
+    </div>
+    <div style="flex: 1 1 300px">
+      <h2>Odstępy i kształt</h2>
+      <sc-for list="{{space}}" as="s" hint-placeholder-count="8">
+        <div style="display: flex; gap: 12px; align-items: center; font-size: 15px; padding: 3px 0"><code style="font-family: 'Source Code Pro', monospace; width: 110px">{{s.tok}}</code><span style="{{s.bar}}"></span><span>{{s.px}} px</span></div>
+      </sc-for>
+      <p style="margin: 16px 0 0; font-size: 16px">Zaokrąglenia: <strong>0</strong> wszędzie (wyjątek: kropki osi czasu).<br>Cienie: <strong>brak</strong>. Hierarchię budują obramowania 1–2 px i pas 8 px u góry kafla.<br>Fokus: 3 px żółty + 6 px ciemna obwódka.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-war">
+    <h2 id="h-war">Trzy warstwy treści</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+      <div style="border: 2px solid #16181d; padding: 18px"><p style="margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: .08em">FAKT · DANE URZĘDOWE</p><p style="margin: 0">Ramka ciągła, tło białe, bez etykiety ozdobnej. Głosowania, daty, kwoty wykonania.</p></div>
+      <div style="border: 2px dashed #8a5a00; background: #fffaf0; padding: 18px"><p style="margin: 0 0 6px"><strong style="font-size: 14px; letter-spacing: .08em; background: #8a5a00; color: #fff; padding: 2px 8px">PROGNOZA</strong></p><p style="margin: 0">Ramka przerywana, tło ciepłe, etykieta „Prognoza rządu, nie wykonanie”. OSR.</p></div>
+      <div style="border: 2px dotted #5b3f99; background: #f6f3fb; padding: 18px"><p style="margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: .08em; color: #5b3f99">TREŚĆ WYGENEROWANA AUTOMATYCZNIE</p><p style="margin: 0">Ramka kropkowana, fiolet, ikona, model i data generacji w stopce. Każda teza z numerem artykułu.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-st">
+    <h2 id="h-st">Stany</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px">
+      <div aria-busy="true" style="border: 1px solid #a9b0bb; padding: 18px">
+        <h3>Ładowanie listy</h3>
+        <p style="margin: 0 0 10px; font-size: 16px; color: #4a5260" role="status">Wczytywanie ustaw…</p>
+        <div style="display: flex; flex-direction: column; gap: 8px; animation: pulse 1.4s infinite"><span style="height: 14px; width: 30%; background: #e1e4e9"></span><span style="height: 20px; width: 92%; background: #e1e4e9"></span><span style="height: 20px; width: 70%; background: #e1e4e9"></span><span style="height: 24px; width: 50%; background: #e1e4e9"></span></div>
+      </div>
+      <div style="border: 1px solid #a9b0bb; padding: 18px">
+        <h3>Brak wyników</h3>
+        <p style="margin: 0 0 8px">Nie znaleźliśmy ustaw dla „akcyzaa” ze statusem <em>weto</em>.</p>
+        <ul style="margin: 0; padding-left: 22px; font-size: 17px"><li>Sprawdź pisownię.</li><li><a href="#">Wyczyść filtry statusu</a></li></ul>
+      </div>
+      <div role="alert" style="border: 4px solid #b0261c; padding: 14px 18px">
+        <h3 style="color: #b0261c">Błąd pobierania</h3>
+        <p style="margin: 0 0 8px">Nie udało się połączyć z API Sejmu. Pokazujemy dane z 04.12.2026 03:10.</p>
+        <button style="font: inherit; font-weight: 700; padding: 8px 16px; min-height: 44px; background: #1a4d8f; color: #fff; border: 0; cursor: pointer">Spróbuj ponownie</button>
+      </div>
+      <div style="border: 2px dashed #8a5a00; background: #fffaf0; padding: 18px">
+        <h3>Wpływ na budżet (OSR)</h3>
+        <p style="margin: 0">OSR niedostępny (projekt nierządowy albo brak oceny skutków).</p>
+      </div>
+      <div style="border: 2px dashed #8a5a00; background: #fffaf0; padding: 18px">
+        <h3>OSR z wartościami ujemnymi (druk 3137)</h3>
+        <p style="margin: 0; font-variant-numeric: tabular-nums">Dochody łącznie 2026–2036: <strong style="font-size: 24px">▼ −284</strong> mln zł</p>
+        <p style="margin: 4px 0 0; font-size: 16px; color: #4a5260">Znak „−”, strzałka ▼ i słowo „mniej” w opisie: znaczenie bez koloru.</p>
+      </div>
+      <div style="border: 2px dotted #5b3f99; background: #f6f3fb; padding: 18px">
+        <h3 style="color: #5b3f99">Analiza AI · wkrótce</h3>
+        <p style="margin: 0">Streszczenie prostym językiem pojawi się w kolejnej wersji.</p>
+      </div>
+      <div style="background: #f4f5f7; border: 2px solid #16181d; padding: 14px 18px">
+        <h3>Dane częściowe (budżet)</h3>
+        <p style="margin: 0">Wykonanie do końca września 2026. Miesiące X–XII na wykresie zakreskowane jako „brak danych”.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-exp">
+    <h2 id="h-exp">Eksport: zmienne CSS (do motywu astryx)</h2>
+    <pre style="margin: 0; background: #16181d; color: #eef1f5; padding: 20px; overflow-x: auto; font-family: 'Source Code Pro', monospace; font-size: 14px; line-height: 1.55">{{css}}</pre>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = [
+      ['Tło', 'bg', '#ffffff', '#0f1318'], ['Powierzchnia', 'surface', '#f4f5f7', '#1a2029'], ['Tekst główny', 'text', '#16181d', '#eef1f5'], ['Tekst drugorzędny', 'text-2', '#4a5260', '#b4bcc8'],
+      ['Akcent / link', 'accent', '#1a4d8f', '#8db8f0'], ['Akcent mocny (nagłówek)', 'accent-strong', '#0e2f5a', '#0a1626'], ['Obramowanie', 'border', '#a9b0bb', '#4a5463'], ['Fokus', 'focus', '#f2b705', '#f2b705'],
+      ['Informacja', 'info', '#1a4d8f', '#8db8f0'], ['Ostrzeżenie', 'warning', '#8a5a00', '#f0b44c'], ['Sukces', 'success', '#276b3c', '#7fcf98'], ['Błąd', 'error', '#b0261c', '#ff8a80'],
+      ['Prognoza (OSR)', 'forecast', '#8a5a00', '#f0b44c'], ['Prognoza tło', 'forecast-bg', '#fffaf0', '#2a2214'], ['AI', 'ai', '#5b3f99', '#c4b0f2'], ['AI tło', 'ai-bg', '#f6f3fb', '#211b2e']
+    ];
+    const sw = (h) => 'width: 36px; height: 36px; flex: none; background: ' + h + '; border: 1px solid #16181d';
+    const colors = C.map(([name, k, hex, dark]) => ({ name, v: '--prp-' + k, hex, dark, sw: sw(hex), swd: sw(dark) }));
+    const S = [['Seria 1 (dochody)', '#1a4d8f', '#dfe7f2', '●'], ['Seria 2 (wydatki)', '#b86200', '#f6e3cc', '■'], ['Seria 3', '#3d8fc9', '#dcebf6', '▲'], ['Seria 4', '#a2467f', '#f2dfea', '◆'], ['Neutralna / pozostałe', '#6b7480', '#e6e8ec', '○']];
+    const series = S.map(([name, hex, tint, mark]) => ({ name, hex, tint, mark, solid: 'flex: 1; background: ' + hex, plan: 'flex: 1; background: ' + tint + '; border: 2px dashed ' + hex }));
+    const T = [['display / 44', 'font-size:44px;font-weight:700;line-height:1.1', 'Budżet państwa'], ['h1 / 40', 'font-size:40px;font-weight:700;line-height:1.15', 'Druk 3136'], ['h2 / 30', 'font-size:30px;font-weight:700', 'Przebieg prac'], ['h3 / 21', 'font-size:21px;font-weight:700', 'Zmieniane ustawy'], ['body / 19', 'font-size:19px', 'Sejm uchwalił ustawę 22.10.2026.'], ['small / 16', 'font-size:16px', 'źródło: Sejm / ELI / MF'], ['caption / 14 caps', 'font-size:14px;font-weight:700;letter-spacing:.08em', 'PROGNOZA']];
+    const type = T.map(([tok, style, sample]) => ({ tok, style, sample }));
+    const space = [4, 8, 12, 16, 24, 32, 48, 64].map((px, i) => ({ tok: '--prp-space-' + (i + 1), px, bar: 'height: 12px; width: ' + px * 2 + 'px; background: #1a4d8f' }));
+    const css = ':root {\n' + C.map(([, k, h]) => '  --prp-' + k + ': ' + h + ';').join('\n') + '\n' + S.map(([, h, t], i) => '  --prp-chart-' + (i + 1) + ': ' + h + ';  --prp-chart-' + (i + 1) + '-plan: ' + t + ';').join('\n') +
+      "\n  --prp-font-sans: 'Source Sans 3', system-ui, sans-serif;\n  --prp-font-size: 19px;  /* 14 16 19 21 30 40 44 */\n  --prp-radius: 0;\n  --prp-shadow: none;\n  --prp-focus-ring: 0 0 0 3px #f2b705, 0 0 0 6px #16181d;\n}\n[data-theme=dark] {\n" + C.map(([, k, , d]) => '  --prp-' + k + ': ' + d + ';').join('\n') + '\n}';
+    return { colors, series, type, space, css };
+  }
+}
+</script>
+</body>
+</html>

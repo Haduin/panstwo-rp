@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>A · Lista ustaw</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#1a4d8f;text-underline-offset:3px}a:hover{color:#0e2f5a;text-decoration-thickness:3px}
+:focus-visible{outline:3px solid #f2b705;outline-offset:0;box-shadow:0 0 0 6px #16181d}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+</helmet>
+<div style="font-family: 'Source Sans 3', system-ui, sans-serif; color: #16181d; font-size: 19px; line-height: 1.45; min-height: 100vh">
+  <header style="background: #0e2f5a; color: #fff; border-bottom: 8px solid #1a4d8f">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px">
+      <a href="Main.dc.html" style="color: #fff; text-decoration: none; font-weight: 700; font-size: 26px; display: flex; align-items: center; gap: 10px">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" fill="none" stroke="#fff" stroke-width="2"></rect><path d="M6 19h14M8 10v7M13 10v7M18 10v7M5 9l8-4 8 4" fill="none" stroke="#fff" stroke-width="2"></path></svg>
+        Państwo RP
+      </a>
+      <nav aria-label="Główna" style="display: flex; gap: 28px; font-size: 19px; font-weight: 600">
+        <a href="Main.dc.html" aria-current="page" style="color: #fff; text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px">Ustawy</a>
+        <a href="A-Budzet.dc.html" style="color: #fff">Budżet 2026</a>
+      </nav>
+    </div>
+  </header>
+  <div style="max-width: 1120px; margin: 0 auto; padding: 0 24px 64px">
+    <p style="margin: 0; padding: 10px 0; border-bottom: 1px solid #a9b0bb; font-size: 16px; color: #4a5260"><strong style="display: inline-block; background: #1a4d8f; color: #fff; padding: 0 8px; margin-right: 8px; font-size: 14px; letter-spacing: .04em">POC</strong>Wersja próbna. Dane z API Sejmu i ELI, bez porady prawnej.</p>
+
+    <h1 style="font-size: 44px; line-height: 1.1; margin: 40px 0 8px">Ustawy i projekty ustaw 2026</h1>
+    <p style="margin: 0 0 28px; color: #4a5260; max-width: 720px">Co jest w toku w Sejmie, co podpisał Prezydent i od kiedy obowiązuje. Kliknij rekord, żeby zobaczyć przebieg prac, zmieniane ustawy i skutki dla budżetu.</p>
+
+    <div role="tablist" aria-label="Rodzaj rekordu" style="display: flex; gap: 4px; border-bottom: 1px solid #a9b0bb">
+      <button role="tab" aria-selected="{{isProj}}" onClick="{{showProj}}" style="{{tabProj}}">Projekty ustaw <span style="font-weight: 400">(213)</span></button>
+      <button role="tab" aria-selected="{{isLaw}}" onClick="{{showLaw}}" style="{{tabLaw}}">Ustawy <span style="font-weight: 400">(96)</span></button>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 32px; margin-top: 28px">
+      <aside style="flex: 1 1 240px; max-width: 280px">
+        <form role="search" onSubmit="{{noop}}" style="margin-bottom: 28px">
+          <label for="q" style="display: block; font-weight: 700; margin-bottom: 6px">Szukaj w tytułach</label>
+          <div style="display: flex">
+            <input id="q" type="search" placeholder="np. akcyza" style="flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border: 2px solid #16181d; border-right: 0; border-radius: 0">
+            <button type="submit" aria-label="Szukaj" style="width: 48px; background: #1a4d8f; border: 2px solid #1a4d8f; color: #fff; cursor: pointer">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#fff" stroke-width="2.5"></circle><path d="M13 13l5 5" stroke="#fff" stroke-width="2.5"></path></svg>
+            </button>
+          </div>
+        </form>
+        <sc-if value="{{isProj}}" hint-placeholder-val="{{ true }}">
+          <fieldset style="border: 0; padding: 0; margin: 0">
+            <legend style="font-weight: 700; margin-bottom: 8px">Status projektu</legend>
+            <sc-for list="{{statuses}}" as="s" hint-placeholder-count="7">
+              <label style="display: flex; align-items: center; gap: 10px; padding: 6px 0; cursor: pointer">
+                <input type="checkbox" checked="{{s.on}}" style="width: 24px; height: 24px; margin: 0; accent-color: #1a4d8f">
+                <span style="flex: 1">{{s.label}}</span>
+                <span style="font-variant-numeric: tabular-nums; color: #4a5260">{{s.n}}</span>
+              </label>
+            </sc-for>
+          </fieldset>
+        </sc-if>
+        <sc-if value="{{isLaw}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 16px; color: #4a5260">Ustawy podpisane przez Prezydenta w 2026 r. Etykieta mówi, czy już obowiązują.</p>
+        </sc-if>
+      </aside>
+
+      <section aria-label="Wyniki" style="flex: 999 1 560px; min-width: 0">
+        <p style="margin: 0 0 8px; color: #4a5260; font-size: 16px">{{countLine}}</p>
+        <ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid #a9b0bb">
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+            <li style="border-bottom: 1px solid #a9b0bb; padding: 18px 0; display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 16px; color: #4a5260">
+                <span style="font-weight: 700; color: #16181d">druk {{r.druk}}</span>
+                <span>projekt {{r.who}}</span>
+                <span>{{r.dates}}</span>
+              </div>
+              <a href="A-Ustawa.dc.html" class="clamp" title="{{r.title}}" style="font-size: 21px; font-weight: 700; line-height: 1.3">{{r.title}}</a>
+              <sc-if value="{{r.proj}}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 15px">
+                  <ol aria-label="Etap: {{r.status}}" style="display: flex; list-style: none; margin: 0; padding: 0; gap: 3px">
+                    <sc-for list="{{r.steps}}" as="s" hint-placeholder-count="3">
+                      <li style="{{s.style}}">{{s.mark}} {{s.label}}</li>
+                    </sc-for>
+                  </ol>
+                  <span><span style="color: #4a5260">Status:</span> <strong>{{r.status}}</strong></span>
+                </div>
+              </sc-if>
+              <sc-if value="{{r.law}}" hint-placeholder-val="{{ false }}">
+                <span style="{{r.tagStyle}}">{{r.tag}}</span>
+              </sc-if>
+            </li>
+          </sc-for>
+        </ul>
+        <nav aria-label="Strony" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 24px; font-size: 18px">
+          <a href="#" aria-current="page" style="min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: #1a4d8f; color: #fff; text-decoration: none; font-weight: 700">1</a>
+          <a href="#" style="min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center">2</a>
+          <a href="#" style="min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center">3</a>
+          <span aria-hidden="true" style="padding: 0 6px">…</span>
+          <a href="#" style="min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center">11</a>
+          <a href="#" style="height: 44px; display: inline-flex; align-items: center; padding: 0 10px; font-weight: 700">Następna strona ›</a>
+        </nav>
+        <p style="margin: 32px 0 0; font-size: 15px; color: #4a5260">Źródło: <a href="https://api.sejm.gov.pl/sejm/term10/processes">API Sejmu, procesy legislacyjne</a> · dane pobrane: 05.12.2026 03:12 · Makieta: rekordy poza drukami 3136, 3137 i 3245 oraz liczby przy statusach są przykładowe.</p>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (this.state && this.state.tab) || 'proj';
+    const base = 'font: inherit; font-weight: 700; padding: 12px 20px; min-height: 48px; cursor: pointer; border-radius: 0; ';
+    const on = base + 'background: #fff; color: #16181d; border: 1px solid #a9b0bb; border-bottom: 1px solid #fff; margin-bottom: -1px';
+    const off = base + 'background: #f4f5f7; color: #1a4d8f; border: 1px solid transparent; text-decoration: underline';
+    const seg = {
+      done: 'padding: 2px 10px; background: #1a4d8f; color: #fff; border: 2px solid #1a4d8f',
+      now: 'padding: 2px 10px; background: #fff; color: #16181d; border: 3px solid #1a4d8f; font-weight: 700',
+      todo: 'padding: 2px 10px; background: #fff; color: #4a5260; border: 2px dashed #a9b0bb',
+      stop: 'padding: 2px 10px; background: #fff3d6; color: #6b4300; border: 3px solid #8a5a00; font-weight: 700'
+    };
+    const mk = { done: '✓', now: '●', todo: '○', stop: '■' };
+    const steps = (a) => ['Sejm', 'Senat', 'Prezydent'].map((label, i) => ({ label, mark: mk[a[i]], style: seg[a[i]] }));
+    const proj = [
+      { druk: '3245', who: 'rządowy', dates: 'wpłynął 14.10.2026 · uchwalony 20.11.2026', title: 'Rządowy projekt ustawy o zmianie ustawy o podatku od towarów i usług', status: 'u Prezydenta', steps: steps(['done', 'done', 'now']) },
+      { druk: '3301', who: 'poselski', dates: 'wpłynął 02.12.2026', title: 'Poselski projekt ustawy o zmianie ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych, ustawy o refundacji leków, środków spożywczych specjalnego przeznaczenia żywieniowego oraz wyrobów medycznych oraz niektórych innych ustaw', status: 'w Sejmie, I czytanie', steps: steps(['now', 'todo', 'todo']) },
+      { druk: '3260', who: 'rządowy', dates: 'wpłynął 30.09.2026 · uchwalony 28.11.2026', title: 'Rządowy projekt ustawy o zmianie ustawy – Prawo energetyczne oraz niektórych innych ustaw', status: 'w Senacie', steps: steps(['done', 'now', 'todo']) },
+      { druk: '3190', who: 'poselski', dates: 'wpłynął 11.09.2026 · uchwalony 10.10.2026', title: 'Poselski projekt ustawy o zmianie ustawy – Kodeks pracy', status: 'weto Prezydenta (04.11.2026)', steps: steps(['done', 'done', 'stop']) },
+      { druk: '3155', who: 'obywatelski', dates: 'wpłynął 21.08.2026 · uchwalony 26.09.2026', title: 'Obywatelski projekt ustawy o zmianie ustawy o systemie oświaty', status: 'skierowany do TK (15.10.2026)', steps: steps(['done', 'done', 'stop']) }
+    ].map((r) => ({ ...r, proj: true, law: false }));
+    const tagA = 'align-self: flex-start; font-size: 15px; font-weight: 700; padding: 2px 10px; ';
+    const laws = [
+      { druk: '3136', who: 'rządowy', dates: 'uchwalona 22.10.2026 · podpisana 18.11.2026', title: 'Ustawa o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych', tag: '◷ czeka na wejście w życie (od 1.01.2027)', tagStyle: tagA + 'border: 2px solid #4a5260; color: #16181d' },
+      { druk: '3137', who: 'rządowy', dates: 'uchwalona 31.10.2026 · podpisana 27.11.2026', title: 'Ustawa o zmianie ustawy o podatku dochodowym od osób fizycznych, ustawy o podatku dochodowym od osób prawnych oraz ustawy o zryczałtowanym podatku dochodowym', tag: '◷ czeka na wejście w życie (od 1.01.2027)', tagStyle: tagA + 'border: 2px solid #4a5260; color: #16181d' },
+      { druk: '2980', who: 'rządowy', dates: 'uchwalona 24.07.2026 · podpisana 12.08.2026', title: 'Ustawa o zmianie ustawy o systemie ubezpieczeń społecznych', tag: '✓ obowiązuje od 1.10.2026', tagStyle: tagA + 'background: #1a4d8f; color: #fff; border: 2px solid #1a4d8f' }
+    ].map((r) => ({ ...r, proj: false, law: true }));
+    const statuses = [['w Sejmie', 168, true], ['uchwalony przez Sejm', 9, true], ['w Senacie', 6, true], ['u Prezydenta', 4, true], ['weto', 3, true], ['skierowany do TK', 1, true], ['odrzucony', 22, false]].map(([label, n, on]) => ({ label, n, on }));
+    return {
+      isProj: tab === 'proj', isLaw: tab === 'law',
+      tabProj: tab === 'proj' ? on : off, tabLaw: tab === 'law' ? on : off,
+      showProj: () => this.setState({ tab: 'proj' }), showLaw: () => this.setState({ tab: 'law' }),
+      noop: (e) => e.preventDefault(),
+      rows: tab === 'proj' ? proj : laws, statuses,
+      countLine: tab === 'proj' ? 'Wyniki 1–20 z 213 · sortowanie: ostatnia zmiana' : 'Wyniki 1–20 z 96 · sortowanie: data podpisu'
+    };
+  }
+}
+</script>
+</body>
+</html>

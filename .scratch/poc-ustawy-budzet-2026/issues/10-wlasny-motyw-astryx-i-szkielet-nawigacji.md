@@ -10,3 +10,4 @@
 - [ ] Układ stron i nawigacja zgodne ze zrzutami z 09; trasy przez TanStack Router.
 - [ ] Interfejs po polsku; dostępność: kontrast, obsługa klawiaturą, widoczny fokus.
 - [ ] Test Vitest: nawigacja między trzema ekranami działa.
+- [ ] Po każdym nowym komponencie i każdej sekcji: przegląd skillami Impeccable (`/impeccable audit`, potem `/impeccable polish` lub `adapt`) i Taste Skill (`design-taste-frontend`), poprawki do skutku (układ zgodny z `docs/design/propozycja-a/`, WCAG AA, klawiatura i fokus, responsywność od 360 px), zrzut z Playwright MCP w 1280 i 390 px.

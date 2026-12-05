@@ -22,6 +22,7 @@ import pl.panstworp.persistence.RawResponses
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.util.zip.ZipInputStream
 
 const val SEJM = "sejm"
 
@@ -55,6 +56,25 @@ class SejmImport(
         }
     }
 
+    /**
+     * Pobiera tekst projektu (załącznik `{nr}-ustawa.docx` druku) dla procesów bez adresu ELI; wywoływane po [derive].
+     * Druk bez takiego załącznika (część projektów poselskich) to nie błąd: projekt po prostu nie ma aktów przywołanych.
+     */
+    suspend fun fetchBillTexts(runId: Long, term: Int) {
+        // shortcut: każdy przebieg pobiera teksty wszystkich projektów od nowa; przyrostowo w zgłoszeniu 08 (harmonogram)
+        for (number in processes.numbersWithoutEli(term)) {
+            try {
+                val print = fetcher.fetch(runId, SEJM, "print/term$term/$number", "$baseUrl/sejm/term$term/prints/$number")
+                if (!print.json) throw SourceException("odpowiedź druku nie jest JSON-em: ${print.body.decodeToString().take(80)}")
+                val attachments = Json.parseToJsonElement(print.body.decodeToString()).jsonObject["attachments"] as? JsonArray
+                val docx = attachments.orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }.firstOrNull { it.endsWith("-ustawa.docx") } ?: continue
+                fetcher.fetch(runId, SEJM, billTextResource(term, number), "$baseUrl/sejm/term$term/prints/$number/$docx")
+            } catch (e: Exception) {
+                runs.addError(runId, "druk $number", "tekst projektu: ${e.message ?: e}")
+            }
+        }
+    }
+
     /** Wyprowadza procesy z aktywnością w [year] z najnowszych zapisanych odpowiedzi; zwraca ich liczbę. */
     fun derive(runId: Long?, term: Int, year: Int): Int {
         var count = 0
@@ -74,6 +94,7 @@ class SejmImport(
                         keyDates = keyDates(stages),
                         changedAt = json.str("changeDate")?.let { LocalDateTime.parse(it).atZone(WARSAW).toInstant() },
                         status = projectStatus(stages),
+                        eli = json.str("ELI"),
                     ),
                     stages,
                     stored.id,
@@ -106,6 +127,20 @@ class SejmImport(
     companion object {
         private val WARSAW = ZoneId.of("Europe/Warsaw")
         fun processResource(term: Int, number: String) = "process/term$term/$number"
+
+        /** Tekst projektu (DOCX) druku; z pustym [number] to prefiks dla całej kadencji. */
+        fun billTextResource(term: Int, number: String) = "bill-text/term$term/$number"
+
+        /** Tekst z `word/document.xml` archiwum DOCX, bez znaczników; akapity oddzielone nową linią. */
+        fun billText(docx: ByteArray): String {
+            val zip = ZipInputStream(docx.inputStream())
+            while (true) {
+                val entry = zip.nextEntry ?: error("DOCX bez word/document.xml")
+                if (entry.name == "word/document.xml") {
+                    return zip.readBytes().decodeToString().replace("</w:p>", "\n").replace(Regex("<[^>]+>"), "")
+                }
+            }
+        }
     }
 }
 

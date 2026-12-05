@@ -184,7 +184,7 @@
                 "tags": [
                     "processes"
                 ],
-                "summary": "Szczegóły procesu: drzewo etapów i wynik głosowania nad całością",
+                "summary": "Szczegóły procesu: drzewo etapów, wynik głosowania nad całością, ogłoszenie ustawy i akty zmieniane",
                 "operationId": "getProcess",
                 "parameters": [
                     {
@@ -305,7 +305,36 @@
                                                     "printNumber": null,
                                                     "children": []
                                                 }
-                                            ]
+                                            ],
+                                            "publication": {
+                                                "eli": "DU/2026/1540",
+                                                "title": "Ustawa z dnia 22 października 2026 r. o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+                                                "publishedIn": "Dz.U. 2026 poz. 1540",
+                                                "status": "obowiązujący",
+                                                "promulgatedOn": "2026-11-23",
+                                                "entryIntoForce": "2027-01-01",
+                                                "executiveActs": 0,
+                                                "tribunalRulings": 0,
+                                                "isapUrl": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20260001540"
+                                            },
+                                            "lawLabel": "awaiting_entry_into_force",
+                                            "amendedActs": [
+                                                {
+                                                    "act": {
+                                                        "eli": "DU/2009/11",
+                                                        "title": "Ustawa z dnia 6 grudnia 2008 r. o podatku akcyzowym",
+                                                        "publishedIn": "Dz.U. 2009 nr 3 poz. 11",
+                                                        "status": "akt posiada tekst jednolity",
+                                                        "promulgatedOn": "2009-01-12",
+                                                        "entryIntoForce": "2009-03-01",
+                                                        "executiveActs": 374,
+                                                        "tribunalRulings": 1,
+                                                        "isapUrl": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20090030011"
+                                                    },
+                                                    "entryIntoForce": "2027-01-01"
+                                                }
+                                            ],
+                                            "citedActs": []
                                         }
                                     }
                                 }
@@ -723,9 +752,91 @@
                     }
                 }
             },
+            "LegalActDto": {
+                "title": "LegalActDto",
+                "required": [
+                    "eli",
+                    "executiveActs",
+                    "title",
+                    "tribunalRulings"
+                ],
+                "type": "object",
+                "properties": {
+                    "eli": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "title": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "publishedIn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "status": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "promulgatedOn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "entryIntoForce": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "executiveActs": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "tribunalRulings": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "isapUrl": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "LawLabelDto": {
+                "title": "LawLabelDto",
+                "type": "string",
+                "enum": [
+                    "in_force",
+                    "awaiting_entry_into_force"
+                ]
+            },
+            "AmendedActDto": {
+                "title": "AmendedActDto",
+                "required": [
+                    "act"
+                ],
+                "type": "object",
+                "properties": {
+                    "act": {
+                        "$ref": "#/components/schemas/LegalActDto"
+                    },
+                    "entryIntoForce": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
             "ProcessDetail": {
                 "title": "ProcessDetail",
                 "required": [
+                    "amendedActs",
+                    "citedActs",
                     "process",
                     "stages"
                 ],
@@ -742,6 +853,26 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/StageDto"
+                        }
+                    },
+                    "publication": {
+                        "$ref": "#/components/schemas/LegalActDto"
+                    },
+                    "lawLabel": {
+                        "$ref": "#/components/schemas/LawLabelDto"
+                    },
+                    "amendedActs": {
+                        "title": "ArrayList<AmendedActDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AmendedActDto"
+                        }
+                    },
+                    "citedActs": {
+                        "title": "ArrayList<LegalActDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LegalActDto"
                         }
                     }
                 }

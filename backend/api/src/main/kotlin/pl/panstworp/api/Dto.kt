@@ -102,6 +102,8 @@ data class AmendedActDto(val act: LegalActDto, val entryIntoForce: String?)
 /**
  * Szczegóły procesu: dane z listy, drzewo etapów i wynik głosowania nad całością (III czytanie).
  * Dla ustawy ogłoszonej: dane ogłoszenia z ELI (`publication`), etykieta (`lawLabel`) i akty zmieniane.
+ * Dla projektu bez adresu ELI: akty przywołane w tekście projektu (`citedActs`), niepotwierdzone w ELI,
+ * zawsze rozłączne z aktami zmienianymi.
  */
 @Serializable
 data class ProcessDetail(
@@ -111,6 +113,7 @@ data class ProcessDetail(
     @EncodeDefault(NEVER) val publication: LegalActDto? = null,
     @EncodeDefault(NEVER) val lawLabel: LawLabelDto? = null,
     val amendedActs: List<AmendedActDto>,
+    val citedActs: List<LegalActDto>,
 )
 
 @Serializable
@@ -161,6 +164,7 @@ fun StoredProcessDetail.toDto(today: LocalDate): ProcessDetail {
         publication = publication?.toDto(),
         lawLabel = publication?.let { lawLabel(entryDates, today) }?.let { LawLabelDto.valueOf(it.name) },
         amendedActs = amendments.map { AmendedActDto(it.act.toDto(), it.entryIntoForce?.toString()) },
+        citedActs = citedActs.map { it.toDto() },
     )
 }
 

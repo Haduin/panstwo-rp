@@ -91,3 +91,10 @@ internal object AmendmentTable : Table("amendment") {
     val entryIntoForce = date("entry_into_force").nullable()
     override val primaryKey = PrimaryKey(term, number, eli)
 }
+
+internal object CitationTable : Table("citation") {
+    val term = integer("term")
+    val number = text("number")
+    val eli = text("eli")
+    override val primaryKey = PrimaryKey(term, number, eli)
+}

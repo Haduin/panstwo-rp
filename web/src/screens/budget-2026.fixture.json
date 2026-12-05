@@ -1,0 +1,336 @@
+{
+ "year": 2026,
+ "latestMonth": 9,
+ "summary": {
+  "month": 9,
+  "revenue": {
+   "planAfterChanges": 647200000000.0,
+   "executed": 438818836230.0
+  },
+  "expenditure": {
+   "planAfterChanges": 918940000000.0,
+   "executed": 611027555790.0
+  },
+  "deficit": {
+   "planAfterChanges": -271740000000.0,
+   "executed": -172208719560.0
+  }
+ },
+ "months": [
+  {
+   "month": 1,
+   "revenue": {
+    "planAfterChanges": 0.0,
+    "executed": 52100000000.0
+   },
+   "expenditure": {
+    "planAfterChanges": 0.0,
+    "executed": 70200000000.0
+   },
+   "deficit": {
+    "planAfterChanges": 0.0,
+    "executed": -18100000000.0
+   }
+  },
+  {
+   "month": 2,
+   "revenue": {
+    "planAfterChanges": 0.0,
+    "executed": 98400000000.0
+   },
+   "expenditure": {
+    "planAfterChanges": 0.0,
+    "executed": 135600000000.0
+   },
+   "deficit": {
+    "planAfterChanges": 0.0,
+    "executed": -37200000000.0
+   }
+  },
+  {
+   "month": 3,
+   "revenue": {
+    "planAfterChanges": 0.0,
+    "executed": 140900000000.0
+   },
+   "expenditure": {
+    "planAfterChanges": 0.0,
+    "executed": 205100000000.0
+   },
+   "deficit": {
+    "planAfterChanges": 0.0,
+    "executed": -64200000000.0
+   }
+  },
+  {
+   "month": 4,
+   "revenue": {
+    "planAfterChanges": 647200000000.0,
+    "executed": 196000000000.0
+   },
+   "expenditure": {
+    "planAfterChanges": 918940000000.0,
+    "executed": 270400000000.0
+   },
+   "deficit": {
+    "planAfterChanges": -271740000000.0,
+    "executed": -74400000000.0
+   }
+  },
+  {
+   "month": 5,
+   "revenue": {
+    "planAfterChanges": 647200000000.0,
+    "executed": 245300000000.0
+   },
+   "expenditure": {
+    "planAfterChanges": 918940000000.0,
+    "executed": 335900000000.0
+   },
+   "deficit": {
+    "planAfterChanges": -271740000000.0,
+    "executed": -90600000000.0
+   }
+  },
+  {
+   "month": 6,
+   "revenue": {
+    "planAfterChanges": 647200000000.0,
+    "executed": 292700000000.0
+   },
+   "expenditure": {
+    "planAfterChanges": 918940000000.0,
+    "executed": 404800000000.0
+   },
+   "deficit": {
+    "planAfterChanges": -271740000000.0,
+    "executed": -112100000000.0
+   }
+  },
+  {
+   "month": 7,
+   "revenue": {
+    "planAfterChanges": 647200000000.0,
+    "executed": 343900000000.0
+   },
+   "expenditure": {
+    "planAfterChanges": 918940000000.0,
+    "executed": 470300000000.0
+   },
+   "deficit": {
+    "planAfterChanges": -271740000000.0,
+    "executed": -126400000000.0
+   }
+  },
+  {
+   "month": 8,
+   "revenue": {
+    "planAfterChanges": 647200000000.0,
+    "executed": 389500000000.0
+   },
+   "expenditure": {
+    "planAfterChanges": 918940000000.0,
+    "executed": 541200000000.0
+   },
+   "deficit": {
+    "planAfterChanges": -271740000000.0,
+    "executed": -151700000000.0
+   }
+  },
+  {
+   "month": 9,
+   "revenue": {
+    "planAfterChanges": 647200000000.0,
+    "executed": 438818836230.0
+   },
+   "expenditure": {
+    "planAfterChanges": 918940000000.0,
+    "executed": 611027555790.0
+   },
+   "deficit": {
+    "planAfterChanges": -271740000000.0,
+    "executed": -172208719560.0
+   }
+  }
+ ],
+ "revenueBySource": [
+  {
+   "code": "vat",
+   "name": "Podatek od towarów i usług (VAT)",
+   "amounts": {
+    "planAfterChanges": 341500000000.0,
+    "executed": 244086456720.0
+   }
+  },
+  {
+   "code": "other",
+   "name": "Pozostałe dochody",
+   "amounts": {
+    "planAfterChanges": 0.0,
+    "executed": 399250674.91
+   }
+  },
+  {
+   "code": "excise",
+   "name": "Podatek akcyzowy",
+   "amounts": {
+    "planAfterChanges": 92500000000.0,
+    "executed": 68100000000.0
+   }
+  },
+  {
+   "code": "cit",
+   "name": "Podatek dochodowy od osób prawnych (CIT)",
+   "amounts": {
+    "planAfterChanges": 63700000000.0,
+    "executed": 49200000000.0
+   }
+  },
+  {
+   "code": "pit",
+   "name": "Podatek dochodowy od osób fizycznych (PIT)",
+   "amounts": {
+    "planAfterChanges": 28800000000.0,
+    "executed": 16400000000.0
+   }
+  }
+ ],
+ "expenditureByDivision": [
+  {
+   "code": "753",
+   "name": "Obowiązkowe ubezpieczenia społeczne",
+   "amounts": {
+    "planAfterChanges": 190971660176.0,
+    "executed": 131873452937.41
+   }
+  },
+  {
+   "code": "757",
+   "name": "Obsługa długu publicznego",
+   "amounts": {
+    "planAfterChanges": 107500000000.0,
+    "executed": 79600000000.0
+   }
+  },
+  {
+   "code": "855",
+   "name": "Rodzina",
+   "amounts": {
+    "planAfterChanges": 103100000000.0,
+    "executed": 78400000000.0
+   }
+  },
+  {
+   "code": "752",
+   "name": "Obrona narodowa",
+   "amounts": {
+    "planAfterChanges": 108900000000.0,
+    "executed": 71900000000.0
+   }
+  },
+  {
+   "code": "758",
+   "name": "Różne rozliczenia",
+   "amounts": {
+    "planAfterChanges": 88800000000.0,
+    "executed": 46200000000.0
+   }
+  },
+  {
+   "code": "750",
+   "name": "Administracja publiczna",
+   "amounts": {
+    "planAfterChanges": 52900000000.0,
+    "executed": 37600000000.0
+   }
+  },
+  {
+   "code": "851",
+   "name": "Ochrona zdrowia",
+   "amounts": {
+    "planAfterChanges": 48600000000.0,
+    "executed": 35500000000.0
+   }
+  },
+  {
+   "code": "730",
+   "name": "Szkolnictwo wyższe i nauka",
+   "amounts": {
+    "planAfterChanges": 36200000000.0,
+    "executed": 27900000000.0
+   }
+  },
+  {
+   "code": "754",
+   "name": "Bezpieczeństwo publiczne i ochrona przeciwpożarowa",
+   "amounts": {
+    "planAfterChanges": 34500000000.0,
+    "executed": 24800000000.0
+   }
+  },
+  {
+   "code": "600",
+   "name": "Transport i łączność",
+   "amounts": {
+    "planAfterChanges": 31800000000.0,
+    "executed": 18400000000.0
+   }
+  },
+  {
+   "code": "010",
+   "name": "Rolnictwo i łowiectwo",
+   "amounts": {
+    "planAfterChanges": 22400000000.0,
+    "executed": 15500000000.0
+   }
+  },
+  {
+   "code": "801",
+   "name": "Oświata i wychowanie",
+   "amounts": {
+    "planAfterChanges": 18900000000.0,
+    "executed": 14000000000.0
+   }
+  },
+  {
+   "code": "755",
+   "name": "Wymiar sprawiedliwości",
+   "amounts": {
+    "planAfterChanges": 17600000000.0,
+    "executed": 12800000000.0
+   }
+  },
+  {
+   "code": "852",
+   "name": "Pomoc społeczna",
+   "amounts": {
+    "planAfterChanges": 14100000000.0,
+    "executed": 10600000000.0
+   }
+  },
+  {
+   "code": "921",
+   "name": "Kultura i ochrona dziedzictwa narodowego",
+   "amounts": {
+    "planAfterChanges": 9800000000.0,
+    "executed": 6900000000.0
+   }
+  },
+  {
+   "code": "900",
+   "name": "Gospodarka komunalna i ochrona środowiska",
+   "amounts": {
+    "planAfterChanges": 7100000000.0,
+    "executed": 4200000000.0
+   }
+  },
+  {
+   "code": "150",
+   "name": "Przetwórstwo przemysłowe",
+   "amounts": {
+    "planAfterChanges": 3200000000.0,
+    "executed": 1100000000.0
+   }
+  }
+ ]
+}

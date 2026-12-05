@@ -94,10 +94,10 @@ export const panstwoRpTheme = defineTheme({
     '--prp-forecast-bg': ['#fffaf0', '#2a2214'],
     '--prp-ai': ['#5b3f99', '#c4b0f2'],
     '--prp-ai-bg': ['#f6f3fb', '#211b2e'],
-    '--prp-chart-1': '#1a4d8f',
-    '--prp-chart-1-plan': '#dfe7f2',
-    '--prp-chart-2': '#b86200',
-    '--prp-chart-2-plan': '#f6e3cc',
+    '--prp-chart-1': ['#1a4d8f', '#8db8f0'], // ciemny: kroki akcentu i ostrzeżenia z tokeny.css, rozróżnialne przy daltonizmie
+    '--prp-chart-1-plan': ['#dfe7f2', '#1f3350'],
+    '--prp-chart-2': ['#b86200', '#f0b44c'],
+    '--prp-chart-2-plan': ['#f6e3cc', '#3a2a12'],
     '--prp-chart-3': '#3d8fc9',
     '--prp-chart-3-plan': '#dcebf6',
     '--prp-chart-4': '#a2467f',
@@ -165,7 +165,13 @@ export const panstwoRpTheme = defineTheme({
         padding: 'var(--spacing-6)',
       },
     },
-    'empty-state-title': { base: { alignSelf: 'flex-start', textAlign: 'start' } },
+    // komunikat jak w makiecie budżetu: ramka 2 px, szare tło, tekst bazowy
+    'banner-frame': { base: { border: '2px solid var(--color-text-primary)' } },
+    banner: {
+      base: { fontSize: 'var(--text-body-size)' },
+      'status:info': { backgroundColor: 'var(--color-background-muted)', color: 'var(--color-text-primary)' },
+    },
+    'empty-state-title':{ base: { alignSelf: 'flex-start', textAlign: 'start' } },
     'empty-state-description': { base: { alignSelf: 'flex-start', textAlign: 'start' } },
   },
 });

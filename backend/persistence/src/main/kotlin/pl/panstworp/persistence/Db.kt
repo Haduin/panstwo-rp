@@ -8,8 +8,11 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 data class DbConfig(val url: String, val user: String, val password: String) {
     companion object {
-        fun fromEnv() = DbConfig(env("DB_URL"), env("DB_USER"), env("DB_PASSWORD"))
-        private fun env(name: String) = System.getenv(name) ?: error("Brak zmiennej środowiskowej $name (zob. .env.example)")
+        fun fromEnv(env: (String) -> String? = System::getenv) = DbConfig(
+            env.required("DB_URL"), env.required("DB_USER"), env.required("DB_PASSWORD"),
+        )
+        private fun ((String) -> String?).required(name: String) =
+            this(name) ?: error("Brak zmiennej środowiskowej $name (zob. .env.example)")
     }
 }
 

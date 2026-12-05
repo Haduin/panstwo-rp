@@ -1,0 +1,24 @@
+# Żądania do lokalnego backendu (IntelliJ HTTP Client). Środowisko: "local" z http-client.env.json.
+
+baseUrl = http://localhost:8080
+
+### Stan aplikacji i bazy
+GET {{baseUrl}}/api/health
+
+### Procesy legislacyjne: pierwsza strona
+GET {{baseUrl}}/api/processes
+
+### Procesy: wyszukiwanie po tytule ze stronicowaniem
+GET {{baseUrl}}/api/processes?q=akcyz&page=1&pageSize=10
+
+### Ostatnie przebiegi importu
+GET {{baseUrl}}/api/import-runs
+
+### Uruchom import Sejmu (tylko z localhost; 202, a 409 gdy już trwa)
+POST {{baseUrl}}/api/import-runs?source=sejm&term=10&year=2026
+
+### Nieznane źródło (400)
+POST {{baseUrl}}/api/import-runs?source=gus
+
+### Kontrakt OpenAPI
+GET {{baseUrl}}/api/openapi.json

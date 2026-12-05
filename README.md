@@ -14,12 +14,22 @@ Serwis, który tłumaczy na ludzki język, co dzieje się w państwie od strony 
 Raz: `cp .env.example .env` i ustaw hasło (te same wartości w `POSTGRES_*` i `DB_*`).
 
 ```bash
-docker compose up -d --wait                 # baza PostgreSQL 19
+db/up.sh                                    # baza PostgreSQL 19
 (cd backend && ./gradlew :api:run)          # backend na :8080, migracje Flyway przy starcie
 (cd web && pnpm install && pnpm dev)        # web na http://localhost:5173
 ```
 
 `./gradlew :api:run` wczytuje zmienne z `.env`. Vite przekazuje `/api` do backendu.
+
+### Import danych
+
+Import uruchamia się ręcznie, tylko z `localhost`, i działa w tle:
+
+```bash
+curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # ok. 530 zapytań, 2–3 min
+curl localhost:8080/api/import-runs                                           # stan, liczba rekordów, błędy
+curl 'localhost:8080/api/processes?q=akcyz'                                    # lista procesów
+```
 
 ## Testy
 
@@ -38,7 +48,7 @@ Klient TypeScript (`web/src/api/generated/`, poza repozytorium) generuje `pnpm g
 
 | Katalog | Zawartość |
 |---|---|
-| `backend/` | Gradle, moduły `domain`, `persistence`, `import-sejm`, `import-eli`, `import-budget`, `api` |
+| `backend/` | Gradle, moduły `domain`, `persistence`, `import-core`, `import-sejm`, `import-eli`, `import-budget`, `api` |
 | `web/` | React 19, Vite, TanStack Query i Router, astryx |
 | `openapi/` | kontrakt API |
 | `prototypes/` | prototypy w Pythonie (punkt odniesienia, nierozwijane) |

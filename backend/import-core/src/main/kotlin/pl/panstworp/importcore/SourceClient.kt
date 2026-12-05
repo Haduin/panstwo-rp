@@ -1,0 +1,45 @@
+package pl.panstworp.importcore
+
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+
+class SourceResponse(val url: String, val status: Int, val contentType: String?, val body: ByteArray)
+
+/** Silnik pobierania ze źródeł; w testach podstawiany nagranymi odpowiedziami. */
+fun interface SourceClient {
+    suspend fun get(url: String): SourceResponse
+}
+
+const val USER_AGENT = "panstwo-rp/0.1 (+https://github.com/Haduin/panstwo-rp)"
+
+/** Klient JDK z `User-Agent` projektu i odstępem między zapytaniami, żeby nie obciążać źródła. */
+class JdkSourceClient(private val minInterval: Duration = Duration.ofMillis(200)) : SourceClient {
+    private val http = HttpClient.newBuilder()
+        .followRedirects(HttpClient.Redirect.NORMAL)
+        .connectTimeout(Duration.ofSeconds(20))
+        .build()
+    private val gate = Mutex()
+    private var lastRequest = 0L
+
+    override suspend fun get(url: String): SourceResponse {
+        gate.withLock {
+            val wait = lastRequest + minInterval.toMillis() - System.currentTimeMillis()
+            if (wait > 0) delay(wait)
+            lastRequest = System.currentTimeMillis()
+        }
+        val request = HttpRequest.newBuilder(URI(url))
+            .header("User-Agent", USER_AGENT)
+            .timeout(Duration.ofMinutes(3))
+            .GET()
+            .build()
+        val response = http.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray()).await()
+        return SourceResponse(url, response.statusCode(), response.headers().firstValue("Content-Type").orElse(null), response.body())
+    }
+}

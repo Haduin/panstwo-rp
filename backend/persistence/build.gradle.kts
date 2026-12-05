@@ -1,6 +1,8 @@
 dependencies {
-    implementation(project(":domain"))
+    api(project(":domain"))
     api(libs.exposed.jdbc)
+    implementation(libs.exposed.json)
+    implementation(libs.exposed.java.time)
     api(libs.hikari)
     implementation(libs.flyway.postgresql)
     runtimeOnly(libs.postgresql)

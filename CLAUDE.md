@@ -57,7 +57,7 @@ Zasady pracy ze źródłami:
 ## Stos technologiczny
 
 Ustalone 2026-12-05 (POC, podział na moduły):
-- **Backend**: Kotlin, Ktor, Exposed, Koin. Moduły Gradle (w `backend/`): `domain`, `persistence`, `import-sejm`, `import-eli`, `import-budget`, `api`. Kontrakt OpenAPI generowany z opisu tras przez `ktor-openapi` (`io.github.smiley4.ktoropenapi`), kopia w `openapi/openapi.json`.
+- **Backend**: Kotlin, Ktor, Exposed, Koin. Moduły Gradle (w `backend/`): `domain`, `persistence`, `import-core` (klient HTTP źródeł, zapis surowych odpowiedzi), `import-sejm`, `import-eli`, `import-budget`, `api`. Kontrakt OpenAPI generowany z opisu tras przez `ktor-openapi` (`io.github.smiley4.ktoropenapi`), kopia w `openapi/openapi.json`.
 - **Frontend**: React 19, TypeScript, Vite, astryx (`@astryxdesign/core`, design system Mety, github.com/meta/astryx; nieskopowany `astryx` w npm to obcy pakiet), TanStack (moduły według potrzeb), react-hook-form.
 - **Baza**: PostgreSQL 19 (obraz `postgres:19` dostępny).
 - **Prototypy w Pythonie** (`prototypes/`) zostają jako punkt odniesienia i nie są dalej rozwijane.

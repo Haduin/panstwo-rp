@@ -19,3 +19,6 @@ web/node_modules/
 web/dist/
 web/src/api/generated/
 web/*.tsbuildinfo
+
+# lokalne dane Postgresa
+db/data/

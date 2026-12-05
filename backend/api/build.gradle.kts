@@ -8,6 +8,7 @@ application { mainClass = "pl.panstworp.api.MainKt" }
 dependencies {
     implementation(project(":domain"))
     implementation(project(":persistence"))
+    implementation(project(":import-core"))
     implementation(project(":import-sejm"))
     implementation(project(":import-eli"))
     implementation(project(":import-budget"))

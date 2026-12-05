@@ -1,0 +1,9 @@
+# secrets
+.env
+.env.*
+.claude/settings.local.json
+
+# generated output of the Python prototypes
+prototypes/**/*.html
+prototypes/**/*.json
+__pycache__/

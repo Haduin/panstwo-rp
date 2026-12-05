@@ -6,11 +6,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import pl.panstworp.domain.LegislativeProcess
 import pl.panstworp.domain.Proposer
 import pl.panstworp.domain.Stage
+import pl.panstworp.domain.Voting
 import pl.panstworp.domain.hasActivityIn
 import pl.panstworp.domain.keyDates
+import pl.panstworp.domain.projectStatus
 import pl.panstworp.importcore.RawFetcher
 import pl.panstworp.importcore.SourceException
 import pl.panstworp.persistence.ImportRuns
@@ -70,7 +73,9 @@ class SejmImport(
                         proposer = Proposer.fromTitle(title),
                         keyDates = keyDates(stages),
                         changedAt = json.str("changeDate")?.let { LocalDateTime.parse(it).atZone(WARSAW).toInstant() },
+                        status = projectStatus(stages),
                     ),
+                    stages,
                     stored.id,
                     stored.fetchedAt,
                 )
@@ -89,11 +94,14 @@ class SejmImport(
             type = o.str("stageType"),
             name = o.str("stageName") ?: "",
             decision = o.str("decision"),
+            printNumber = o.str("printNumber"),
+            voting = (o["voting"] as? JsonObject)?.let { Voting(it.int("yes"), it.int("no"), it.int("abstain")) },
             children = parseStages(o["children"] as? JsonArray),
         )
     }
 
     private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+    private fun JsonObject.int(key: String): Int = (this[key] as? JsonPrimitive)?.intOrNull ?: error("głosowanie bez pola $key")
 
     companion object {
         private val WARSAW = ZoneId.of("Europe/Warsaw")

@@ -5,7 +5,10 @@ import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import pl.panstworp.domain.KeyDates
 import pl.panstworp.domain.LegislativeProcess
+import pl.panstworp.domain.ProjectStatus
 import pl.panstworp.domain.Proposer
+import pl.panstworp.domain.Stage
+import pl.panstworp.domain.Voting
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -128,8 +131,11 @@ data class StoredProcess(val process: LegislativeProcess, val fetchedAt: Instant
 
 data class Page<T>(val items: List<T>, val total: Long)
 
+data class StoredProcessDetail(val stored: StoredProcess, val stages: List<Stage>)
+
 class Processes(private val db: Database) {
-    fun upsert(p: LegislativeProcess, rawResponseId: Long, fetchedAt: Instant) {
+    /** Zapisuje proces razem z drzewem etapów; poprzednie etapy procesu są zastępowane. */
+    fun upsert(p: LegislativeProcess, stages: List<Stage>, rawResponseId: Long, fetchedAt: Instant) {
         transaction(db) {
             LegislativeProcessTable.upsert {
                 it[term] = p.term
@@ -140,34 +146,91 @@ class Processes(private val db: Database) {
                 it[passedOn] = p.keyDates.passed
                 it[signedOn] = p.keyDates.signed
                 it[changedAt] = p.changedAt?.odt()
+                it[status] = p.status?.name
                 it[LegislativeProcessTable.fetchedAt] = fetchedAt.odt()
                 it[LegislativeProcessTable.rawResponseId] = rawResponseId
             }
+            StageTable.deleteWhere { (StageTable.term eq p.term) and (StageTable.number eq p.number) }
+            insertStages(p.term, p.number, null, stages)
         }
     }
 
-    /** Lista od ostatnio zmienionych; [query] szuka w tytule bez względu na wielkość liter. */
-    fun search(query: String?, offset: Long, limit: Int): Page<StoredProcess> = transaction(db) {
+    private fun insertStages(term: Int, number: String, parentId: Long?, stages: List<Stage>) {
+        stages.forEachIndexed { index, s ->
+            val id = StageTable.insert {
+                it[StageTable.term] = term
+                it[StageTable.number] = number
+                it[StageTable.parentId] = parentId
+                it[position] = index
+                it[date] = s.date
+                it[type] = s.type
+                it[name] = s.name
+                it[decision] = s.decision
+                it[printNumber] = s.printNumber
+                it[votingYes] = s.voting?.yes
+                it[votingNo] = s.voting?.no
+                it[votingAbstain] = s.voting?.abstain
+            } get StageTable.id
+            insertStages(term, number, id, s.children)
+        }
+    }
+
+    /**
+     * Lista od ostatnio zmienionych; [query] szuka w tytule bez względu na wielkość liter.
+     * [law] = true: tylko ustawy (bez statusu), false: tylko projekty ustaw; [status] zawęża projekty.
+     */
+    fun search(query: String?, law: Boolean?, status: ProjectStatus?, offset: Long, limit: Int): Page<StoredProcess> = transaction(db) {
         val t = LegislativeProcessTable
+        val conditions = listOfNotNull(
+            query?.takeIf { it.isNotBlank() }?.let { t.title.lowerCase() like LikePattern("%" + escapeLike(it.trim().lowercase()) + "%", '\\') },
+            law?.let { if (it) t.status.isNull() else t.status.isNotNull() },
+            status?.let { t.status eq it.name },
+        )
         val q = t.selectAll()
-        if (!query.isNullOrBlank()) q.where { t.title.lowerCase() like LikePattern("%" + escapeLike(query.trim().lowercase()) + "%", '\\') }
+        if (conditions.isNotEmpty()) q.where { conditions.reduce { a, b -> a and b } }
         val total = q.count()
         val items = q.orderBy(t.changedAt to SortOrder.DESC_NULLS_LAST, t.number to SortOrder.DESC)
             .limit(limit).offset(offset)
-            .map {
-                StoredProcess(
-                    LegislativeProcess(
-                        term = it[t.term],
-                        number = it[t.number],
-                        title = it[t.title],
-                        proposer = Proposer.valueOf(it[t.proposer]),
-                        keyDates = KeyDates(it[t.receivedOn], it[t.passedOn], it[t.signedOn]),
-                        changedAt = it[t.changedAt]?.toInstant(),
-                    ),
-                    it[t.fetchedAt].toInstant(),
-                )
-            }
+            .map { it.toStoredProcess() }
         Page(items, total)
+    }
+
+    fun get(term: Int, number: String): StoredProcessDetail? = transaction(db) {
+        val t = LegislativeProcessTable
+        val stored = t.selectAll().where { (t.term eq term) and (t.number eq number) }.singleOrNull()?.toStoredProcess()
+            ?: return@transaction null
+        val rows = StageTable.selectAll()
+            .where { (StageTable.term eq term) and (StageTable.number eq number) }
+            .orderBy(StageTable.position)
+            .groupBy { it[StageTable.parentId] }
+        fun tree(parentId: Long?): List<Stage> = rows[parentId].orEmpty().map {
+            Stage(
+                date = it[StageTable.date],
+                type = it[StageTable.type],
+                name = it[StageTable.name],
+                decision = it[StageTable.decision],
+                printNumber = it[StageTable.printNumber],
+                voting = it[StageTable.votingYes]?.let { yes -> Voting(yes, it[StageTable.votingNo]!!, it[StageTable.votingAbstain]!!) },
+                children = tree(it[StageTable.id]),
+            )
+        }
+        StoredProcessDetail(stored, tree(null))
+    }
+
+    private fun ResultRow.toStoredProcess(): StoredProcess {
+        val t = LegislativeProcessTable
+        return StoredProcess(
+            LegislativeProcess(
+                term = this[t.term],
+                number = this[t.number],
+                title = this[t.title],
+                proposer = Proposer.valueOf(this[t.proposer]),
+                keyDates = KeyDates(this[t.receivedOn], this[t.passedOn], this[t.signedOn]),
+                changedAt = this[t.changedAt]?.toInstant(),
+                status = this[t.status]?.let { ProjectStatus.valueOf(it) },
+            ),
+            this[t.fetchedAt].toInstant(),
+        )
     }
 }
 

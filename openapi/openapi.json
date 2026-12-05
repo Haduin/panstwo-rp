@@ -82,6 +82,28 @@
                         }
                     },
                     {
+                        "name": "kind",
+                        "in": "query",
+                        "description": "Tylko projekty ustaw (`project`) albo tylko ustawy (`law`)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "$ref": "#/components/schemas/ProcessKindDto"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Status projektu ustawy (ustawy nie mają statusu)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "$ref": "#/components/schemas/ProjectStatusDto"
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "description": "Numer strony, od 1",
@@ -126,6 +148,7 @@
                                                     "number": "3136",
                                                     "title": "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
                                                     "proposer": "government",
+                                                    "kind": "law",
                                                     "receivedOn": "2026-09-24",
                                                     "passedOn": "2026-10-22",
                                                     "signedOn": "2026-11-18",
@@ -137,6 +160,165 @@
                                             "pageSize": 20
                                         }
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Nieznany rodzaj lub status.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/processes/{term}/{number}": {
+            "get": {
+                "tags": [
+                    "processes"
+                ],
+                "summary": "Szczegóły procesu: drzewo etapów i wynik głosowania nad całością",
+                "operationId": "getProcess",
+                "parameters": [
+                    {
+                        "name": "term",
+                        "in": "path",
+                        "description": "Kadencja Sejmu",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "number",
+                        "in": "path",
+                        "description": "Numer druku",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Proces z etapami w kolejności z API Sejmu.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProcessDetail"
+                                },
+                                "examples": {
+                                    "druk 3136": {
+                                        "value": {
+                                            "process": {
+                                                "term": 10,
+                                                "number": "3136",
+                                                "title": "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+                                                "proposer": "government",
+                                                "kind": "law",
+                                                "receivedOn": "2026-09-24",
+                                                "passedOn": "2026-10-22",
+                                                "signedOn": "2026-11-18",
+                                                "fetchedAt": "2026-12-05T03:12:00Z"
+                                            },
+                                            "finalVoting": {
+                                                "yes": 377,
+                                                "no": 59,
+                                                "abstain": 1
+                                            },
+                                            "stages": [
+                                                {
+                                                    "date": "2026-09-24",
+                                                    "type": "Start",
+                                                    "name": "Projekt wpłynął do Sejmu",
+                                                    "decision": null,
+                                                    "printNumber": "3136",
+                                                    "children": []
+                                                },
+                                                {
+                                                    "date": "2026-10-21",
+                                                    "type": "CommitteeWork",
+                                                    "name": "Praca w komisjach po I czytaniu",
+                                                    "decision": null,
+                                                    "printNumber": null,
+                                                    "children": [
+                                                        {
+                                                            "date": "2026-10-21",
+                                                            "type": "CommitteeReport",
+                                                            "name": "Sprawozdanie komisji",
+                                                            "decision": null,
+                                                            "printNumber": "3250",
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "date": "2026-10-22",
+                                                    "type": "SejmReading",
+                                                    "name": "III czytanie na posiedzeniu Sejmu",
+                                                    "decision": "uchwalono",
+                                                    "printNumber": null,
+                                                    "children": [
+                                                        {
+                                                            "date": "2026-10-22",
+                                                            "type": "Voting",
+                                                            "name": "Głosowanie",
+                                                            "decision": null,
+                                                            "printNumber": null,
+                                                            "voting": {
+                                                                "yes": 377,
+                                                                "no": 59,
+                                                                "abstain": 1
+                                                            },
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "date": "2026-11-18",
+                                                    "type": "PresidentSignature",
+                                                    "name": "Prezydent podpisał ustawę",
+                                                    "decision": null,
+                                                    "printNumber": null,
+                                                    "children": []
+                                                },
+                                                {
+                                                    "date": null,
+                                                    "type": "End",
+                                                    "name": "Uchwalono",
+                                                    "decision": null,
+                                                    "printNumber": null,
+                                                    "children": []
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nie ma takiego procesu.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -335,10 +517,32 @@
                     }
                 }
             },
+            "ProcessKindDto": {
+                "title": "ProcessKindDto",
+                "type": "string",
+                "enum": [
+                    "project",
+                    "law"
+                ]
+            },
+            "ProjectStatusDto": {
+                "title": "ProjectStatusDto",
+                "type": "string",
+                "enum": [
+                    "in_sejm",
+                    "passed_by_sejm",
+                    "in_senate",
+                    "with_president",
+                    "vetoed",
+                    "referred_to_tribunal",
+                    "rejected"
+                ]
+            },
             "ProcessSummary": {
                 "title": "ProcessSummary",
                 "required": [
                     "fetchedAt",
+                    "kind",
                     "number",
                     "proposer",
                     "term",
@@ -361,6 +565,12 @@
                     },
                     "proposer": {
                         "$ref": "#/components/schemas/ProposerDto"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/ProcessKindDto"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ProjectStatusDto"
                     },
                     "receivedOn": {
                         "title": "String",
@@ -430,6 +640,112 @@
                     }
                 }
             },
+            "Problem": {
+                "title": "Problem",
+                "required": [
+                    "message"
+                ],
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                }
+            },
+            "VotingDto": {
+                "title": "VotingDto",
+                "required": [
+                    "abstain",
+                    "no",
+                    "yes"
+                ],
+                "type": "object",
+                "properties": {
+                    "yes": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "no": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "abstain": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "StageDto": {
+                "title": "StageDto",
+                "required": [
+                    "children",
+                    "name"
+                ],
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "type": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "decision": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "printNumber": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "voting": {
+                        "$ref": "#/components/schemas/VotingDto"
+                    },
+                    "children": {
+                        "title": "ArrayList<StageDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StageDto"
+                        }
+                    }
+                }
+            },
+            "ProcessDetail": {
+                "title": "ProcessDetail",
+                "required": [
+                    "process",
+                    "stages"
+                ],
+                "type": "object",
+                "properties": {
+                    "process": {
+                        "$ref": "#/components/schemas/ProcessSummary"
+                    },
+                    "finalVoting": {
+                        "$ref": "#/components/schemas/VotingDto"
+                    },
+                    "stages": {
+                        "title": "ArrayList<StageDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StageDto"
+                        }
+                    }
+                }
+            },
             "ImportRun": {
                 "title": "ImportRun",
                 "required": [
@@ -490,19 +806,6 @@
                         "title": "String",
                         "type": "string"
                     },
-                    "message": {
-                        "title": "String",
-                        "type": "string"
-                    }
-                }
-            },
-            "Problem": {
-                "title": "Problem",
-                "required": [
-                    "message"
-                ],
-                "type": "object",
-                "properties": {
                     "message": {
                         "title": "String",
                         "type": "string"

@@ -20,12 +20,17 @@ enum class Proposer {
     }
 }
 
+/** Wynik głosowania: za, przeciw, wstrzymujący się. */
+data class Voting(val yes: Int, val no: Int, val abstain: Int)
+
 /** Etap procesu legislacyjnego; etapy tworzą drzewo (np. głosowanie wewnątrz czytania). */
 data class Stage(
     val date: LocalDate?,
     val type: String?,
     val name: String,
     val decision: String? = null,
+    val printNumber: String? = null,
+    val voting: Voting? = null,
     val children: List<Stage> = emptyList(),
 )
 
@@ -53,4 +58,6 @@ data class LegislativeProcess(
     val proposer: Proposer,
     val keyDates: KeyDates,
     val changedAt: Instant?,
+    /** null dla ustawy (po podpisie Prezydenta). */
+    val status: ProjectStatus?,
 )

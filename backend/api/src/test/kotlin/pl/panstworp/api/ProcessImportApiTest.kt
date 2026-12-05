@@ -11,8 +11,12 @@ import kotlinx.serialization.json.Json
 import org.koin.core.Koin
 import org.koin.ktor.ext.getKoin
 import org.testcontainers.postgresql.PostgreSQLContainer
+import pl.panstworp.importeli.EliImport
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.DbConfig
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -131,6 +135,67 @@ class ProcessImportApiTest {
         val missing = client.get("/api/processes/10/99999")
         assertEquals(HttpStatusCode.NotFound, missing.status)
         Contract.assertResponseMatches(client, "GET", "/api/processes/10/99999", missing)
+    }
+
+    @Test
+    fun `a published law shows its promulgation and the acts it amends with entry into force and reach, from ELI`() = testApplication {
+        val source = RecordedSourceClient.sejm2026()
+        lateinit var koin: Koin
+        application {
+            module(dbConfig, source, Clock.fixed(Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC))
+            koin = getKoin()
+        }
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        assertEquals(emptyList(), awaitFinishedRun(client).errors.map { it.key }.filterNot { it in setOf("druk 223", "druk 258") })
+        // Raw ELI responses are stored like Sejm ones; the vetoed 611 and pending 3245 have no ELI address.
+        assertTrue(source.requested.any { it == "https://api.sejm.gov.pl/eli/acts/DU/2026/1540" })
+        assertTrue(source.requested.none { it.endsWith("/eli/acts/DU/2025/1820") })
+
+        val response = client.get("/api/processes/10/3136")
+        Contract.assertResponseMatches(client, "GET", "/api/processes/10/3136", response)
+        val law = Json.decodeFromString<ProcessDetail>(response.bodyAsText())
+        assertEquals(
+            LegalActDto(
+                eli = "DU/2026/1540",
+                title = "Ustawa z dnia 22 października 2026 r. o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+                publishedIn = "Dz.U. 2026 poz. 1540",
+                status = "obowiązujący",
+                promulgatedOn = "2026-11-23",
+                entryIntoForce = "2027-01-01",
+                executiveActs = 0,
+                tribunalRulings = 0,
+                isapUrl = "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20260001540",
+            ),
+            law.publication,
+        )
+        assertEquals(LawLabelDto.AWAITING_ENTRY_INTO_FORCE, law.lawLabel)
+        assertEquals(
+            listOf(
+                Triple("DU/2004/2135", "Ustawa z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych", "2027-01-01"),
+                Triple("DU/2009/11", "Ustawa z dnia 6 grudnia 2008 r. o podatku akcyzowym", "2027-01-01"),
+            ),
+            law.amendedActs.map { Triple(it.act.eli, it.act.title, it.entryIntoForce) },
+        )
+        val excise = law.amendedActs.single { it.act.eli == "DU/2009/11" }.act
+        assertEquals(374, excise.executiveActs)
+        assertEquals(1, excise.tribunalRulings)
+        assertEquals("https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20090030011", excise.isapUrl)
+
+        // 3137 amends the PIT, CIT and flat-rate tax acts; the PIT act has 26 TK rulings.
+        val pit = Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3137").bodyAsText())
+        assertEquals(listOf("DU/1991/350", "DU/1992/86", "DU/1998/930"), pit.amendedActs.map { it.act.eli })
+        assertEquals(26, pit.amendedActs.first().act.tribunalRulings)
+
+        val project = Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3245").bodyAsText())
+        assertEquals(null, project.publication)
+        assertEquals(null, project.lawLabel)
+        assertEquals(emptyList(), project.amendedActs)
+
+        // Re-deriving from stored raw responses needs no request and gives the same acts.
+        val requestsBefore = source.requested.size
+        koin.get<EliImport>().derive(null, 10)
+        assertEquals(requestsBefore, source.requested.size)
+        assertEquals(law, Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3136").bodyAsText()))
     }
 
     @Test

@@ -60,4 +60,6 @@ data class LegislativeProcess(
     val changedAt: Instant?,
     /** null dla ustawy (po podpisie Prezydenta). */
     val status: ProjectStatus?,
+    /** Adres ELI ustawy po ogłoszeniu, np. `DU/2026/1540`. */
+    val eli: String? = null,
 )

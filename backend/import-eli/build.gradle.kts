@@ -1,4 +1,5 @@
 dependencies {
     implementation(project(":domain"))
-    implementation(project(":persistence"))
+    implementation(project(":import-core"))
+    implementation(libs.kotlinx.serialization.json)
 }

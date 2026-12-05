@@ -74,6 +74,7 @@ class SejmImport(
                         keyDates = keyDates(stages),
                         changedAt = json.str("changeDate")?.let { LocalDateTime.parse(it).atZone(WARSAW).toInstant() },
                         status = projectStatus(stages),
+                        eli = json.str("ELI"),
                     ),
                     stages,
                     stored.id,

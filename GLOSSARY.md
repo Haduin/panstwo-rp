@@ -1,0 +1,55 @@
+# Państwo RP
+
+Serwis tłumaczący na zwykły język, co dzieje się w polskim prawie i finansach państwa: jakie ustawy powstają, co zmieniają i ile kosztują.
+
+## Prawo
+
+**Proces legislacyjny**:
+Cała ścieżka jednej inicjatywy ustawodawczej od wpłynięcia do Sejmu do zakończenia, identyfikowana numerem druku sejmowego.
+_Avoid_: sprawa, postępowanie
+
+**Projekt ustawy**:
+Proces legislacyjny przed podpisem Prezydenta, także po uchwaleniu przez Sejm i po wecie.
+_Avoid_: propozycja, inicjatywa, draft
+
+**Ustawa**:
+Proces legislacyjny po podpisie Prezydenta; podpis jest granicą między projektem a ustawą. Ma daty podpisu, ogłoszenia i wejścia w życie, a nie status.
+_Avoid_: prawo uchwalone, akt uchwalony
+
+**Etap**:
+Jedno zdarzenie w procesie legislacyjnym z datą, np. pierwsze czytanie, głosowanie, stanowisko Senatu, podpis Prezydenta; etapy tworzą przebieg procesu.
+_Avoid_: krok, faza
+
+**Status projektu**:
+Miejsce, w którym projekt ustawy aktualnie jest (w Sejmie, uchwalony przez Sejm, w Senacie, u Prezydenta, weto, skierowany do TK, odrzucony), wyliczane z ostatniego etapu.
+_Avoid_: stan, status ustawy (ustawa nie ma statusu, ma daty)
+
+**Wejście w życie**:
+Dzień, od którego zmiana wprowadzona ustawą obowiązuje; jedna ustawa może mieć różne dni wejścia w życie dla różnych aktów zmienianych.
+_Avoid_: data obowiązywania, data wdrożenia
+
+**Akt prawny**:
+Opublikowany dokument prawa (ustawa, rozporządzenie, obwieszczenie) identyfikowany adresem ELI.
+_Avoid_: dokument, przepis (gdy chodzi o cały akt)
+
+**Akt zmieniany**:
+Akt prawny, który ustawa zmienia, potwierdzony w ELI razem z datą wejścia zmiany w życie.
+_Avoid_: akt powiązany, akt dotknięty
+
+**Akt przywołany**:
+Akt prawny wymieniony w tekście projektu ustawy; prawdopodobnie zmieniany, ale niepotwierdzony.
+_Avoid_: akt zmieniany (dopóki nie potwierdzi tego ELI)
+
+## Finanse
+
+**Budżet państwa**:
+Dochody, wydatki i deficyt państwa ujęte w ustawie budżetowej na dany rok, wraz z ich planem i wykonaniem.
+_Avoid_: finanse publiczne (to szersze pojęcie)
+
+**Finanse publiczne**:
+Cały sektor instytucji rządowych i samorządowych: budżet państwa, samorządy, fundusze (FUS, NFZ, fundusze BGK) i dług publiczny.
+_Avoid_: budżet (gdy chodzi o cały sektor)
+
+**Dochody**:
+Wpływy budżetu z podatków, opłat i innych tytułów, niebędące zaciąganiem długu.
+_Avoid_: przychody (w nomenklaturze MF przychody to finansowanie, głównie dług)

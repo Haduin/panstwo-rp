@@ -19,8 +19,14 @@ fun interface SourceClient {
 
 const val USER_AGENT = "panstwo-rp/0.1 (+https://github.com/Haduin/panstwo-rp)"
 
-/** Klient JDK z `User-Agent` projektu i odstępem między zapytaniami, żeby nie obciążać źródła. */
-class JdkSourceClient(private val minInterval: Duration = Duration.ofMillis(200)) : SourceClient {
+/**
+ * Klient JDK z `User-Agent` projektu i odstępem między zapytaniami, żeby nie obciążać źródła.
+ * [hostIntervals]: dłuższy odstęp dla hostów z limitem zapytań (np. Trezor).
+ */
+class JdkSourceClient(
+    private val minInterval: Duration = Duration.ofMillis(200),
+    private val hostIntervals: Map<String, Duration> = emptyMap(),
+) : SourceClient {
     private val http = HttpClient.newBuilder()
         .followRedirects(HttpClient.Redirect.NORMAL)
         .connectTimeout(Duration.ofSeconds(20))
@@ -29,8 +35,9 @@ class JdkSourceClient(private val minInterval: Duration = Duration.ofMillis(200)
     private var lastRequest = 0L
 
     override suspend fun get(url: String): SourceResponse {
+        val interval = hostIntervals[URI(url).host] ?: minInterval
         gate.withLock {
-            val wait = lastRequest + minInterval.toMillis() - System.currentTimeMillis()
+            val wait = lastRequest + interval.toMillis() - System.currentTimeMillis()
             if (wait > 0) delay(wait)
             lastRequest = System.currentTimeMillis()
         }

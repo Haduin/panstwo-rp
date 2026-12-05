@@ -17,6 +17,12 @@ GET {{baseUrl}}/api/import-runs
 ### Uruchom import Sejmu (tylko z localhost; 202, a 409 gdy już trwa)
 POST {{baseUrl}}/api/import-runs?source=sejm&term=10&year=2026
 
+### Uruchom import budżetu państwa z Trezora (pierwszy pełny import ok. 35 min przez limit zapytań)
+POST {{baseUrl}}/api/import-runs?source=trezor&year=2026
+
+### Budżet państwa 2026: plan po zmianach i wykonanie
+GET {{baseUrl}}/api/budget/2026
+
 ### Nieznane źródło (400)
 POST {{baseUrl}}/api/import-runs?source=gus
 

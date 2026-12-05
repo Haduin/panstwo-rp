@@ -184,7 +184,7 @@
                 "tags": [
                     "processes"
                 ],
-                "summary": "Szczegóły procesu: drzewo etapów i wynik głosowania nad całością",
+                "summary": "Szczegóły procesu: drzewo etapów, wynik głosowania nad całością i OSR",
                 "operationId": "getProcess",
                 "parameters": [
                     {
@@ -305,7 +305,76 @@
                                                     "printNumber": null,
                                                     "children": []
                                                 }
-                                            ]
+                                            ],
+                                            "osr": {
+                                                "status": "available",
+                                                "years": [
+                                                    2027,
+                                                    2028,
+                                                    2029,
+                                                    2030,
+                                                    2031,
+                                                    2032,
+                                                    2033,
+                                                    2034,
+                                                    2035,
+                                                    2036
+                                                ],
+                                                "rows": [
+                                                    {
+                                                        "section": "income",
+                                                        "label": "Dochody ogółem",
+                                                        "amounts": [
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0
+                                                        ],
+                                                        "total": 18000.0
+                                                    },
+                                                    {
+                                                        "section": "income",
+                                                        "label": "budżet państwa",
+                                                        "amounts": [
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0
+                                                        ],
+                                                        "total": 4000.0
+                                                    },
+                                                    {
+                                                        "section": "balance",
+                                                        "label": "Saldo ogółem",
+                                                        "amounts": [
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0
+                                                        ],
+                                                        "total": 18000.0
+                                                    }
+                                                ],
+                                                "rawText": "6. Wpływ na sektor finansów publicznych\n…\nŹródła finansowania  Środki w szacunkowej wysokości 1,4 mld zł…"
+                                            }
                                         }
                                     }
                                 }
@@ -723,9 +792,97 @@
                     }
                 }
             },
+            "OsrDto": {
+                "title": "OsrDto",
+                "required": [
+                    "rows",
+                    "status",
+                    "years"
+                ],
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/OsrStatusDto"
+                    },
+                    "years": {
+                        "title": "ArrayList<Int>",
+                        "type": "array",
+                        "items": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    "rows": {
+                        "title": "ArrayList<OsrRowDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OsrRowDto"
+                        }
+                    },
+                    "rawText": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "OsrStatusDto": {
+                "title": "OsrStatusDto",
+                "type": "string",
+                "enum": [
+                    "available",
+                    "not_government",
+                    "no_osr",
+                    "no_table"
+                ]
+            },
+            "OsrRowDto": {
+                "title": "OsrRowDto",
+                "required": [
+                    "amounts",
+                    "label",
+                    "section",
+                    "total"
+                ],
+                "type": "object",
+                "properties": {
+                    "section": {
+                        "$ref": "#/components/schemas/OsrSectionDto"
+                    },
+                    "label": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "amounts": {
+                        "title": "ArrayList<Double>",
+                        "type": "array",
+                        "items": {
+                            "title": "Double",
+                            "type": "number",
+                            "format": "double"
+                        }
+                    },
+                    "total": {
+                        "title": "Double",
+                        "type": "number",
+                        "format": "double"
+                    }
+                }
+            },
+            "OsrSectionDto": {
+                "title": "OsrSectionDto",
+                "type": "string",
+                "enum": [
+                    "income",
+                    "expenditure",
+                    "balance"
+                ]
+            },
             "ProcessDetail": {
                 "title": "ProcessDetail",
                 "required": [
+                    "osr",
                     "process",
                     "stages"
                 ],
@@ -743,6 +900,9 @@
                         "items": {
                             "$ref": "#/components/schemas/StageDto"
                         }
+                    },
+                    "osr": {
+                        "$ref": "#/components/schemas/OsrDto"
                     }
                 }
             },

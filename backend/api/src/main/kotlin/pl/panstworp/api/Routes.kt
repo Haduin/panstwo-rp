@@ -59,7 +59,7 @@ fun Route.processRoutes() {
     get("/api/processes/{term}/{number}", {
         operationId = "getProcess"
         tags = listOf("processes")
-        summary = "Szczegóły procesu: drzewo etapów i wynik głosowania nad całością"
+        summary = "Szczegóły procesu: drzewo etapów, wynik głosowania nad całością i OSR"
         request {
             pathParameter<Int>("term") { description = "Kadencja Sejmu" }
             pathParameter<String>("number") { description = "Numer druku" }
@@ -164,6 +164,16 @@ private val EXAMPLE_DETAIL = ProcessDetail(
             listOf(StageDto("2026-10-22", "Voting", "Głosowanie", null, null, VotingDto(377, 59, 1), emptyList()))),
         StageDto("2026-11-18", "PresidentSignature", "Prezydent podpisał ustawę", null, null, null, emptyList()),
         StageDto(null, "End", "Uchwalono", null, null, null, emptyList()),
+    ),
+    osr = OsrDto(
+        status = OsrStatusDto.AVAILABLE,
+        years = (2027..2036).toList(),
+        rows = listOf(
+            OsrRowDto(OsrSectionDto.INCOME, "Dochody ogółem", List(10) { 1800.0 }, 18000.0),
+            OsrRowDto(OsrSectionDto.INCOME, "budżet państwa", List(10) { 400.0 }, 4000.0),
+            OsrRowDto(OsrSectionDto.BALANCE, "Saldo ogółem", List(10) { 1800.0 }, 18000.0),
+        ),
+        rawText = "6. Wpływ na sektor finansów publicznych\n…\nŹródła finansowania  Środki w szacunkowej wysokości 1,4 mld zł…",
     ),
 )
 

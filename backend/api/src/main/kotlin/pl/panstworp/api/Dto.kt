@@ -8,6 +8,8 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import pl.panstworp.persistence.ImportRunRecord
+import pl.panstworp.domain.Osr
+import pl.panstworp.domain.Proposer
 import pl.panstworp.domain.Stage
 import pl.panstworp.domain.Voting
 import pl.panstworp.domain.finalVoting
@@ -71,9 +73,40 @@ data class StageDto(
     val children: List<StageDto>,
 )
 
-/** Szczegóły procesu: dane z listy, drzewo etapów i wynik głosowania nad całością (III czytanie). */
+/**
+ * Dostępność OSR: `available` (jest tabela), `not_government` (projekt nierządowy, OSR z tabelą dołącza tylko rząd),
+ * `no_osr` (PDF druku bez pkt 6 OSR albo niepobrany), `no_table` (pkt 6 bez tabeli skutków).
+ */
 @Serializable
-data class ProcessDetail(val process: ProcessSummary, @EncodeDefault(NEVER) val finalVoting: VotingDto? = null, val stages: List<StageDto>)
+enum class OsrStatusDto {
+    @SerialName("available") AVAILABLE,
+    @SerialName("not_government") NOT_GOVERNMENT,
+    @SerialName("no_osr") NO_OSR,
+    @SerialName("no_table") NO_TABLE,
+}
+
+@Serializable
+enum class OsrSectionDto { @SerialName("income") INCOME, @SerialName("expenditure") EXPENDITURE, @SerialName("balance") BALANCE }
+
+/** Wiersz tabeli OSR w mln zł: kwoty dla kolejnych lat i suma „Łącznie”; `label` jak w druku (np. „Dochody ogółem”, „JST”). */
+@Serializable
+data class OsrRowDto(val section: OsrSectionDto, val label: String, val amounts: List<Double>, val total: Double)
+
+/**
+ * OSR z projektu rządowego, pkt 6 „Wpływ na sektor finansów publicznych”: prognoza rządu z projektu, nie wykonanie.
+ * `years`: lata kalendarzowe kolumn (puste, gdy druk podaje tylko lata 0–10); `rawText`: tekst całego pkt 6.
+ */
+@Serializable
+data class OsrDto(val status: OsrStatusDto, val years: List<Int>, val rows: List<OsrRowDto>, val rawText: String?)
+
+/** Szczegóły procesu: dane z listy, drzewo etapów, wynik głosowania nad całością (III czytanie) i OSR. */
+@Serializable
+data class ProcessDetail(
+    val process: ProcessSummary,
+    @EncodeDefault(NEVER) val finalVoting: VotingDto? = null,
+    val stages: List<StageDto>,
+    val osr: OsrDto,
+)
 
 @Serializable
 data class ProcessPage(val items: List<ProcessSummary>, val total: Long, val page: Int, val pageSize: Int)
@@ -113,7 +146,25 @@ fun Voting.toDto() = VotingDto(yes, no, abstain)
 fun Stage.toDto(): StageDto =
     StageDto(date?.toString(), type, name, decision, printNumber, voting?.toDto(), children.map { it.toDto() })
 
-fun StoredProcessDetail.toDto() = ProcessDetail(stored.toDto(), finalVoting(stages)?.toDto(), stages.map { it.toDto() })
+fun StoredProcessDetail.toDto() = ProcessDetail(stored.toDto(), finalVoting(stages)?.toDto(), stages.map { it.toDto() }, osrDto())
+
+private fun StoredProcessDetail.osrDto(): OsrDto {
+    val osr = osr
+    val status = when {
+        stored.process.proposer != Proposer.GOVERNMENT -> OsrStatusDto.NOT_GOVERNMENT
+        osr == null -> OsrStatusDto.NO_OSR
+        osr.rows.isEmpty() -> OsrStatusDto.NO_TABLE
+        else -> OsrStatusDto.AVAILABLE
+    }
+    return osr.toDto(status)
+}
+
+private fun Osr?.toDto(status: OsrStatusDto) = OsrDto(
+    status = status,
+    years = this?.years.orEmpty(),
+    rows = this?.rows.orEmpty().map { OsrRowDto(OsrSectionDto.valueOf(it.section.name), it.label, it.amounts.map { a -> a.toDouble() }, it.total.toDouble()) },
+    rawText = this?.rawText,
+)
 
 fun ImportRunRecord.toDto() = ImportRun(
     id = id,

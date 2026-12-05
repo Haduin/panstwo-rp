@@ -7,6 +7,7 @@ Serwis, który tłumaczy na ludzki język, co dzieje się w państwie od strony 
 - Docker (z Compose)
 - JDK 25 lub nowszy do uruchomienia Gradle; toolchain Java 25 Gradle znajduje sam (np. z SDKMAN)
 - Node.js 22+ z corepack; raz: `corepack enable pnpm`
+- `pdftotext` z poppler-utils (np. `apt install poppler-utils`): import i testy czytają nim OSR z PDF druków
 - Do testów backendu działający Docker (Testcontainers uruchamia `postgres:19`)
 
 ## Uruchomienie lokalne

@@ -1,5 +1,6 @@
 package pl.panstworp.persistence
 
+import org.jetbrains.exposed.v1.core.DecimalColumnType
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.javatime.date
 import org.jetbrains.exposed.v1.javatime.timestampWithTimeZone
@@ -66,5 +67,25 @@ internal object StageTable : Table("stage") {
     val votingYes = integer("voting_yes").nullable()
     val votingNo = integer("voting_no").nullable()
     val votingAbstain = integer("voting_abstain").nullable()
+    override val primaryKey = PrimaryKey(id)
+}
+
+internal object OsrTable : Table("osr") {
+    val term = integer("term")
+    val number = text("number")
+    val years = array<Int>("years")
+    val rawText = text("raw_text")
+    override val primaryKey = PrimaryKey(term, number)
+}
+
+internal object OsrRowTable : Table("osr_row") {
+    val id = long("id").autoIncrement()
+    val term = integer("term")
+    val number = text("number")
+    val position = integer("position")
+    val section = text("section")
+    val label = text("label")
+    val amounts = array("amounts", DecimalColumnType(20, 3))
+    val total = decimal("total", 20, 3)
     override val primaryKey = PrimaryKey(id)
 }

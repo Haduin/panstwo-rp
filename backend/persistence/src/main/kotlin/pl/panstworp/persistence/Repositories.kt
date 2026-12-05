@@ -5,6 +5,9 @@ import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import pl.panstworp.domain.KeyDates
 import pl.panstworp.domain.LegislativeProcess
+import pl.panstworp.domain.Osr
+import pl.panstworp.domain.OsrRow
+import pl.panstworp.domain.OsrSection
 import pl.panstworp.domain.ProjectStatus
 import pl.panstworp.domain.Proposer
 import pl.panstworp.domain.Stage
@@ -97,6 +100,8 @@ class RawResponse(
 
 data class StoredJson(val id: Long, val resource: String, val fetchedAt: Instant, val body: String)
 
+class StoredBytes(val id: Long, val fetchedAt: Instant, val body: ByteArray)
+
 class RawResponses(private val db: Database) {
     fun save(runId: Long?, r: RawResponse): Long = transaction(db) {
         RawResponseTable.insert {
@@ -125,13 +130,24 @@ class RawResponses(private val db: Database) {
             StoredJson(it[t.id], it[t.resource], it[t.fetchedAt].toInstant(), it[t.bodyJson]!!)
         }
     }
+
+    /** Najnowsza udana odpowiedź z plikiem (PDF, DOCX) dla zasobu [resource]. */
+    fun latestBytes(source: String, resource: String): StoredBytes? = transaction(db) {
+        val t = RawResponseTable
+        t.selectAll()
+            .where { (t.sourceName eq source) and (t.resource eq resource) and (t.status eq 200) and t.bodyBytes.isNotNull() }
+            .orderBy(t.id, SortOrder.DESC).limit(1)
+            .map { StoredBytes(it[t.id], it[t.fetchedAt].toInstant(), it[t.bodyBytes]!!) }
+            .singleOrNull()
+    }
 }
 
 data class StoredProcess(val process: LegislativeProcess, val fetchedAt: Instant)
 
 data class Page<T>(val items: List<T>, val total: Long)
 
-data class StoredProcessDetail(val stored: StoredProcess, val stages: List<Stage>)
+/** [osr]: null, gdy nie ma OSR z pkt 6 (projekt nierządowy, PDF bez OSR albo niepobrany). */
+data class StoredProcessDetail(val stored: StoredProcess, val stages: List<Stage>, val osr: Osr? = null)
 
 class Processes(private val db: Database) {
     /** Zapisuje proces razem z drzewem etapów; poprzednie etapy procesu są zastępowane. */
@@ -214,7 +230,39 @@ class Processes(private val db: Database) {
                 children = tree(it[StageTable.id]),
             )
         }
-        StoredProcessDetail(stored, tree(null))
+        StoredProcessDetail(stored, tree(null), osr(term, number))
+    }
+
+    /** Zastępuje OSR procesu; null usuwa poprzedni. Proces musi już być zapisany. */
+    fun saveOsr(term: Int, number: String, osr: Osr?) {
+        transaction(db) {
+            OsrTable.deleteWhere { (OsrTable.term eq term) and (OsrTable.number eq number) }
+            if (osr == null) return@transaction
+            OsrTable.insert {
+                it[OsrTable.term] = term
+                it[OsrTable.number] = number
+                it[years] = osr.years
+                it[rawText] = osr.rawText
+            }
+            OsrRowTable.batchInsert(osr.rows.withIndex()) { (index, row) ->
+                this[OsrRowTable.term] = term
+                this[OsrRowTable.number] = number
+                this[OsrRowTable.position] = index
+                this[OsrRowTable.section] = row.section.name
+                this[OsrRowTable.label] = row.label
+                this[OsrRowTable.amounts] = row.amounts
+                this[OsrRowTable.total] = row.total
+            }
+        }
+    }
+
+    private fun osr(term: Int, number: String): Osr? {
+        val head = OsrTable.selectAll().where { (OsrTable.term eq term) and (OsrTable.number eq number) }.singleOrNull() ?: return null
+        val rows = OsrRowTable.selectAll()
+            .where { (OsrRowTable.term eq term) and (OsrRowTable.number eq number) }
+            .orderBy(OsrRowTable.position)
+            .map { OsrRow(OsrSection.valueOf(it[OsrRowTable.section]), it[OsrRowTable.label], it[OsrRowTable.amounts], it[OsrRowTable.total]) }
+        return Osr(head[OsrTable.years], rows, head[OsrTable.rawText])
     }
 
     private fun ResultRow.toStoredProcess(): StoredProcess {

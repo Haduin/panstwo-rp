@@ -21,6 +21,13 @@ class ConsolidatedTextTest {
     }
 
     @Test
+    fun `cited acts are deduplicated after resolution, so the consolidated text and its base act give one act`() {
+        val text = "W ustawie (Dz. U. z 2026\u00A0r. poz. 412 i 1270) oraz w ustawie (Dz. U. z 2009 r. poz. 11) i znów (Dz. U. z 2026 r. poz. 412)"
+        assertEquals(listOf("DU/2026/412", "DU/2009/11"), EliImport.citedAddresses(text))
+        assertEquals(listOf(excise), EliImport.resolveCited(EliImport.citedAddresses(text), acts))
+    }
+
+    @Test
     fun `a regular act resolves to itself`() {
         assertEquals(excise, EliImport.resolveConsolidated(excise, acts))
     }

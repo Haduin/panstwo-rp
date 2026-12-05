@@ -11,7 +11,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Uruchamia import w tle aplikacji; jednocześnie działa co najwyżej jeden import danego źródła.
- * Import Sejmu kończy się importem ELI dla procesów, które dostały adres ELI, w tym samym przebiegu.
+ * Import Sejmu kończy się pobraniem tekstów projektów bez adresu ELI i importem ELI (ustawy, akty zmieniane i przywołane)
+ * w tym samym przebiegu.
  */
 class ImportService(private val runs: ImportRuns, private val sejm: SejmImport, private val eli: EliImport, private val scope: CoroutineScope) {
     private val sejmRunning = AtomicBoolean(false)
@@ -30,6 +31,7 @@ class ImportService(private val runs: ImportRuns, private val sejm: SejmImport, 
             try {
                 sejm.fetch(runId, term, year)
                 count = sejm.derive(runId, term, year)
+                sejm.fetchBillTexts(runId, term)
                 eli.fetch(runId, term)
                 eli.derive(runId, term)
             } catch (e: Exception) {

@@ -184,6 +184,7 @@ private val EXAMPLE_DETAIL = ProcessDetail(
             "2027-01-01",
         ),
     ),
+    citedActs = emptyList(),
 )
 
 private val EXAMPLE_RUN = ImportRun(

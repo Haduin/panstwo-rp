@@ -199,6 +199,42 @@ class ProcessImportApiTest {
     }
 
     @Test
+    fun `a project without ELI shows the acts cited in its text, resolved through ELI and apart from amended acts`() = testApplication {
+        val source = RecordedSourceClient.sejm2026()
+        lateinit var koin: Koin
+        application {
+            module(dbConfig, source)
+            koin = getKoin()
+        }
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        // 611 has no `-ustawa.docx`: no cited acts and no import error.
+        assertEquals(listOf("druk 223", "druk 258"), awaitFinishedRun(client).errors.map { it.key })
+        assertTrue(source.requested.contains("https://api.sejm.gov.pl/sejm/term10/prints/3245/3245-ustawa.docx"))
+        // Laws take their acts from ELI; their bill text is not needed.
+        assertTrue(source.requested.none { it.contains("/prints/3136") })
+
+        val response = client.get("/api/processes/10/3245")
+        Contract.assertResponseMatches(client, "GET", "/api/processes/10/3245", response)
+        val project = Json.decodeFromString<ProcessDetail>(response.bodyAsText())
+        // The text cites the 2026 consolidated text (DU/2026/1263), which resolves to the VAT act itself.
+        assertEquals(
+            listOf("DU/2004/535" to "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług"),
+            project.citedActs.map { it.eli to it.title },
+        )
+        assertEquals(394, project.citedActs.single().executiveActs)
+        assertEquals(emptyList(), project.amendedActs)
+
+        assertEquals(emptyList(), Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/611").bodyAsText()).citedActs)
+        assertEquals(emptyList(), Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3136").bodyAsText()).citedActs)
+
+        // Re-deriving from stored raw responses needs no request and gives the same acts.
+        val requestsBefore = source.requested.size
+        koin.get<EliImport>().derive(null, 10)
+        assertEquals(requestsBefore, source.requested.size)
+        assertEquals(project, Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3245").bodyAsText()))
+    }
+
+    @Test
     fun `import runs list matches the contract and unknown source is rejected`() = testApplication {
         application { module(dbConfig, RecordedSourceClient(emptyMap())) }
 

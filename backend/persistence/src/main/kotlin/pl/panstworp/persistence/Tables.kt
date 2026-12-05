@@ -48,5 +48,23 @@ internal object LegislativeProcessTable : Table("legislative_process") {
     val changedAt = timestampWithTimeZone("changed_at").nullable()
     val fetchedAt = timestampWithTimeZone("fetched_at")
     val rawResponseId = long("raw_response_id")
+    val status = text("status").nullable()
     override val primaryKey = PrimaryKey(term, number)
+}
+
+internal object StageTable : Table("stage") {
+    val id = long("id").autoIncrement()
+    val term = integer("term")
+    val number = text("number")
+    val parentId = long("parent_id").nullable()
+    val position = integer("position")
+    val date = date("stage_date").nullable()
+    val type = text("type").nullable()
+    val name = text("name")
+    val decision = text("decision").nullable()
+    val printNumber = text("print_number").nullable()
+    val votingYes = integer("voting_yes").nullable()
+    val votingNo = integer("voting_no").nullable()
+    val votingAbstain = integer("voting_abstain").nullable()
+    override val primaryKey = PrimaryKey(id)
 }

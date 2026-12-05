@@ -3,13 +3,17 @@ package pl.panstworp.api
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import pl.panstworp.importeli.EliImport
 import pl.panstworp.importsejm.SEJM
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.ImportRuns
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Uruchamia import w tle aplikacji; jednocześnie działa co najwyżej jeden import danego źródła. */
-class ImportService(private val runs: ImportRuns, private val sejm: SejmImport, private val scope: CoroutineScope) {
+/**
+ * Uruchamia import w tle aplikacji; jednocześnie działa co najwyżej jeden import danego źródła.
+ * Import Sejmu kończy się importem ELI dla procesów, które dostały adres ELI, w tym samym przebiegu.
+ */
+class ImportService(private val runs: ImportRuns, private val sejm: SejmImport, private val eli: EliImport, private val scope: CoroutineScope) {
     private val sejmRunning = AtomicBoolean(false)
 
     /** Zwraca id przebiegu albo null, gdy import Sejmu już trwa. */
@@ -26,6 +30,8 @@ class ImportService(private val runs: ImportRuns, private val sejm: SejmImport, 
             try {
                 sejm.fetch(runId, term, year)
                 count = sejm.derive(runId, term, year)
+                eli.fetch(runId, term)
+                eli.derive(runId, term)
             } catch (e: Exception) {
                 runCatching { runs.addError(runId, "import", e.message ?: e.toString()) }
             } finally {

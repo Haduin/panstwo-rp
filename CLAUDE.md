@@ -70,6 +70,7 @@ Repo: lokalny git; zdalne (GitHub albo alternatywa open source) później.
 - Język interfejsu i treści: polski. Kod i nazwy w kodzie: angielski.
 - Klucze API modeli tylko w zmiennych środowiskowych (`.env`, poza repozytorium).
 - Najpierw warstwa danych (pobieranie i przechowywanie), potem analiza AI, na końcu interfejs.
+- Każde zgłoszenie implementacyjne robimy na osobnym feature branchu nazwanym od pliku zgłoszenia: `.scratch/<funkcja>/issues/NN-<slug>.md` → `feature/NN-<slug>` (np. `feature/01-szkielet-z-pociskiem-smugowym`), odgałęzionym od `main`. Nie commitujemy prac do `main` bezpośrednio. Branch trafia do `main` przez pull request, gdy będzie zdalne repo (GitHub albo Gitea); do tego czasu zostaje lokalnie, bez merge'a.
 
 ## MVP (ustalone 2026-12-04): rekordy ustaw z analizą prawno-budżetową
 

@@ -10,6 +10,10 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 
+## Branches
+
+Every implementation ticket gets its own feature branch, cut from `main` and named after the ticket file: `.scratch/<feature-slug>/issues/NN-<slug>.md` → `feature/NN-<slug>` (e.g. `feature/01-szkielet-z-pociskiem-smugowym`). Never commit ticket work to `main` directly. The branch reaches `main` through a pull request once a remote (GitHub or Gitea) is set up; until then it stays local and unmerged.
+
 ## When a skill says "publish to the issue tracker"
 
 Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).

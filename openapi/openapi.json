@@ -1,0 +1,102 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Państwo RP API",
+        "version": "0.1.0"
+    },
+    "externalDocs": {
+        "url": "/"
+    },
+    "servers": [],
+    "tags": [],
+    "paths": {
+        "/api/health": {
+            "get": {
+                "tags": [
+                    "health"
+                ],
+                "summary": "Stan aplikacji i połączenia z bazą",
+                "operationId": "getHealth",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Aplikacja działa, baza odpowiada.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                },
+                                "examples": {
+                                    "ok": {
+                                        "value": {
+                                            "status": "ok",
+                                            "database": "up"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Aplikacja działa, ale baza nie odpowiada.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                },
+                                "examples": {
+                                    "degraded": {
+                                        "value": {
+                                            "status": "degraded",
+                                            "database": "down"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AppStatus": {
+                "title": "AppStatus",
+                "type": "string",
+                "enum": [
+                    "ok",
+                    "degraded"
+                ]
+            },
+            "DatabaseStatus": {
+                "title": "DatabaseStatus",
+                "type": "string",
+                "enum": [
+                    "up",
+                    "down"
+                ]
+            },
+            "Health": {
+                "title": "Health",
+                "required": [
+                    "database",
+                    "status"
+                ],
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/AppStatus"
+                    },
+                    "database": {
+                        "$ref": "#/components/schemas/DatabaseStatus"
+                    }
+                }
+            }
+        },
+        "examples": {}
+    }
+}

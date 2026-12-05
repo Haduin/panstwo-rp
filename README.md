@@ -31,7 +31,7 @@ docker compose up -d --wait                 # baza PostgreSQL 19
 
 ## Kontrakt API
 
-`openapi/openapi.yaml` to ręcznie pisane źródło prawdy. Backend pisany jest ręcznie, test kontraktowy (`backend/api/src/test/.../Contract.kt`) waliduje odpowiedzi względem tego pliku.
+Kontrakt powstaje z opisu tras w kodzie biblioteką `ktor-openapi` (`io.github.smiley4.ktoropenapi`). Backend wystawia go pod `/api/openapi.json`, a kopia leży w `openapi/openapi.json`. Testy sprawdzają, że każda odpowiedź zgadza się ze specem i że kopia jest aktualna. Po zmianie tras odśwież ją: `(cd backend && ./gradlew :api:test -PupdateOpenApi)`.
 Klient TypeScript (`web/src/api/generated/`, poza repozytorium) generuje `pnpm generate:api`; `dev`, `build`, `test` i `typecheck` robią to same.
 
 ## Układ repozytorium

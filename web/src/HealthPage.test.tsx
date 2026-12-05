@@ -18,7 +18,7 @@ function renderPage() {
 }
 
 test('shows app and database state from the health endpoint', async () => {
-  // przykład z openapi/openapi.yaml (odpowiedź 200)
+  // przykład z openapi/openapi.json (odpowiedź 200)
   const fetchMock = vi.fn(async () => Response.json({ status: 'ok', database: 'up' }));
   vi.stubGlobal('fetch', fetchMock);
 
@@ -30,7 +30,7 @@ test('shows app and database state from the health endpoint', async () => {
 });
 
 test('shows the database as down when the backend returns 503', async () => {
-  // przykład z openapi/openapi.yaml (odpowiedź 503)
+  // przykład z openapi/openapi.json (odpowiedź 503)
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ status: 'degraded', database: 'down' }, { status: 503 })));
 
   renderPage();

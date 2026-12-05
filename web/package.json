@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate:api": "openapi-generator-cli generate -i ../openapi/openapi.yaml -g typescript-fetch -o src/api/generated --additional-properties=supportsES6=true,withInterfaces=false",
+    "generate:api": "openapi-generator-cli generate -i ../openapi/openapi.json -g typescript-fetch -o src/api/generated --additional-properties=supportsES6=true,withInterfaces=false",
     "dev": "pnpm generate:api && vite",
     "build": "pnpm generate:api && tsc -b && vite build",
     "typecheck": "pnpm generate:api && tsc -b",

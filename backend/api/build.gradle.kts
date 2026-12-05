@@ -16,6 +16,10 @@ dependencies {
     implementation(libs.ktor.server.content.negotiation)
     implementation(libs.ktor.serialization.json)
     implementation(libs.koin.ktor)
+    implementation(libs.ktor.openapi)
+    // typy z sygnatury SchemaGenerator.kotlinx(); ktor-openapi trzyma je tylko w runtime
+    implementation(libs.schema.kenerator.core)
+    implementation(libs.schema.kenerator.swagger)
     runtimeOnly(libs.logback)
 
     testImplementation(libs.ktor.server.test.host)
@@ -23,9 +27,15 @@ dependencies {
     testImplementation(libs.openapi.validator)
 }
 
-val openApiSpec = rootDir.resolve("../openapi/openapi.yaml").canonicalPath
+val openApiSpec = rootDir.resolve("../openapi/openapi.json").canonicalPath
 
-tasks.test { systemProperty("openapi.spec", openApiSpec) }
+tasks.test {
+    systemProperty("openapi.spec", openApiSpec)
+    inputs.file(openApiSpec).optional()
+    // ./gradlew :api:test -PupdateOpenApi zapisuje spec z tras do openapi/openapi.json
+    if (project.hasProperty("updateOpenApi")) systemProperty("openapi.update", "true")
+    outputs.upToDateWhen { !project.hasProperty("updateOpenApi") }
+}
 
 // Lokalnie zmienne z ../.env (poza repo); zmienne już ustawione w powłoce mają pierwszeństwo.
 tasks.named<JavaExec>("run") {

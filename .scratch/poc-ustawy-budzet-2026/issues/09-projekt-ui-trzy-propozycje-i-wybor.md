@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** done (2026-12-05): wybrana propozycja A, zob. `docs/design/propozycja-a/`
 
-- [ ] Trzy propozycje wygenerowane na podstawie briefu funkcjonalnego.
-- [ ] Wybrana propozycja zapisana w repo: zrzuty trzech ekranów (także stany: pusty, ładowanie, brak OSR, „Analiza AI: wkrótce”).
-- [ ] Eksport tokenów: kolory (w tym kolory wykresów i stanów), fonty, rozmiary, odstępy, zaokrąglenia, cienie.
-- [ ] Krótka notatka, dlaczego wybrana propozycja (co ma zostać, czego unikać).
+- [x] Trzy propozycje wygenerowane na podstawie briefu funkcjonalnego.
+- [x] Wybrana propozycja zapisana w repo: zrzuty trzech ekranów (także stany: pusty, ładowanie, brak OSR, „Analiza AI: wkrótce”).
+- [x] Eksport tokenów: kolory (w tym kolory wykresów i stanów), fonty, rozmiary, odstępy, zaokrąglenia, cienie.
+- [x] Krótka notatka, dlaczego wybrana propozycja (co ma zostać, czego unikać).

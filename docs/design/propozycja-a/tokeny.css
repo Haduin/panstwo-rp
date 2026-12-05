@@ -1,0 +1,73 @@
+/* Tokeny propozycji A (urzędowo-spokojnej). Źródło: zrodla/A-Tokeny.dc.html.
+   Nazwy --prp-* są robocze; w zgłoszeniu 10 przypisujemy je do zmiennych motywu astryx. */
+:root {
+  /* kolory */
+  --prp-bg: #ffffff;
+  --prp-surface: #f4f5f7;
+  --prp-text: #16181d;
+  --prp-text-2: #4a5260;
+  --prp-accent: #1a4d8f;          /* linki, akcent, wykonanie */
+  --prp-accent-strong: #0e2f5a;   /* pasek nagłówka */
+  --prp-border: #a9b0bb;
+  --prp-focus: #f2b705;
+  --prp-info: #1a4d8f;
+  --prp-warning: #8a5a00;
+  --prp-success: #276b3c;
+  --prp-error: #b0261c;
+  --prp-forecast: #8a5a00;        /* prognoza (OSR): ramka przerywana */
+  --prp-forecast-bg: #fffaf0;
+  --prp-ai: #5b3f99;              /* treść AI: ramka kropkowana */
+  --prp-ai-bg: #f6f3fb;
+
+  /* wykresy: wykonanie = kolor pełny, plan = *-plan z obrysem lub linia przerywana; seria ma też znacznik kształtu */
+  --prp-chart-1: #1a4d8f;  --prp-chart-1-plan: #dfe7f2;  /* ● dochody */
+  --prp-chart-2: #b86200;  --prp-chart-2-plan: #f6e3cc;  /* ■ wydatki */
+  --prp-chart-3: #3d8fc9;  --prp-chart-3-plan: #dcebf6;  /* ▲ */
+  --prp-chart-4: #a2467f;  --prp-chart-4-plan: #f2dfea;  /* ◆ */
+  --prp-chart-5: #6b7480;  --prp-chart-5-plan: #e6e8ec;  /* ○ pozostałe */
+  --prp-vote-for: #1a4d8f;       /* za: pełny */
+  --prp-vote-against: #c2580a;   /* przeciw: deseń ukośny */
+  --prp-vote-abstain: #c7ccd4;   /* wstrzymał się: jasny */
+
+  /* typografia: jeden krój */
+  --prp-font-sans: 'Source Sans 3', system-ui, sans-serif;
+  --prp-font-size-caption: 14px;  /* wersaliki, letter-spacing .08em */
+  --prp-font-size-small: 16px;
+  --prp-font-size-body: 19px;
+  --prp-font-size-h3: 21px;
+  --prp-font-size-h2: 30px;
+  --prp-font-size-h1: 40px;
+  --prp-font-size-display: 44px;
+  --prp-line-height: 1.45;
+
+  /* odstępy */
+  --prp-space-1: 4px;  --prp-space-2: 8px;  --prp-space-3: 12px; --prp-space-4: 16px;
+  --prp-space-5: 24px; --prp-space-6: 32px; --prp-space-7: 48px; --prp-space-8: 64px;
+  --prp-content-max: 1120px;
+
+  /* kształt */
+  --prp-radius: 0;
+  --prp-shadow: none;
+  --prp-border-width: 1px;        /* 2px dla ramek sekcji i kafli; kafel ma pas 8px u góry */
+  --prp-focus-ring: 0 0 0 3px #f2b705, 0 0 0 6px #16181d;
+  --prp-touch-target: 44px;
+}
+
+[data-theme=dark] {
+  --prp-bg: #0f1318;
+  --prp-surface: #1a2029;
+  --prp-text: #eef1f5;
+  --prp-text-2: #b4bcc8;
+  --prp-accent: #8db8f0;
+  --prp-accent-strong: #0a1626;
+  --prp-border: #4a5463;
+  --prp-focus: #f2b705;
+  --prp-info: #8db8f0;
+  --prp-warning: #f0b44c;
+  --prp-success: #7fcf98;
+  --prp-error: #ff8a80;
+  --prp-forecast: #f0b44c;
+  --prp-forecast-bg: #2a2214;
+  --prp-ai: #c4b0f2;
+  --prp-ai-bg: #211b2e;
+}

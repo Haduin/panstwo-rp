@@ -72,6 +72,11 @@ Repo: lokalny git; zdalne (GitHub albo alternatywa open source) później.
 - Najpierw warstwa danych (pobieranie i przechowywanie), potem analiza AI, na końcu interfejs.
 - Każde zgłoszenie implementacyjne robimy na osobnym feature branchu nazwanym od pliku zgłoszenia: `.scratch/<funkcja>/issues/NN-<slug>.md` → `feature/NN-<slug>` (np. `feature/01-szkielet-z-pociskiem-smugowym`), odgałęzionym od `main`. Nie commitujemy prac do `main` bezpośrednio. Branch trafia do `main` przez pull request, gdy będzie zdalne repo (GitHub albo Gitea); do tego czasu zostaje lokalnie, bez merge'a.
 
+## Front: projekt i jakość
+
+- Wygląd: propozycja A (urzędowo-spokojna), jedyne źródło decyzji w `docs/design/propozycja-a/` (zrzuty, `tokeny.css`, źródła makiet, notatka „co zostaje, czego unikać”).
+- Po każdym nowym komponencie i każdej sekcji frontu: przegląd skillami Impeccable (`/impeccable audit`, potem `polish` lub `adapt`) i Taste Skill (`design-taste-frontend`), poprawki do skutku. Kryteria: zgodność z propozycją A, WCAG AA (kontrast, klawiatura, widoczny fokus, czytniki ekranu), responsywność od 360 px. Sprawdzenie w przeglądarce przez Playwright MCP (1280 i 390 px). Bez tego zadanie frontu nie jest skończone.
+
 ## MVP (ustalone 2026-12-04): rekordy ustaw z analizą prawno-budżetową
 
 Widok projektów ustaw i ustaw podpisanych przez Prezydenta. Każdy rekord zawiera status, „na co wpływa” w prawie, wpływ na budżet i analizę AI.

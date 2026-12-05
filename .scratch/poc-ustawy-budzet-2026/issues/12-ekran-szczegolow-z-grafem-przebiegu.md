@@ -10,3 +10,4 @@
 - [ ] Sekcje: głosowanie, akty zmieniane, akty przywołane, OSR (lub „niedostępny”), analiza AI („wkrótce”), czas ostatniego pobrania danych.
 - [ ] Wygląd zgodny z wybraną propozycją z 09.
 - [ ] Test ekranu w Vitest (seam 4) dla ustawy (druk 3136) i dla projektu bez ELI.
+- [ ] Po każdym nowym komponencie i każdej sekcji: przegląd skillami Impeccable (`/impeccable audit`, potem `/impeccable polish` lub `adapt`) i Taste Skill (`design-taste-frontend`), poprawki do skutku (układ zgodny z `docs/design/propozycja-a/`, WCAG AA, klawiatura i fokus, responsywność od 360 px), zrzut z Playwright MCP w 1280 i 390 px.

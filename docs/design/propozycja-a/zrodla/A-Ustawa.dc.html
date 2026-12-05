@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>A · Druk 3136</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#1a4d8f;text-underline-offset:3px}a:hover{color:#0e2f5a;text-decoration-thickness:3px}
+:focus-visible{outline:3px solid #f2b705;outline-offset:0;box-shadow:0 0 0 6px #16181d}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+h2{font-size:30px;line-height:1.2;margin:0 0 12px}
+td,th{padding:8px 10px;border-bottom:1px solid #a9b0bb;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+</style>
+</helmet>
+<div style="font-family: 'Source Sans 3', system-ui, sans-serif; color: #16181d; font-size: 19px; line-height: 1.45">
+  <header style="background: #0e2f5a; color: #fff; border-bottom: 8px solid #1a4d8f">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px">
+      <a href="Main.dc.html" style="color: #fff; text-decoration: none; font-weight: 700; font-size: 26px">Państwo RP</a>
+      <nav aria-label="Główna" style="display: flex; gap: 28px; font-weight: 600">
+        <a href="Main.dc.html" aria-current="page" style="color: #fff; text-decoration-thickness: 4px; text-underline-offset: 8px">Ustawy</a>
+        <a href="A-Budzet.dc.html" style="color: #fff">Budżet 2026</a>
+      </nav>
+    </div>
+  </header>
+  <div style="max-width: 1120px; margin: 0 auto; padding: 16px 24px 64px">
+    <nav aria-label="Okruszki" style="font-size: 16px"><a href="Main.dc.html">Ustawy</a> › druk 3136</nav>
+
+    <section aria-labelledby="h1" style="margin: 24px 0 40px">
+      <p style="margin: 0 0 6px; font-size: 18px; color: #4a5260">Ustawa · druk 3136 · projekt rządowy</p>
+      <h1 id="h1" style="font-size: 40px; line-height: 1.15; margin: 0 0 16px; max-width: 900px">Ustawa o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych</h1>
+      <p style="display: inline-block; margin: 0 0 16px; font-weight: 700; padding: 4px 12px; border: 2px solid #4a5260">◷ Czeka na wejście w życie: od 1.01.2027</p>
+      <dl style="display: grid; grid-template-columns: max-content 1fr; gap: 4px 20px; margin: 0 0 16px; font-size: 18px">
+        <dt style="color: #4a5260">Ogłoszona</dt><dd style="margin: 0">Dz.U. 2026 poz. 1540, 23.11.2026</dd>
+        <dt style="color: #4a5260">Podpisana</dt><dd style="margin: 0">18.11.2026</dd>
+        <dt style="color: #4a5260">Wnioskodawca</dt><dd style="margin: 0">Rada Ministrów (projekt rządowy)</dd>
+      </dl>
+      <p style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px 24px"><a href="https://www.sejm.gov.pl">Strona druku w Sejmie ↗</a><a href="https://isap.sejm.gov.pl">Tekst w ISAP ↗</a></p>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap-reverse; gap: 48px">
+      <main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 56px">
+
+        <section id="przebieg" aria-labelledby="h-przebieg">
+          <h2 id="h-przebieg">Przebieg prac</h2>
+          <p style="margin: 0 0 20px; color: #4a5260">Od wpłynięcia do ogłoszenia. Wcięcie oznacza powrót do wcześniejszego etapu.</p>
+          <ol style="list-style: none; margin: 0; padding: 0">
+            <sc-for list="{{stages}}" as="s" hint-placeholder-count="12">
+              <li style="{{s.li}}">
+                <sc-if value="{{s.group}}" hint-placeholder-val="{{ false }}">
+                  <p style="margin: 0 0 8px; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #4a5260">{{s.group}}</p>
+                </sc-if>
+                <span aria-hidden="true" style="{{s.dot}}"></span>
+                <sc-if value="{{s.branch}}" hint-placeholder-val="{{ false }}">
+                  <p style="margin: 0 0 2px; font-size: 15px; font-weight: 700; color: #1a4d8f">↩ powrót do komisji po II czytaniu</p>
+                </sc-if>
+                <div style="display: flex; flex-wrap: wrap; gap: 0 16px; align-items: baseline">
+                  <time style="font-variant-numeric: tabular-nums; color: #4a5260; font-size: 17px; min-width: 96px">{{s.d}}</time>
+                  <span style="{{s.nameStyle}}">{{s.n}}</span>
+                  <sc-if value="{{s.current}}" hint-placeholder-val="{{ false }}"><strong style="font-size: 14px; background: #1a4d8f; color: #fff; padding: 1px 8px">TU JEST TERAZ</strong></sc-if>
+                </div>
+                <sc-if value="{{s.note}}" hint-placeholder-val="{{ false }}"><p style="margin: 2px 0 0 112px; font-size: 17px; color: #4a5260">{{s.note}}</p></sc-if>
+                <sc-if value="{{s.vote}}" hint-placeholder-val="{{ false }}">
+                  <div style="margin: 8px 0 4px 112px; max-width: 420px">
+                    <div aria-hidden="true" style="display: flex; height: 12px; border: 1px solid #16181d">
+                      <span style="{{s.vote.za}}"></span><span style="{{s.vote.pr}}"></span><span style="{{s.vote.ws}}"></span>
+                    </div>
+                    <p style="margin: 4px 0 0; font-size: 16px">{{s.vote.text}}</p>
+                  </div>
+                </sc-if>
+              </li>
+            </sc-for>
+          </ol>
+          <p style="margin: 12px 0 0; font-size: 15px; color: #4a5260">źródło: <a href="https://api.sejm.gov.pl/sejm/term10/processes/3136">Sejm, proces 3136</a></p>
+        </section>
+
+        <section id="glosowanie" aria-labelledby="h-glos">
+          <h2 id="h-glos">Głosowanie nad całością</h2>
+          <p style="margin: 0 0 12px; color: #4a5260">III czytanie, 22.10.2026 · głosowało 448 posłów</p>
+          <div aria-hidden="true" style="display: flex; height: 36px; border: 2px solid #16181d; max-width: 720px">
+            <span style="width: 92%; background: #1a4d8f"></span>
+            <span style="width: 3.3%; background: repeating-linear-gradient(45deg,#c2580a 0 4px,#fff 4px 7px)"></span>
+            <span style="width: 4.7%; background: #c7ccd4"></span>
+          </div>
+          <dl style="display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 12px 0 0">
+            <div><dt style="font-size: 16px; color: #4a5260">■ za</dt><dd style="margin: 0; font-size: 32px; font-weight: 700">412</dd></div>
+            <div><dt style="font-size: 16px; color: #4a5260">▨ przeciw</dt><dd style="margin: 0; font-size: 32px; font-weight: 700">15</dd></div>
+            <div><dt style="font-size: 16px; color: #4a5260">□ wstrzymało się</dt><dd style="margin: 0; font-size: 32px; font-weight: 700">21</dd></div>
+          </dl>
+          <p style="margin: 8px 0 0; font-size: 15px; color: #4a5260">źródło: <a href="https://api.sejm.gov.pl/sejm/term10/votings">Sejm, głosowania</a> · makieta: liczby głosów przykładowe</p>
+        </section>
+
+        <section id="wplyw" aria-labelledby="h-wplyw">
+          <h2 id="h-wplyw">Na co wpływa: zmieniane ustawy</h2>
+          <p style="margin: 0 0 16px; color: #4a5260">Zasięg pokazuje, ile aktów wykonawczych i orzeczeń TK wisi na zmienianej ustawie.</p>
+          <ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid #a9b0bb">
+            <li style="padding: 16px 0; border-bottom: 1px solid #a9b0bb; display: flex; flex-direction: column; gap: 6px">
+              <a href="https://isap.sejm.gov.pl" style="font-weight: 700; font-size: 20px">Ustawa z dnia 6 grudnia 2008 r. o podatku akcyzowym ↗</a>
+              <span>Zmiana wchodzi w życie <strong>1.01.2027</strong></span>
+              <div style="display: flex; align-items: center; gap: 12px; font-size: 17px"><span aria-hidden="true" style="width: 180px; height: 10px; background: #e6e8ec"><span style="display: block; width: 42%; height: 100%; background: #1a4d8f"></span></span>374 akty wykonawcze · 1 orzeczenie TK</div>
+            </li>
+            <li style="padding: 16px 0; border-bottom: 1px solid #a9b0bb; display: flex; flex-direction: column; gap: 6px">
+              <a href="https://isap.sejm.gov.pl" style="font-weight: 700; font-size: 20px">Ustawa z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych ↗</a>
+              <span>Zmiana wchodzi w życie <strong>1.01.2027</strong></span>
+              <div style="display: flex; align-items: center; gap: 12px; font-size: 17px"><span aria-hidden="true" style="width: 180px; height: 10px; background: #e6e8ec"><span style="display: block; width: 100%; height: 100%; background: #1a4d8f"></span></span>887 aktów wykonawczych · 0 orzeczeń TK</div>
+            </li>
+          </ul>
+          <p style="margin: 8px 0 0; font-size: 15px; color: #4a5260">źródło: <a href="https://api.sejm.gov.pl/eli/acts/DU/2026/1540">ELI, Dz.U. 2026 poz. 1540</a></p>
+        </section>
+
+        <section aria-labelledby="h-przyw" style="border: 2px dashed #4a5260; padding: 20px">
+          <p style="margin: 0 0 4px; font-size: 14px; font-weight: 700; letter-spacing: .08em; color: #4a5260">WIDOK DLA PROJEKTU (np. druk 3245)</p>
+          <h2 id="h-przyw" style="font-size: 24px">Akty przywołane</h2>
+          <p style="margin: 0 0 10px"><strong>Niepotwierdzone:</strong> przywołane w tekście projektu. Lista zmienianych ustaw pojawi się po ogłoszeniu.</p>
+          <ul style="margin: 0; padding-left: 22px; list-style: circle"><li>Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług</li></ul>
+        </section>
+
+        <section id="budzet" aria-labelledby="h-osr" style="border: 2px dashed #8a5a00; background: #fffaf0; padding: 24px">
+          <p style="margin: 0 0 6px"><strong style="font-size: 14px; letter-spacing: .08em; background: #8a5a00; color: #fff; padding: 2px 8px">PROGNOZA</strong></p>
+          <h2 id="h-osr">Wpływ na budżet według rządu (OSR)</h2>
+          <p style="margin: 0 0 16px"><strong>Prognoza rządu z projektu ustawy, nie wykonanie.</strong> Kwoty w mln zł. „+” oznacza więcej pieniędzy w sektorze publicznym, „−” mniej.</p>
+          <div style="overflow-x: auto; background: #fff; border: 1px solid #d9c9a8">
+            <table style="border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; width: 100%">
+              <caption class="sr">Skutki finansowe ustawy w latach 2027–2036, mln zł</caption>
+              <thead><tr><th scope="col">mln zł</th><sc-for list="{{years}}" as="y" hint-placeholder-count="10"><th scope="col">{{y}}</th></sc-for><th scope="col" style="border-left: 2px solid #16181d">Łącznie</th></tr></thead>
+              <tbody>
+                <sc-for list="{{osr}}" as="r" hint-placeholder-count="5">
+                  <tr><th scope="row" style="{{r.h}}">{{r.label}}</th><sc-for list="{{r.v}}" as="v" hint-placeholder-count="10"><td>{{v}}</td></sc-for><td style="border-left: 2px solid #16181d; font-weight: 700">{{r.sum}}</td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <details style="margin-top: 16px">
+            <summary style="cursor: pointer; font-weight: 700; color: #1a4d8f; min-height: 44px; display: flex; align-items: center">Pokaż oryginalny tekst OSR (pkt 6 i założenia)</summary>
+            <p style="margin: 8px 0 0; font-size: 17px; color: #4a5260">[Oryginalny tekst z druku 3136.pdf: źródła finansowania i założenia do obliczeń.]</p>
+          </details>
+          <p style="margin: 12px 0 0; font-size: 15px; color: #4a5260">źródło: <a href="https://api.sejm.gov.pl/sejm/term10/prints/3136/3136.pdf">druk 3136, OSR pkt 6</a></p>
+        </section>
+
+        <section id="ai" aria-labelledby="h-ai" style="border: 2px dotted #5b3f99; background: #f6f3fb; padding: 24px">
+          <p style="margin: 0 0 6px; display: flex; gap: 8px; align-items: center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="11" rx="2" fill="none" stroke="#5b3f99" stroke-width="2"></rect><path d="M10 2v3M7 10h0M13 10h0" stroke="#5b3f99" stroke-width="2.5" stroke-linecap="round"></path></svg><strong style="font-size: 14px; letter-spacing: .08em; color: #5b3f99">ANALIZA AI · WKRÓTCE</strong></p>
+          <h2 id="h-ai" style="font-size: 24px">Co ta ustawa znaczy w praktyce</h2>
+          <p style="margin: 0; max-width: 640px">Tu pojawi się streszczenie prostym językiem: kogo ustawa dotyczy i co się zmienia, z odwołaniem do artykułów. Treść będzie oznaczona jako <em>wygenerowana automatycznie</em> i nie będzie poradą prawną.</p>
+        </section>
+
+        <footer style="border-top: 1px solid #a9b0bb; padding-top: 16px; font-size: 16px; color: #4a5260">
+          Dane pobrane: 05.12.2026 03:12 · Źródła: <a href="https://api.sejm.gov.pl">API Sejmu</a>, <a href="https://api.sejm.gov.pl/eli">ELI</a>, OSR z druku 3136
+        </footer>
+      </main>
+
+      <aside style="flex: 1 1 220px; max-width: 260px">
+        <nav aria-label="Na tej stronie" style="border-top: 4px solid #1a4d8f; padding-top: 12px; font-size: 17px">
+          <p style="margin: 0 0 8px; font-weight: 700">Na tej stronie</p>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+            <li><a href="#przebieg">Przebieg prac</a></li><li><a href="#glosowanie">Głosowanie</a></li><li><a href="#wplyw">Zmieniane ustawy</a></li><li><a href="#budzet">Wpływ na budżet</a></li><li><a href="#ai">Analiza AI</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nf = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const vote = (za, pr, ws) => { const t = za + pr + ws; const w = (n) => (n / t * 100).toFixed(1) + '%'; return { za: 'width:' + w(za) + ';background:#1a4d8f', pr: 'width:' + w(pr) + ';background:repeating-linear-gradient(45deg,#c2580a 0 4px,#fff 4px 7px)', ws: 'width:' + w(ws) + ';background:#c7ccd4', text: 'za ' + za + ' · przeciw ' + pr + ' · wstrzymało się ' + ws }; };
+    const raw = [
+      ['24.09.2026', 'Projekt wpłynął do Sejmu', { group: 'Sejm' }],
+      ['28.09.2026', 'Skierowano do I czytania'],
+      ['08.10.2026', 'I czytanie', { note: 'Głosowanie nad wnioskiem o odrzucenie projektu: wniosek nie przeszedł', vote: vote(142, 289, 3) }],
+      ['21.10.2026', 'Praca w komisji: sprawozdanie'],
+      ['21.10.2026', 'II czytanie', { note: 'Zgłoszono poprawki, projekt ponownie skierowano do komisji' }],
+      ['22.10.2026', 'Praca w komisji po II czytaniu', { branch: true }],
+      ['22.10.2026', 'III czytanie: Sejm uchwalił ustawę', { vote: vote(412, 15, 21) }],
+      ['27.10.2026', 'Stanowisko Senatu: bez poprawek', { group: 'Senat' }],
+      ['28.10.2026', 'Przekazano Prezydentowi', { group: 'Prezydent' }],
+      ['18.11.2026', 'Prezydent podpisał'],
+      ['23.11.2026', 'Ogłoszono: Dz.U. 2026 poz. 1540', { group: 'Dziennik Ustaw', current: true }],
+      ['1.01.2027', 'Wejście w życie', { future: true }]
+    ];
+    const stages = raw.map(([d, n, o = {}], i) => {
+      const indent = o.branch ? 48 : 0;
+      const last = i === raw.length - 1;
+      const line = o.future ? '4px dashed #a9b0bb' : '4px solid #1a4d8f';
+      return {
+        d, n, group: o.group || false, note: o.note || false, vote: o.vote || false, branch: !!o.branch, current: !!o.current,
+        li: 'position: relative; padding: ' + (o.group ? '16px' : '0') + ' 0 22px ' + (36 + indent) + 'px; margin-left: 10px; border-left: ' + (last ? '4px solid transparent' : line) + (o.branch ? '; background: linear-gradient(90deg,transparent 0 ' + (indent - 8) + 'px,#e8eef6 ' + (indent - 8) + 'px)' : ''),
+        dot: 'position: absolute; left: ' + (o.current ? -16 : -12) + 'px; top: ' + (o.group ? 50 : 6) + 'px; box-sizing: border-box; width: ' + (o.current ? 28 : 20) + 'px; height: ' + (o.current ? 28 : 20) + 'px; border-radius: 50%; ' + (o.future ? 'background:#fff;border:3px dashed #4a5260' : o.current ? 'background:#fff;border:7px solid #1a4d8f;box-shadow:0 0 0 3px #f2b705' : 'background:#1a4d8f;border:3px solid #fff'),
+        nameStyle: 'font-weight: ' + (o.current || o.vote ? 700 : 600) + (o.future ? '; color: #4a5260' : '')
+      };
+    });
+    const years = Array.from({ length: 10 }, (_, i) => 2027 + i);
+    const row = (label, v, h) => ({ label, v: years.map(() => nf(v)), sum: nf(v * 10), h: h || '' });
+    const osr = [
+      row('Dochody ogółem', 1800, 'font-weight: 700'),
+      row('  w tym budżet państwa', 400, 'padding-left: 24px; font-weight: 400'),
+      row('  w tym NFZ', 1400, 'padding-left: 24px; font-weight: 400'),
+      row('Wydatki ogółem', 0, 'font-weight: 700'),
+      row('Saldo', 1800, 'font-weight: 700; border-top: 2px solid #16181d')
+    ];
+    return { stages, years, osr };
+  }
+}
+</script>
+</body>
+</html>

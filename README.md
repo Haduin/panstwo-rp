@@ -14,7 +14,7 @@ Serwis, który tłumaczy na ludzki język, co dzieje się w państwie od strony 
 Raz: `cp .env.example .env` i ustaw hasło (te same wartości w `POSTGRES_*` i `DB_*`).
 
 ```bash
-docker compose up -d --wait                 # baza PostgreSQL 19
+db/up.sh                                    # baza PostgreSQL 19
 (cd backend && ./gradlew :api:run)          # backend na :8080, migracje Flyway przy starcie
 (cd web && pnpm install && pnpm dev)        # web na http://localhost:5173
 ```

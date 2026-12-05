@@ -4,12 +4,12 @@
 
 **Blocked by:** 01 (Szkielet z pociskiem smugowym)
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-05), PR do `main`
 
-- [ ] Klient HTTP do źródeł z wymiennym silnikiem (punkt podstawienia w testach), `User-Agent` z nazwą projektu i limitami zapytań.
-- [ ] Surowe odpowiedzi zapisywane w bazie: źródło, URL, czas pobrania, typ treści, treść (`jsonb` dla JSON, bajty dla plików).
-- [ ] Dane domenowe procesu wyprowadzane z surowej kopii w osobnym kroku, który da się uruchomić ponownie.
-- [ ] Zakres: projekty ustaw 10. kadencji z co najmniej jednym etapem w 2026; kadencja i rok jako parametry.
-- [ ] Przebieg importu zapisywany (źródło, tryb, start, koniec, liczba rekordów, błędy); błąd jednego procesu nie przerywa importu.
-- [ ] Endpointy: wyzwalacz importu (tylko lokalnie), lista przebiegów importu, lista procesów z wyszukiwaniem po tytule; wszystkie opisane w OpenAPI i sprawdzane testem kontraktowym.
-- [ ] Test na seamie HTTP API: nagrane odpowiedzi Sejmu → import → lista zwraca oczekiwane procesy; brak zapytań na żywo.
+- [x] Klient HTTP do źródeł z wymiennym silnikiem (punkt podstawienia w testach), `User-Agent` z nazwą projektu i limitami zapytań.
+- [x] Surowe odpowiedzi zapisywane w bazie: źródło, URL, czas pobrania, typ treści, treść (`jsonb` dla JSON, bajty dla plików).
+- [x] Dane domenowe procesu wyprowadzane z surowej kopii w osobnym kroku, który da się uruchomić ponownie.
+- [x] Zakres: projekty ustaw 10. kadencji z co najmniej jednym etapem w 2026; kadencja i rok jako parametry.
+- [x] Przebieg importu zapisywany (źródło, tryb, start, koniec, liczba rekordów, błędy); błąd jednego procesu nie przerywa importu.
+- [x] Endpointy: wyzwalacz importu (tylko lokalnie), lista przebiegów importu, lista procesów z wyszukiwaniem po tytule; wszystkie opisane w OpenAPI i sprawdzane testem kontraktowym.
+- [x] Test na seamie HTTP API: nagrane odpowiedzi Sejmu → import → lista zwraca oczekiwane procesy; brak zapytań na żywo.

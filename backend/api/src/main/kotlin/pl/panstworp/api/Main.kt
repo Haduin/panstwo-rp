@@ -18,6 +18,7 @@ import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.response.respond
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -26,20 +27,50 @@ import org.jetbrains.exposed.v1.jdbc.Database
 import org.koin.dsl.module
 import org.koin.ktor.ext.inject
 import org.koin.ktor.plugin.Koin
+import pl.panstworp.importcore.JdkSourceClient
+import pl.panstworp.importcore.RawFetcher
+import pl.panstworp.importcore.SourceClient
+import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.DbConfig
+import pl.panstworp.persistence.ImportRuns
+import pl.panstworp.persistence.Processes
+import pl.panstworp.persistence.RawResponses
 import pl.panstworp.persistence.isUp
 import pl.panstworp.persistence.migratedDataSource
 
 fun main() {
-    val port = System.getenv("PORT")?.toInt() ?: 8080
-    embeddedServer(Netty, port = port) { module(DbConfig.fromEnv()) }.start(wait = true)
+    val dotEnv = findDotEnv()
+    // zmienne ustawione w powłoce mają pierwszeństwo przed .env
+    val env = { name: String -> System.getenv(name) ?: dotEnv[name] }
+    val port = env("PORT")?.toInt() ?: 8080
+    embeddedServer(Netty, port = port) { module(DbConfig.fromEnv(env)) }.start(wait = true)
 }
 
-fun Application.module(dbConfig: DbConfig) {
+/** .env z katalogu roboczego lub nadrzędnych (IDE uruchamia MainKt z różnych katalogów). */
+private fun findDotEnv(): Map<String, String> =
+    generateSequence(File("").absoluteFile) { it.parentFile }
+        .map { File(it, ".env") }.firstOrNull { it.isFile }
+        ?.readLines()?.map { it.trim() }
+        ?.filter { it.isNotEmpty() && !it.startsWith("#") && "=" in it }
+        ?.associate { it.substringBefore("=") to it.substringAfter("=") }
+        .orEmpty()
+
+fun Application.module(dbConfig: DbConfig, sourceClient: SourceClient = JdkSourceClient()) {
     val dataSource = dbConfig.migratedDataSource()
     monitor.subscribe(ApplicationStopped) { dataSource.close() }
 
-    install(Koin) { modules(module { single { Database.connect(dataSource) } }) }
+    val app = this
+    install(Koin) {
+        modules(module {
+            single { Database.connect(dataSource) }
+            single { ImportRuns(get()) }
+            single { RawResponses(get()) }
+            single { Processes(get()) }
+            single { RawFetcher(sourceClient, get()) }
+            single { SejmImport(get(), get(), get(), get()) }
+            single { ImportService(get(), get(), app) }
+        })
+    }
     install(ContentNegotiation) { json() }
     install(OpenApi) {
         // 3.0: wersja, którą obsługują walidator kontraktu w testach i openapi-generator
@@ -78,6 +109,9 @@ fun Application.module(dbConfig: DbConfig) {
             if (up) call.respond(HttpStatusCode.OK, Health(AppStatus.OK, DatabaseStatus.UP))
             else call.respond(HttpStatusCode.ServiceUnavailable, Health(AppStatus.DEGRADED, DatabaseStatus.DOWN))
         }
+
+        processRoutes()
+        importRoutes()
     }
 }
 

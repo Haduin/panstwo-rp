@@ -21,6 +21,16 @@ db/up.sh                                    # baza PostgreSQL 19
 
 `./gradlew :api:run` wczytuje zmienne z `.env`. Vite przekazuje `/api` do backendu.
 
+### Import danych
+
+Import uruchamia się ręcznie, tylko z `localhost`, i działa w tle:
+
+```bash
+curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # ok. 530 zapytań, 2–3 min
+curl localhost:8080/api/import-runs                                           # stan, liczba rekordów, błędy
+curl 'localhost:8080/api/processes?q=akcyz'                                    # lista procesów
+```
+
 ## Testy
 
 ```bash
@@ -38,7 +48,7 @@ Klient TypeScript (`web/src/api/generated/`, poza repozytorium) generuje `pnpm g
 
 | Katalog | Zawartość |
 |---|---|
-| `backend/` | Gradle, moduły `domain`, `persistence`, `import-sejm`, `import-eli`, `import-budget`, `api` |
+| `backend/` | Gradle, moduły `domain`, `persistence`, `import-core`, `import-sejm`, `import-eli`, `import-budget`, `api` |
 | `web/` | React 19, Vite, TanStack Query i Router, astryx |
 | `openapi/` | kontrakt API |
 | `prototypes/` | prototypy w Pythonie (punkt odniesienia, nierozwijane) |

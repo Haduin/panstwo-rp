@@ -60,6 +60,245 @@
                 },
                 "deprecated": false
             }
+        },
+        "/api/processes": {
+            "get": {
+                "tags": [
+                    "processes"
+                ],
+                "summary": "Procesy legislacyjne z aktywnością w bieżącym roku, od ostatnio zmienionych",
+                "operationId": "listProcesses",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Fragment tytułu (bez względu na wielkość liter)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Numer strony, od 1",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "pageSize",
+                        "in": "query",
+                        "description": "Rekordów na stronę, 1–100 (domyślnie 20)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Strona listy z łączną liczbą wyników.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProcessPage"
+                                },
+                                "examples": {
+                                    "druk 3136": {
+                                        "value": {
+                                            "items": [
+                                                {
+                                                    "term": 10,
+                                                    "number": "3136",
+                                                    "title": "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+                                                    "proposer": "government",
+                                                    "receivedOn": "2026-09-24",
+                                                    "passedOn": "2026-10-22",
+                                                    "signedOn": "2026-11-18",
+                                                    "fetchedAt": "2026-12-05T03:12:00Z"
+                                                }
+                                            ],
+                                            "total": 1,
+                                            "page": 1,
+                                            "pageSize": 20
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/import-runs": {
+            "get": {
+                "tags": [
+                    "import"
+                ],
+                "summary": "Ostatnie przebiegi importu (najnowsze pierwsze)",
+                "operationId": "listImportRuns",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Do 50 ostatnich przebiegów z błędami pojedynczych rekordów.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "title": "ArrayList<ImportRun>",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ImportRun"
+                                    }
+                                },
+                                "examples": {
+                                    "sejm": {
+                                        "value": [
+                                            {
+                                                "id": 1,
+                                                "source": "sejm",
+                                                "mode": "manual",
+                                                "startedAt": "2026-12-05T03:00:00Z",
+                                                "finishedAt": "2026-12-05T03:12:00Z",
+                                                "recordCount": 412,
+                                                "errors": [
+                                                    {
+                                                        "key": "druk 223",
+                                                        "message": "HTTP 500 dla https://api.sejm.gov.pl/sejm/term10/processes/223"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            },
+            "post": {
+                "tags": [
+                    "import"
+                ],
+                "summary": "Uruchamia import źródła w tle (tylko z localhost)",
+                "operationId": "startImport",
+                "parameters": [
+                    {
+                        "name": "source",
+                        "in": "query",
+                        "description": "Źródło: sejm",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "term",
+                        "in": "query",
+                        "description": "Kadencja Sejmu (domyślnie 10)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "description": "Rok aktywności procesu (domyślnie bieżący)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Import ruszył; stan w GET /api/import-runs.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ImportRun"
+                                },
+                                "examples": {
+                                    "start": {
+                                        "value": {
+                                            "id": 1,
+                                            "source": "sejm",
+                                            "mode": "manual",
+                                            "startedAt": "2026-12-05T03:00:00Z",
+                                            "finishedAt": null,
+                                            "recordCount": null,
+                                            "errors": []
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Nieznane źródło.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wyzwalacz działa tylko lokalnie.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Import tego źródła już trwa.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
         }
     },
     "components": {
@@ -93,6 +332,180 @@
                     },
                     "database": {
                         "$ref": "#/components/schemas/DatabaseStatus"
+                    }
+                }
+            },
+            "ProcessSummary": {
+                "title": "ProcessSummary",
+                "required": [
+                    "fetchedAt",
+                    "number",
+                    "proposer",
+                    "term",
+                    "title"
+                ],
+                "type": "object",
+                "properties": {
+                    "term": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "number": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "title": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "proposer": {
+                        "$ref": "#/components/schemas/ProposerDto"
+                    },
+                    "receivedOn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "passedOn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "signedOn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "fetchedAt": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                }
+            },
+            "ProposerDto": {
+                "title": "ProposerDto",
+                "type": "string",
+                "enum": [
+                    "government",
+                    "deputies",
+                    "senate",
+                    "president",
+                    "citizens",
+                    "committee",
+                    "other"
+                ]
+            },
+            "ProcessPage": {
+                "title": "ProcessPage",
+                "required": [
+                    "items",
+                    "page",
+                    "pageSize",
+                    "total"
+                ],
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "title": "ArrayList<ProcessSummary>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProcessSummary"
+                        }
+                    },
+                    "total": {
+                        "title": "Long",
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "page": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "pageSize": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "ImportRun": {
+                "title": "ImportRun",
+                "required": [
+                    "errors",
+                    "id",
+                    "mode",
+                    "source",
+                    "startedAt"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "title": "Long",
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "source": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "mode": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "startedAt": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "finishedAt": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "recordCount": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32",
+                        "nullable": true
+                    },
+                    "errors": {
+                        "title": "ArrayList<ImportError>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ImportError"
+                        }
+                    }
+                }
+            },
+            "ImportError": {
+                "title": "ImportError",
+                "required": [
+                    "key",
+                    "message"
+                ],
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "message": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                }
+            },
+            "Problem": {
+                "title": "Problem",
+                "required": [
+                    "message"
+                ],
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "title": "String",
+                        "type": "string"
                     }
                 }
             }

@@ -7,6 +7,9 @@ import pl.panstworp.domain.Amendment
 import pl.panstworp.domain.KeyDates
 import pl.panstworp.domain.LegalAct
 import pl.panstworp.domain.LegislativeProcess
+import pl.panstworp.domain.Osr
+import pl.panstworp.domain.OsrRow
+import pl.panstworp.domain.OsrSection
 import pl.panstworp.domain.ProjectStatus
 import pl.panstworp.domain.Proposer
 import pl.panstworp.domain.Stage
@@ -102,6 +105,7 @@ data class StoredJson(val id: Long, val resource: String, val fetchedAt: Instant
 
 /** Surowa odpowiedź zapisana jako bajty (DOCX, PDF). */
 class StoredFile(val id: Long, val resource: String, val body: ByteArray)
+class StoredBytes(val id: Long, val fetchedAt: Instant, val body: ByteArray)
 
 class RawResponses(private val db: Database) {
     fun save(runId: Long?, r: RawResponse): Long = transaction(db) {
@@ -142,6 +146,16 @@ class RawResponses(private val db: Database) {
         if (ids.isEmpty()) return emptyList()
         return t.selectAll().where { t.id inList ids }.orderBy(t.id).toList()
     }
+
+    /** Najnowsza udana odpowiedź z plikiem (PDF, DOCX) dla zasobu [resource]. */
+    fun latestBytes(source: String, resource: String): StoredBytes? = transaction(db) {
+        val t = RawResponseTable
+        t.selectAll()
+            .where { (t.sourceName eq source) and (t.resource eq resource) and (t.status eq 200) and t.bodyBytes.isNotNull() }
+            .orderBy(t.id, SortOrder.DESC).limit(1)
+            .map { StoredBytes(it[t.id], it[t.fetchedAt].toInstant(), it[t.bodyBytes]!!) }
+            .singleOrNull()
+    }
 }
 
 data class StoredProcess(val process: LegislativeProcess, val fetchedAt: Instant)
@@ -150,7 +164,8 @@ data class Page<T>(val items: List<T>, val total: Long)
 
 /**
  * [publication]: ustawa w ELI (gdy proces ma adres ELI i import ELI ją pobrał), [amendments]: akty zmieniane,
- * [citedActs]: akty przywołane w tekście projektu bez adresu ELI (niepotwierdzone).
+ * [citedActs]: akty przywołane w tekście projektu bez adresu ELI (niepotwierdzone),
+ * [osr]: null, gdy nie ma OSR z pkt 6 (projekt nierządowy, PDF bez OSR albo niepobrany).
  */
 data class StoredProcessDetail(
     val stored: StoredProcess,
@@ -158,6 +173,7 @@ data class StoredProcessDetail(
     val publication: LegalAct? = null,
     val amendments: List<Amendment> = emptyList(),
     val citedActs: List<LegalAct> = emptyList(),
+    val osr: Osr? = null,
 )
 
 /** Akt prawny razem z surową odpowiedzią ELI, z której go wyprowadzono. */
@@ -255,7 +271,7 @@ class Processes(private val db: Database) {
             .where { (CitationTable.term eq term) and (CitationTable.number eq number) }
             .orderBy(acts.eli)
             .map { it.toLegalAct() }
-        StoredProcessDetail(stored, tree(null), publication, amendments, cited)
+        StoredProcessDetail(stored, tree(null), publication, amendments, cited, osr(term, number))
     }
 
     /** Adresy ELI procesów kadencji, które je mają: numer druku → adres. */
@@ -281,6 +297,29 @@ class Processes(private val db: Database) {
                     it[CitationTable.number] = number
                     it[eli] = source.act.eli
                 }
+            }
+        }
+    }
+
+    /** Zastępuje OSR procesu; null usuwa poprzedni. Proces musi już być zapisany. */
+    fun saveOsr(term: Int, number: String, osr: Osr?) {
+        transaction(db) {
+            OsrTable.deleteWhere { (OsrTable.term eq term) and (OsrTable.number eq number) }
+            if (osr == null) return@transaction
+            OsrTable.insert {
+                it[OsrTable.term] = term
+                it[OsrTable.number] = number
+                it[years] = osr.years
+                it[rawText] = osr.rawText
+            }
+            OsrRowTable.batchInsert(osr.rows.withIndex()) { (index, row) ->
+                this[OsrRowTable.term] = term
+                this[OsrRowTable.number] = number
+                this[OsrRowTable.position] = index
+                this[OsrRowTable.section] = row.section.name
+                this[OsrRowTable.label] = row.label
+                this[OsrRowTable.amounts] = row.amounts
+                this[OsrRowTable.total] = row.total
             }
         }
     }
@@ -325,6 +364,15 @@ class Processes(private val db: Database) {
             this[t.eli], this[t.title], this[t.publishedIn], this[t.status], this[t.promulgatedOn],
             this[t.entryIntoForce], this[t.executiveActs], this[t.tribunalRulings], this[t.isapId],
         )
+    }
+
+    private fun osr(term: Int, number: String): Osr? {
+        val head = OsrTable.selectAll().where { (OsrTable.term eq term) and (OsrTable.number eq number) }.singleOrNull() ?: return null
+        val rows = OsrRowTable.selectAll()
+            .where { (OsrRowTable.term eq term) and (OsrRowTable.number eq number) }
+            .orderBy(OsrRowTable.position)
+            .map { OsrRow(OsrSection.valueOf(it[OsrRowTable.section]), it[OsrRowTable.label], it[OsrRowTable.amounts], it[OsrRowTable.total]) }
+        return Osr(head[OsrTable.years], rows, head[OsrTable.rawText])
     }
 
     private fun ResultRow.toStoredProcess(): StoredProcess {

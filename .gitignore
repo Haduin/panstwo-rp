@@ -1,9 +1,21 @@
 # secrets
 .env
 .env.*
+!.env.example
 .claude/settings.local.json
 
 # generated output of the Python prototypes
 prototypes/**/*.html
 prototypes/**/*.json
 __pycache__/
+
+# backend
+backend/.gradle/
+backend/.kotlin/
+backend/**/build/
+
+# web
+web/node_modules/
+web/dist/
+web/src/api/generated/
+web/*.tsbuildinfo

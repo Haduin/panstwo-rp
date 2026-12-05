@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info:
+  title: Państwo RP API
+  version: 0.1.0
+  description: Ręcznie pisany kontrakt, źródło prawdy dla backendu i klienta TypeScript.
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      tags: [health]
+      summary: Stan aplikacji i połączenia z bazą
+      responses:
+        '200':
+          description: Aplikacja działa, baza odpowiada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+              example: { status: ok, database: up }
+        '503':
+          description: Aplikacja działa, ale baza nie odpowiada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+              example: { status: degraded, database: down }
+components:
+  schemas:
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status, database]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        database:
+          type: string
+          enum: [up, down]

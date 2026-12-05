@@ -1,0 +1,31 @@
+package pl.panstworp.persistence
+
+import com.zaxxer.hikari.HikariConfig
+import com.zaxxer.hikari.HikariDataSource
+import org.flywaydb.core.Flyway
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+
+data class DbConfig(val url: String, val user: String, val password: String) {
+    companion object {
+        fun fromEnv() = DbConfig(env("DB_URL"), env("DB_USER"), env("DB_PASSWORD"))
+        private fun env(name: String) = System.getenv(name) ?: error("Brak zmiennej środowiskowej $name (zob. .env.example)")
+    }
+}
+
+const val SCHEMA = "panstwo"
+
+/** Pula połączeń do bazy po uruchomieniu migracji Flyway. */
+fun DbConfig.migratedDataSource(): HikariDataSource {
+    val dataSource = HikariDataSource(HikariConfig().also {
+        it.jdbcUrl = url
+        it.username = user
+        it.password = password
+        it.schema = SCHEMA
+        it.connectionTimeout = 5_000 // health check ma odpowiedzieć 503 szybko, nie po domyślnych 30 s
+    })
+    Flyway.configure().dataSource(dataSource).schemas(SCHEMA).load().migrate()
+    return dataSource
+}
+
+fun Database.isUp(): Boolean = runCatching { transaction(this) { exec("SELECT 1") } }.isSuccess

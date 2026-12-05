@@ -1,0 +1,5 @@
+minimumReleaseAgeExclude:
+  - '@astryxdesign/core@0.7.19'
+ignoredBuiltDependencies:
+  - "@astryxdesign/core"
+  - "@openapitools/openapi-generator-cli"

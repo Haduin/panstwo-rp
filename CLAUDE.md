@@ -122,6 +122,10 @@ Szczegóły w `docs/koncepcja-prawo-jak-git.md`. W skrócie:
 - [ ] Miesięczne szacunki wykonania z gov.pl (PDF) do bieżącego śledzenia roku.
 - [ ] Podział projektu budżetu na działy (tylko PDF z załącznikami do druku).
 
+## Standardy kodu
+
+Spis w `docs/standards/INDEX.md`. Przed pracą w danym obszarze przeczytaj pasujący plik. Reguły to „Rób / Unikaj / Dlaczego”, a przegląd kodu (`/code-review`, oś Standards) sprawdza zgodność z nimi. Nową regułę dopisuje skill `update-standard`.
+
 ## Agent skills
 
 ### Issue tracker

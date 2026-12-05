@@ -63,14 +63,14 @@ Ustalone 2026-12-05 (POC, podział na moduły):
 - **Prototypy w Pythonie** (`prototypes/`) zostają jako punkt odniesienia i nie są dalej rozwijane.
 - Do ustalenia: harmonogram pobierania (zależnie od źródła), parsowanie PDF (zewnętrzny `pdftotext` czy biblioteka JVM).
 
-Repo: lokalny git; zdalne (GitHub albo alternatywa open source) później.
+Repo: GitHub, `Haduin/panstwo-rp`.
 
 ## Konwencje
 
 - Język interfejsu i treści: polski. Kod i nazwy w kodzie: angielski.
 - Klucze API modeli tylko w zmiennych środowiskowych (`.env`, poza repozytorium).
 - Najpierw warstwa danych (pobieranie i przechowywanie), potem analiza AI, na końcu interfejs.
-- Każde zgłoszenie implementacyjne robimy na osobnym feature branchu nazwanym od pliku zgłoszenia: `.scratch/<funkcja>/issues/NN-<slug>.md` → `feature/NN-<slug>` (np. `feature/01-szkielet-z-pociskiem-smugowym`), odgałęzionym od `main`. Nie commitujemy prac do `main` bezpośrednio. Branch trafia do `main` przez pull request, gdy będzie zdalne repo (GitHub albo Gitea); do tego czasu zostaje lokalnie, bez merge'a.
+- Każde zgłoszenie implementacyjne robimy na osobnym feature branchu nazwanym od pliku zgłoszenia: `.scratch/<funkcja>/issues/NN-<slug>.md` → `feature/NN-<slug>` (np. `feature/01-szkielet-z-pociskiem-smugowym`), odgałęzionym od `main`. Nie commitujemy prac do `main` bezpośrednio. Każde zgłoszenie trafia do `main` przez pull request na GitHubie (`Haduin/panstwo-rp`, `gh pr create`). Po merge'u: `git switch main && git pull`, potem usuwamy lokalny branch zgłoszenia (`git branch -d feature/NN-<slug>`).
 
 ## Front: projekt i jakość
 

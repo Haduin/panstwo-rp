@@ -19,6 +19,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import java.io.File
+import java.time.Duration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -30,7 +31,9 @@ import org.koin.ktor.plugin.Koin
 import pl.panstworp.importcore.JdkSourceClient
 import pl.panstworp.importcore.RawFetcher
 import pl.panstworp.importcore.SourceClient
+import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.importsejm.SejmImport
+import pl.panstworp.persistence.Budget
 import pl.panstworp.persistence.DbConfig
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.Processes
@@ -55,7 +58,11 @@ private fun findDotEnv(): Map<String, String> =
         ?.associate { it.substringBefore("=") to it.substringAfter("=") }
         .orEmpty()
 
-fun Application.module(dbConfig: DbConfig, sourceClient: SourceClient = JdkSourceClient()) {
+fun Application.module(
+    dbConfig: DbConfig,
+    // Trezor: 200 zapytań na minutę i 5000 na godzinę; 750 ms daje 80 na minutę i 4800 na godzinę.
+    sourceClient: SourceClient = JdkSourceClient(hostIntervals = mapOf("trezor-api.mf.gov.pl" to Duration.ofMillis(750))),
+) {
     val dataSource = dbConfig.migratedDataSource()
     monitor.subscribe(ApplicationStopped) { dataSource.close() }
 
@@ -68,7 +75,9 @@ fun Application.module(dbConfig: DbConfig, sourceClient: SourceClient = JdkSourc
             single { Processes(get()) }
             single { RawFetcher(sourceClient, get()) }
             single { SejmImport(get(), get(), get(), get()) }
-            single { ImportService(get(), get(), app) }
+            single { Budget(get()) }
+            single { TrezorImport(get(), get(), get(), get()) }
+            single { ImportService(get(), get(), get(), app) }
         })
     }
     install(ContentNegotiation) { json() }
@@ -111,6 +120,7 @@ fun Application.module(dbConfig: DbConfig, sourceClient: SourceClient = JdkSourc
         }
 
         processRoutes()
+        budgetRoutes()
         importRoutes()
     }
 }

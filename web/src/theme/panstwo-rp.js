@@ -137,6 +137,8 @@ export const panstwoRpTheme = {
     "--prp-vote-against": "#c2580a",
     "--prp-vote-abstain": "#c7ccd4",
     "--prp-font-size-caption": "14px",
+    "--prp-font-size-title-sm": "20px",
+    "--prp-font-size-figure": "32px",
     "--prp-content-max": "1120px",
     "--prp-page-inset": "max(var(--spacing-4), calc((100% - var(--prp-content-max)) / 2 + var(--spacing-6)))"
   },
@@ -162,6 +164,8 @@ export const panstwoRpTheme = {
     "--prp-vote-against": "panstwo-rp",
     "--prp-vote-abstain": "panstwo-rp",
     "--prp-font-size-caption": "panstwo-rp",
+    "--prp-font-size-title-sm": "panstwo-rp",
+    "--prp-font-size-figure": "panstwo-rp",
     "--prp-content-max": "panstwo-rp",
     "--prp-page-inset": "panstwo-rp"
   },

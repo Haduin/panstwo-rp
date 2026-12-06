@@ -21,6 +21,7 @@ import {
   type ProjectStatusDto,
   type ProposerDto,
 } from '../api/generated';
+import { POC_YEAR } from '../pocYear';
 
 const processesApi = new ProcessesApi(new Configuration({ basePath: '' }));
 const PAGE_SIZE = 20;
@@ -164,7 +165,7 @@ export function ListScreen() {
     <>
       <header className="page-intro">
         <Heading level={1} type="display-1" textWrap="balance">
-          Ustawy i projekty ustaw 2026
+          {`Ustawy i projekty ustaw ${POC_YEAR}`}
         </Heading>
         <Text as="p" color="secondary" textWrap="pretty">
           Co jest w toku w Sejmie, co podpisał Prezydent i od kiedy obowiązuje. Kliknij rekord, żeby zobaczyć przebieg

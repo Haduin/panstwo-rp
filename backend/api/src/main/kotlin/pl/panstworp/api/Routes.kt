@@ -18,7 +18,7 @@ import java.net.InetAddress
 import java.time.Clock
 import java.time.LocalDate
 
-private const val DEFAULT_TERM = 10
+internal const val DEFAULT_TERM = 10
 private const val MAX_PAGE_SIZE = 100
 
 fun Route.processRoutes() {
@@ -89,6 +89,7 @@ private inline fun <reified E : Enum<E>> decodeEnum(value: String): E? =
 fun Route.importRoutes() {
     val runs by inject<ImportRuns>()
     val imports by inject<ImportService>()
+    val clock by inject<Clock>()
 
     get("/api/import-runs", {
         operationId = "listImportRuns"
@@ -107,11 +108,18 @@ fun Route.importRoutes() {
     post("/api/import-runs", {
         operationId = "startImport"
         tags = listOf("import")
-        summary = "Uruchamia import źródła w tle (tylko z localhost)"
+        summary = "Uruchamia import w tle (tylko z localhost): jedno źródło albo pełny, przyrostowo; albo samo przeliczenie z surowych kopii"
         request {
-            queryParameter<String>("source") { description = "Źródło: sejm"; required = true }
-            queryParameter<Int>("term") { description = "Kadencja Sejmu (domyślnie $DEFAULT_TERM)"; required = false }
-            queryParameter<Int>("year") { description = "Rok aktywności procesu (domyślnie bieżący)"; required = false }
+            queryParameter<ImportSourceDto>("source") {
+                description = "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)"
+                required = true
+            }
+            queryParameter<Int>("term") { description = "Kadencja Sejmu (domyślnie $DEFAULT_TERM; sejm, eli, all)"; required = false }
+            queryParameter<Int>("year") { description = "Rok aktywności procesu albo rok budżetu (domyślnie bieżący)"; required = false }
+            queryParameter<Boolean>("rederive") {
+                description = "true: bez zapytań do źródeł, tylko ponowne wyprowadzenie danych z zapisanych surowych odpowiedzi (tryb przebiegu `rederive`)"
+                required = false
+            }
         }
         response {
             code(HttpStatusCode.Accepted) {
@@ -120,20 +128,20 @@ fun Route.importRoutes() {
             }
             code(HttpStatusCode.BadRequest) { description = "Nieznane źródło."; body<Problem>() }
             code(HttpStatusCode.Forbidden) { description = "Wyzwalacz działa tylko lokalnie."; body<Problem>() }
-            code(HttpStatusCode.Conflict) { description = "Import tego źródła już trwa."; body<Problem>() }
+            code(HttpStatusCode.Conflict) { description = "Inny import już trwa."; body<Problem>() }
         }
     }) {
         if (!isLoopback(call.request.origin.remoteAddress)) {
             return@post call.respond(HttpStatusCode.Forbidden, Problem("Import można uruchomić tylko lokalnie."))
         }
         val params = call.request.queryParameters
-        if (params["source"] != "sejm") {
-            return@post call.respond(HttpStatusCode.BadRequest, Problem("Nieznane źródło: ${params["source"]}. Dostępne: sejm."))
-        }
+        val source = params["source"]?.let { v -> decodeEnum<ImportSourceDto>(v) }
+            ?: return@post call.respond(HttpStatusCode.BadRequest, Problem("Nieznane źródło: ${params["source"]}. Dostępne: sejm, eli, budget, all."))
         val term = params["term"]?.toIntOrNull() ?: DEFAULT_TERM
-        val year = params["year"]?.toIntOrNull() ?: LocalDate.now().year
-        val runId = withContext(Dispatchers.IO) { imports.startSejm(term, year) }
-            ?: return@post call.respond(HttpStatusCode.Conflict, Problem("Import Sejmu już trwa."))
+        val year = params["year"]?.toIntOrNull() ?: LocalDate.now(clock).year
+        val mode = if (params["rederive"] == "true") "rederive" else "manual"
+        val runId = withContext(Dispatchers.IO) { imports.start(ImportSource.valueOf(source.name), term, year, mode) }
+            ?: return@post call.respond(HttpStatusCode.Conflict, Problem("Inny import już trwa."))
         call.respond(HttpStatusCode.Accepted, withContext(Dispatchers.IO) { runs.get(runId)!!.toDto() })
     }
 }

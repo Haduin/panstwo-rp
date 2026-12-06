@@ -1,0 +1,122 @@
+package pl.panstworp.api
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.testing.testApplication
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.serialization.json.Json
+import org.koin.core.Koin
+import org.koin.ktor.ext.getKoin
+import org.testcontainers.postgresql.PostgreSQLContainer
+import pl.panstworp.persistence.DbConfig
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class ScheduledImportApiTest {
+    private val postgres = PostgreSQLContainer("postgres:19").apply { start() }
+    private val dbConfig get() = DbConfig(postgres.jdbcUrl, postgres.username, postgres.password)
+
+    @AfterTest
+    fun stop() = postgres.stop()
+
+    @Test
+    fun `a second Sejm import fetches only the process whose changeDate changed, and ELI only acts it has not stored`() = testApplication {
+        val source = RecordedSourceClient.sejm2026()
+        application { module(dbConfig, source) }
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        awaitFinishedRun(client)
+        client.post("/api/import-runs?source=eli&term=10")
+        awaitFinishedRun(client)
+        val law = client.get("/api/processes/10/3136").bodyAsText()
+        assertEquals("DU/2026/1540", Json.decodeFromString<ProcessDetail>(law).publication?.eli)
+
+        source.requested.clear()
+        source.record(RecordedSourceClient.SEJM_LIST, "sejm/processes-term10-3245-changed.json")
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        val run = awaitFinishedRun(client)
+        assertEquals("sejm", run.source)
+        // 223 and 258 failed last time, so they have no stored copy and are tried again.
+        assertEquals(listOf("druk 223", "druk 258"), run.errors.map { it.key })
+        assertEquals(
+            listOf("3245", "223", "258").sorted(),
+            source.requested.filter { "/processes/" in it }.map { it.substringAfterLast('/') }.sorted(),
+        )
+        // Prints, bill texts and OSR PDFs are already stored.
+        assertTrue(source.requested.none { "/prints/" in it }, source.requested.toString())
+
+        source.requested.clear()
+        client.post("/api/import-runs?source=eli&term=10")
+        assertEquals("eli", awaitFinishedRun(client).source)
+        assertEquals(emptyList(), source.requested)
+        assertEquals(law, client.get("/api/processes/10/3136").bodyAsText())
+    }
+
+    @Test
+    fun `nothing is imported at startup, full import, re-derivation without requests and the nightly run show in the run list`() = testApplication {
+        val source = RecordedSourceClient.all2026()
+        lateinit var koin: Koin
+        application {
+            module(dbConfig, source, Clock.fixed(Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC))
+            koin = getKoin()
+        }
+        assertEquals("[]", client.get("/api/import-runs").bodyAsText())
+        assertEquals(emptyList(), source.requested)
+
+        val started = client.post("/api/import-runs?source=all&term=10&year=2026")
+        assertEquals(HttpStatusCode.Accepted, started.status)
+        Contract.assertResponseMatches(client, "POST", "/api/import-runs", started)
+        val full = awaitFinishedRun(client)
+        assertEquals("all" to "manual", full.source to full.mode)
+        assertEquals(listOf("druk 223", "druk 258"), full.errors.map { it.key })
+        val law = client.get("/api/processes/10/3136").bodyAsText()
+        val project = client.get("/api/processes/10/3245").bodyAsText()
+        val budget = client.get("/api/budget/2026").bodyAsText()
+        assertEquals("DU/2026/1540", Json.decodeFromString<ProcessDetail>(law).publication?.eli)
+        assertEquals(OsrStatusDto.AVAILABLE, Json.decodeFromString<ProcessDetail>(law).osr.status)
+        assertEquals(1, Json.decodeFromString<ProcessDetail>(project).citedActs.size)
+
+        // Re-deriving every source from stored raw responses: same result, zero requests (ADR-0001).
+        val requestsBefore = source.requested.size
+        client.post("/api/import-runs?source=all&term=10&year=2026&rederive=true")
+        val rederived = awaitFinishedRun(client)
+        assertEquals("all" to "rederive", rederived.source to rederived.mode)
+        assertEquals(emptyList(), rederived.errors)
+        assertEquals(requestsBefore, source.requested.size)
+        assertEquals(law, client.get("/api/processes/10/3136").bodyAsText())
+        assertEquals(project, client.get("/api/processes/10/3245").bodyAsText())
+        assertEquals(budget, client.get("/api/budget/2026").bodyAsText())
+
+        // The scheduler waits until 03:00 Warsaw time (02:00 UTC in December), then starts a full nightly import.
+        val sleeps = mutableListOf<Duration>()
+        assertFailsWith<CancellationException> {
+            koin.get<NightlyImport>().run { sleeps += it; if (sleeps.size > 1) throw CancellationException("koniec testu") }
+        }
+        assertEquals(Duration.ofHours(14), sleeps.first())
+        val nightly = awaitFinishedRun(client)
+        assertEquals("all" to "nightly", nightly.source to nightly.mode)
+        val runs = Json.decodeFromString<List<ImportRun>>(client.get("/api/import-runs").bodyAsText())
+        assertEquals(listOf("nightly", "rederive", "manual"), runs.map { it.mode })
+    }
+
+    private suspend fun awaitFinishedRun(client: HttpClient): ImportRun {
+        repeat(100) {
+            val response = client.get("/api/import-runs")
+            Contract.assertResponseMatches(client, "GET", "/api/import-runs", response)
+            val run = Json.decodeFromString<List<ImportRun>>(response.bodyAsText()).first()
+            if (run.finishedAt != null) return run
+            delay(100)
+        }
+        error("import nie skończył się w 10 s")
+    }
+}

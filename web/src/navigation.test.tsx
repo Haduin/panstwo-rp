@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { routeTree } from './routes';
 
@@ -11,13 +11,18 @@ afterEach(() => {
 
 function renderAt(path: string) {
   const router = createRouter({ routeTree, history: createMemoryHistory({ initialEntries: [path] }) });
-  // lista pyta API; tu wystarczy pusta strona wyników
+  // lista i ekran budżetu pytają API; tu wystarczy pusta strona wyników i 404 z kontraktu dla budżetu
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => Response.json({ items: [], total: 0, page: 1, pageSize: 20 })),
+    vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes('/api/budget/')
+        ? Response.json({ message: 'Brak danych.' }, { status: 404 })
+        : Response.json({ items: [], total: 0, page: 1, pageSize: 20 }),
+    ),
   );
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );

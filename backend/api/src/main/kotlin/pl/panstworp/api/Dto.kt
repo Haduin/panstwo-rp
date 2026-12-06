@@ -15,6 +15,9 @@ import pl.panstworp.domain.Stage
 import pl.panstworp.domain.lawLabel
 import pl.panstworp.domain.Voting
 import pl.panstworp.domain.finalVoting
+import pl.panstworp.persistence.MonthlyTotal
+import pl.panstworp.persistence.PlanAndExecution
+import pl.panstworp.persistence.StoredBudgetLine
 import pl.panstworp.persistence.StoredProcess
 import pl.panstworp.persistence.StoredProcessDetail
 import java.time.LocalDate
@@ -135,7 +138,7 @@ data class OsrDto(val status: OsrStatusDto, val years: List<Int>, val rows: List
  * Szczegóły procesu: dane z listy, drzewo etapów, wynik głosowania nad całością (III czytanie) i OSR.
  * Dla ustawy ogłoszonej: dane ogłoszenia z ELI (`publication`), etykieta (`lawLabel`) i akty zmieniane.
  * Dla projektu bez adresu ELI: akty przywołane w tekście projektu (`citedActs`), niepotwierdzone w ELI,
- * zawsze rozłączne z aktami zmienianymi.
+ * zawsze rozłączne z aktami zmienianymi. OSR z pkt 6 druku projektu rządowego (`osr`).
  */
 @Serializable
 data class ProcessDetail(
@@ -155,6 +158,14 @@ data class ProcessPage(val items: List<ProcessSummary>, val total: Long, val pag
 @Serializable
 data class ImportError(val key: String, val message: String)
 
+/** Źródło wyzwalacza importu; `all` to sejm, eli i budget po kolei w jednym przebiegu. */
+@Serializable
+enum class ImportSourceDto { @SerialName("sejm") SEJM, @SerialName("eli") ELI, @SerialName("budget") BUDGET, @SerialName("all") ALL }
+
+/**
+ * Przebieg importu. `source`: sejm, eli, budget albo all;
+ * `mode`: `manual` (z wyzwalacza), `nightly` (z harmonogramu) albo `rederive` (przeliczenie z surowych kopii bez zapytań).
+ */
 @Serializable
 data class ImportRun(
     val id: Long,
@@ -224,6 +235,45 @@ private fun Osr?.toDto(status: OsrStatusDto) = OsrDto(
     rows = this?.rows.orEmpty().map { OsrRowDto(OsrSectionDto.valueOf(it.section.name), it.label, it.amounts.map { a -> a.toDouble() }, it.total.toDouble()) },
     rawText = this?.rawText,
 )
+
+/** Kwoty w zł narastająco od początku roku; `planAfterChanges` to plan po zmianach, nie plan z ustawy budżetowej. */
+@Serializable
+data class BudgetAmounts(val planAfterChanges: Double, val executed: Double)
+
+/** Dochody, wydatki i deficyt (dochody − wydatki, ujemny przy deficycie) narastająco do końca miesiąca. */
+@Serializable
+data class BudgetMonth(val month: Int, val revenue: BudgetAmounts, val expenditure: BudgetAmounts, val deficit: BudgetAmounts)
+
+/** Wiersz zestawienia: źródło dochodów (vat, excise, cit, pit, other) albo dział klasyfikacji budżetowej. */
+@Serializable
+data class BudgetLine(val code: String, val name: String, val amounts: BudgetAmounts)
+
+/** Budżet państwa z Trezora: podsumowanie za najnowszy miesiąc, przebieg miesięczny i zestawienia za najnowszy miesiąc. */
+@Serializable
+data class StateBudget(
+    val year: Int,
+    val latestMonth: Int,
+    val summary: BudgetMonth,
+    val months: List<BudgetMonth>,
+    val revenueBySource: List<BudgetLine>,
+    val expenditureByDivision: List<BudgetLine>,
+)
+
+private val REVENUE_SOURCE_NAMES = mapOf(
+    "vat" to "Podatek od towarów i usług (VAT)",
+    "excise" to "Podatek akcyzowy",
+    "cit" to "Podatek dochodowy od osób prawnych (CIT)",
+    "pit" to "Podatek dochodowy od osób fizycznych (PIT)",
+    "other" to "Pozostałe dochody",
+)
+
+fun PlanAndExecution.toDto() = BudgetAmounts(plan.toDouble(), executed.toDouble())
+
+fun MonthlyTotal.toDto() = BudgetMonth(month, revenue.toDto(), expenditure.toDto(), deficit.toDto())
+
+fun StoredBudgetLine.toRevenueDto() = BudgetLine(code, REVENUE_SOURCE_NAMES.getValue(code), amounts.toDto())
+
+fun StoredBudgetLine.toDivisionDto() = BudgetLine(code, name ?: "Dział $code", amounts.toDto())
 
 fun ImportRunRecord.toDto() = ImportRun(
     id = id,

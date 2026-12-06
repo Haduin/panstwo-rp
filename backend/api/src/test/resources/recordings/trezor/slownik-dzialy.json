@@ -1,0 +1,268 @@
+{
+  "data": [
+    {
+      "dzial": "010",
+      "opis": "Rolnictwo i łowiectwo",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "020",
+      "opis": "Leśnictwo",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "050",
+      "opis": "Rybołówstwo i rybactwo",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "100",
+      "opis": "Górnictwo i kopalnictwo",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "150",
+      "opis": "Przetwórstwo przemysłowe",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "400",
+      "opis": "Wytwarzanie i zaopatrywanie w energię elektryczną, gaz i wodę",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "500",
+      "opis": "Handel",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "550",
+      "opis": "Hotele i restauracje",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "600",
+      "opis": "Transport i łączność",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "630",
+      "opis": "Turystyka",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "700",
+      "opis": "Gospodarka mieszkaniowa",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "710",
+      "opis": "Działalność usługowa",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "720",
+      "opis": "Informatyka",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "730",
+      "opis": "Nauka",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "2018-12-31",
+      "uwagi": ""
+    },
+    {
+      "dzial": "730",
+      "opis": "Szkolnictwo wyższe i nauka",
+      "aktywny_od": "2019-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "750",
+      "opis": "Administracja publiczna",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "751",
+      "opis": "Urzędy naczelnych organów władzy państwowej, kontroli i ochrony prawa oraz sądownictwa",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "752",
+      "opis": "Obrona narodowa",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "753",
+      "opis": "Obowiązkowe ubezpieczenia społeczne",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "754",
+      "opis": "Bezpieczeństwo publiczne i ochrona przeciwpożarowa",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "755",
+      "opis": "Wymiar sprawiedliwości",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "756",
+      "opis": "Dochody od osób prawnych, od osób fizycznych i od innych jednostek nieposiadających osobowości prawnej oraz wydatki związane z ich poborem",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "757",
+      "opis": "Obsługa długu publicznego",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "758",
+      "opis": "Różne rozliczenia",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "801",
+      "opis": "Oświata i wychowanie",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "803",
+      "opis": "Szkolnictwo wyższe",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "2018-12-31",
+      "uwagi": ""
+    },
+    {
+      "dzial": "851",
+      "opis": "Ochrona zdrowia",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "852",
+      "opis": "Pomoc społeczna",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "853",
+      "opis": "Pozostałe zadania w zakresie polityki społecznej",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "854",
+      "opis": "Edukacyjna opieka wychowawcza",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "900",
+      "opis": "Gospodarka komunalna i ochrona środowiska",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "921",
+      "opis": "Kultura i ochrona dziedzictwa narodowego",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "925",
+      "opis": "Ogrody botaniczne i zoologiczne oraz naturalne obszary i obiekty chronionej przyrody",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "926",
+      "opis": "Kultura fizyczna",
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "dzial": "855",
+      "opis": "Rodzina",
+      "aktywny_od": "2017-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    }
+  ],
+  "meta": [
+    {
+      "dc:title": "Słownik - Działy",
+      "schema:provider": "Departament Budżetu Państwa Ministerstwa Finansów",
+      "dc:language": "pl-PL",
+      "schema:contentType": "UTF-8",
+      "dc:description": null,
+      "dc:count": "35"
+    }
+  ],
+  "links": [
+    {
+      "first": "https://trezor-api.mf.gov.pl/api/v1/slownik/dzialy?page=1&limit=500",
+      "prev": null,
+      "self": "https://trezor-api.mf.gov.pl/api/v1/slownik/dzialy?page=1&limit=500",
+      "next": null,
+      "last": "https://trezor-api.mf.gov.pl/api/v1/slownik/dzialy?page=1&limit=500"
+    }
+  ]
+}

@@ -427,6 +427,116 @@
                 "deprecated": false
             }
         },
+        "/api/budget/{year}": {
+            "get": {
+                "tags": [
+                    "budget"
+                ],
+                "summary": "Budżet państwa w roku: plan po zmianach i wykonanie narastająco (Trezor MF, Rb-27 i Rb-28)",
+                "description": "Kwoty w zł. Plan to plan po zmianach, a nie plan z ustawy budżetowej. Wykonanie jest częściowe: do końca miesiąca `latestMonth`, najnowszego z oboma sprawozdaniami. Deficyt = dochody − wydatki (ujemny przy deficycie).",
+                "operationId": "getStateBudget",
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "path",
+                        "description": "Rok budżetowy, np. 2026",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Podsumowanie, przebieg miesięczny, dochody według źródeł i wydatki według działów.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StateBudget"
+                                },
+                                "examples": {
+                                    "2026, styczeń": {
+                                        "value": {
+                                            "year": 2026,
+                                            "latestMonth": 9,
+                                            "summary": {
+                                                "month": 9,
+                                                "revenue": {
+                                                    "planAfterChanges": 6.472E11,
+                                                    "executed": 4.3881883623E11
+                                                },
+                                                "expenditure": {
+                                                    "planAfterChanges": 9.1894E11,
+                                                    "executed": 6.1102755579E11
+                                                },
+                                                "deficit": {
+                                                    "planAfterChanges": -2.7174E11,
+                                                    "executed": -1.7220871956E11
+                                                }
+                                            },
+                                            "months": [
+                                                {
+                                                    "month": 9,
+                                                    "revenue": {
+                                                        "planAfterChanges": 6.472E11,
+                                                        "executed": 4.3881883623E11
+                                                    },
+                                                    "expenditure": {
+                                                        "planAfterChanges": 9.1894E11,
+                                                        "executed": 6.1102755579E11
+                                                    },
+                                                    "deficit": {
+                                                        "planAfterChanges": -2.7174E11,
+                                                        "executed": -1.7220871956E11
+                                                    }
+                                                }
+                                            ],
+                                            "revenueBySource": [
+                                                {
+                                                    "code": "vat",
+                                                    "name": "Podatek od towarów i usług (VAT)",
+                                                    "amounts": {
+                                                        "planAfterChanges": 3.415E11,
+                                                        "executed": 2.4408645672E11
+                                                    }
+                                                }
+                                            ],
+                                            "expenditureByDivision": [
+                                                {
+                                                    "code": "753",
+                                                    "name": "Obowiązkowe ubezpieczenia społeczne",
+                                                    "amounts": {
+                                                        "planAfterChanges": 1.90971660176E11,
+                                                        "executed": 1.3187345293741E11
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Brak zaimportowanych danych za ten rok.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
         "/api/import-runs": {
             "get": {
                 "tags": [
@@ -478,25 +588,24 @@
                 "tags": [
                     "import"
                 ],
-                "summary": "Uruchamia import źródła w tle (tylko z localhost)",
+                "summary": "Uruchamia import w tle (tylko z localhost): jedno źródło albo pełny, przyrostowo; albo samo przeliczenie z surowych kopii",
                 "operationId": "startImport",
                 "parameters": [
                     {
                         "name": "source",
                         "in": "query",
-                        "description": "Źródło: sejm",
+                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)",
                         "required": true,
                         "deprecated": false,
                         "explode": false,
                         "schema": {
-                            "title": "String",
-                            "type": "string"
+                            "$ref": "#/components/schemas/ImportSourceDto"
                         }
                     },
                     {
                         "name": "term",
                         "in": "query",
-                        "description": "Kadencja Sejmu (domyślnie 10)",
+                        "description": "Kadencja Sejmu (domyślnie 10; sejm, eli, all)",
                         "required": false,
                         "deprecated": false,
                         "explode": false,
@@ -509,7 +618,7 @@
                     {
                         "name": "year",
                         "in": "query",
-                        "description": "Rok aktywności procesu (domyślnie bieżący)",
+                        "description": "Rok aktywności procesu albo rok budżetu (domyślnie bieżący)",
                         "required": false,
                         "deprecated": false,
                         "explode": false,
@@ -517,6 +626,18 @@
                             "title": "Int",
                             "type": "integer",
                             "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "rederive",
+                        "in": "query",
+                        "description": "true: bez zapytań do źródeł, tylko ponowne wyprowadzenie danych z zapisanych surowych odpowiedzi (tryb przebiegu `rederive`)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Boolean",
+                            "type": "boolean"
                         }
                     }
                 ],
@@ -568,7 +689,7 @@
                         }
                     },
                     "409": {
-                        "description": "Import tego źródła już trwa.",
+                        "description": "Inny import już trwa.",
                         "headers": {},
                         "content": {
                             "application/json": {
@@ -1042,6 +1163,122 @@
                     }
                 }
             },
+            "BudgetMonth": {
+                "title": "BudgetMonth",
+                "required": [
+                    "deficit",
+                    "expenditure",
+                    "month",
+                    "revenue"
+                ],
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "revenue": {
+                        "$ref": "#/components/schemas/BudgetAmounts"
+                    },
+                    "expenditure": {
+                        "$ref": "#/components/schemas/BudgetAmounts"
+                    },
+                    "deficit": {
+                        "$ref": "#/components/schemas/BudgetAmounts"
+                    }
+                }
+            },
+            "BudgetAmounts": {
+                "title": "BudgetAmounts",
+                "required": [
+                    "executed",
+                    "planAfterChanges"
+                ],
+                "type": "object",
+                "properties": {
+                    "planAfterChanges": {
+                        "title": "Double",
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "executed": {
+                        "title": "Double",
+                        "type": "number",
+                        "format": "double"
+                    }
+                }
+            },
+            "BudgetLine": {
+                "title": "BudgetLine",
+                "required": [
+                    "amounts",
+                    "code",
+                    "name"
+                ],
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "amounts": {
+                        "$ref": "#/components/schemas/BudgetAmounts"
+                    }
+                }
+            },
+            "StateBudget": {
+                "title": "StateBudget",
+                "required": [
+                    "expenditureByDivision",
+                    "latestMonth",
+                    "months",
+                    "revenueBySource",
+                    "summary",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "year": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "latestMonth": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "summary": {
+                        "$ref": "#/components/schemas/BudgetMonth"
+                    },
+                    "months": {
+                        "title": "ArrayList<BudgetMonth>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetMonth"
+                        }
+                    },
+                    "revenueBySource": {
+                        "title": "ArrayList<BudgetLine>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetLine"
+                        }
+                    },
+                    "expenditureByDivision": {
+                        "title": "ArrayList<BudgetLine>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetLine"
+                        }
+                    }
+                }
+            },
             "ImportRun": {
                 "title": "ImportRun",
                 "required": [
@@ -1107,6 +1344,16 @@
                         "type": "string"
                     }
                 }
+            },
+            "ImportSourceDto": {
+                "title": "ImportSourceDto",
+                "type": "string",
+                "enum": [
+                    "sejm",
+                    "eli",
+                    "budget",
+                    "all"
+                ]
             }
         },
         "examples": {}

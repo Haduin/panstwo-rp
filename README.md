@@ -24,10 +24,12 @@ db/up.sh                                    # baza PostgreSQL 19
 
 ### Import danych
 
-Import uruchamia się ręcznie, tylko z `localhost`, i działa w tle:
+Harmonogram w aplikacji uruchamia pełny import przyrostowo co noc o 3:00. Przy starcie aplikacji nic się nie importuje: pierwszy import uruchom ręcznie (tylko z `localhost`, działa w tle):
 
 ```bash
-curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # Sejm, teksty projektów (DOCX), potem ELI; 3–6 min
+curl -X POST 'localhost:8080/api/import-runs?source=all&term=10&year=2026'    # Sejm, ELI i budżet po kolei; pierwszy raz kilkadziesiąt minut (limit Trezora)
+curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # jedno źródło: sejm, eli albo budget
+curl -X POST 'localhost:8080/api/import-runs?source=all&rederive=true'        # przeliczenie z zapisanych surowych odpowiedzi, bez zapytań do źródeł
 curl localhost:8080/api/import-runs                                           # stan, liczba rekordów, błędy
 curl 'localhost:8080/api/processes?q=akcyz'                                    # lista procesów
 curl 'localhost:8080/api/processes?kind=project&status=vetoed'                 # projekty ustaw po statusie

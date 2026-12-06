@@ -21,6 +21,7 @@ import pl.panstworp.importcore.PdftotextLayout
 import pl.panstworp.importcore.RawFetcher
 import pl.panstworp.importcore.isPdf
 import pl.panstworp.importcore.SourceException
+import pl.panstworp.importcore.str
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.Processes
 import pl.panstworp.persistence.RawResponses
@@ -60,9 +61,7 @@ class SejmImport(
             .mapNotNull { it.str("number") }
         for (number in candidates) {
             try {
-                val detail = fetcher.fetch(runId, SEJM, processResource(term, number), "$baseUrl/sejm/term$term/processes/$number")
-                // 200 z treścią inną niż JSON (np. strona przerwy technicznej) ma być błędem, a nie cichym brakiem procesu.
-                if (!detail.json) throw SourceException("odpowiedź nie jest JSON-em: ${'$'}{detail.body.decodeToString().take(80)}")
+                fetcher.fetch(runId, SEJM, processResource(term, number), "$baseUrl/sejm/term$term/processes/$number").requireJson()
             } catch (e: Exception) {
                 runs.addError(runId, "druk $number", e.message ?: e.toString())
             }
@@ -88,11 +87,9 @@ class SejmImport(
         for (number in processes.numbersWithoutEli(term)) {
             try {
                 if (raw.latestBytes(SEJM, billTextResource(term, number))?.body?.isZip() == true) continue
-                val print = stored[number] ?: fetcher.fetch(runId, SEJM, printResource(term, number), "$baseUrl/sejm/term$term/prints/$number").let {
-                    if (!it.json) throw SourceException("odpowiedź druku nie jest JSON-em: ${it.body.decodeToString().take(80)}")
-                    it.body.decodeToString()
-                }
-                val attachments = Json.parseToJsonElement(print).jsonObject["attachments"] as? JsonArray
+                val print = stored[number]?.let(Json::parseToJsonElement)
+                    ?: fetcher.fetch(runId, SEJM, printResource(term, number), "$baseUrl/sejm/term$term/prints/$number").requireJson("odpowiedź druku")
+                val attachments = print.jsonObject["attachments"] as? JsonArray
                 val docx = attachments.orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }.firstOrNull { it.endsWith("-ustawa.docx") } ?: continue
                 fetcher.fetch(runId, SEJM, billTextResource(term, number), "$baseUrl/sejm/term$term/prints/$number/$docx")
             } catch (e: Exception) {
@@ -172,7 +169,6 @@ class SejmImport(
         )
     }
 
-    private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
     private fun JsonObject.int(key: String): Int = (this[key] as? JsonPrimitive)?.intOrNull ?: error("głosowanie bez pola $key")
 
     private fun ByteArray.isZip() = size > 1 && this[0] == 'P'.code.toByte() && this[1] == 'K'.code.toByte()

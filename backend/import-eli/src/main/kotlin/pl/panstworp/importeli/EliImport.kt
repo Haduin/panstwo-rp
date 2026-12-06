@@ -3,11 +3,10 @@ package pl.panstworp.importeli
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import pl.panstworp.domain.LegalAct
 import pl.panstworp.importcore.RawFetcher
-import pl.panstworp.importcore.SourceException
+import pl.panstworp.importcore.str
 import pl.panstworp.importsejm.SEJM
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.ImportRuns
@@ -45,9 +44,7 @@ class EliImport(
             it.resource.removePrefix("act/") to Json.parseToJsonElement(it.body).jsonObject
         }
         suspend fun act(eli: String): JsonObject = fetched.getOrPut(eli) {
-            val response = fetcher.fetch(runId, ELI, actResource(eli), "$baseUrl/eli/acts/$eli")
-            if (!response.json) throw SourceException("odpowiedź ELI nie jest JSON-em: ${response.body.decodeToString().take(80)}")
-            Json.parseToJsonElement(response.body.decodeToString()).jsonObject
+            fetcher.fetch(runId, ELI, actResource(eli), "$baseUrl/eli/acts/$eli").requireJson("odpowiedź ELI").jsonObject
         }
         val today = LocalDate.now(clock)
         for ((number, eli) in processes.eliAddresses(term)) {
@@ -163,6 +160,5 @@ class EliImport(
                 val o = it.jsonObject
                 Ref(o.str("id") ?: error("odesłanie bez id"), o.str("date")?.let(LocalDate::parse))
             }
-        private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
     }
 }

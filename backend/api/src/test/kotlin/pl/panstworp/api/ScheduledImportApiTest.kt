@@ -133,6 +133,24 @@ class ScheduledImportApiTest {
         assertEquals(listOf("nightly", "rederive", "manual"), runs.map { it.mode })
     }
 
+    @Test
+    fun `the nightly run after New Year still imports the configured year, not the year of the clock`() = testApplication {
+        val source = RecordedSourceClient.all2026()
+        lateinit var koin: Koin
+        application {
+            module(dbConfig, source, Clock.fixed(Instant.parse("2026-12-31T12:00:00Z"), ZoneOffset.UTC))
+            koin = getKoin()
+        }
+        startApplication()
+        assertFailsWith<CancellationException> {
+            var sleeps = 0
+            koin.get<NightlyImport>().run { if (++sleeps > 1) throw CancellationException("koniec testu") }
+        }
+        assertEquals("all" to "nightly", awaitFinishedRun(client).let { it.source to it.mode })
+        assertTrue(source.requested.any { "rok=2026" in it })
+        assertTrue(source.requested.none { "rok=2027" in it }, source.requested.toString())
+    }
+
     private suspend fun awaitFinishedRun(client: HttpClient): ImportRun {
         repeat(100) {
             val response = client.get("/api/import-runs")

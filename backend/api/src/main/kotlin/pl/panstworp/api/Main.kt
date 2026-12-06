@@ -51,7 +51,8 @@ fun main() {
     // zmienne ustawione w powłoce mają pierwszeństwo przed .env
     val env = { name: String -> System.getenv(name) ?: dotEnv[name] }
     val port = env("PORT")?.toInt() ?: 8080
-    embeddedServer(Netty, port = port) { module(DbConfig.fromEnv(env)) }.start(wait = true)
+    val importYear = env("IMPORT_YEAR")?.toInt() ?: DEFAULT_IMPORT_YEAR
+    embeddedServer(Netty, port = port) { module(DbConfig.fromEnv(env), importYear = importYear) }.start(wait = true)
 }
 
 /** .env z katalogu roboczego lub nadrzędnych (IDE uruchamia MainKt z różnych katalogów). */
@@ -63,12 +64,16 @@ private fun findDotEnv(): Map<String, String> =
         ?.associate { it.substringBefore("=") to it.substringAfter("=") }
         .orEmpty()
 
-/** [clock] wyznacza „dziś” dla etykiety ustawy; w testach stały. */
+/** Rok POC; nocny import pobiera go niezależnie od daty (zmienna `IMPORT_YEAR`). */
+const val DEFAULT_IMPORT_YEAR = 2026
+
+/** [clock] wyznacza „dziś” dla etykiety ustawy; w testach stały. [importYear]: rok nocnego importu. */
 fun Application.module(
     dbConfig: DbConfig,
     // Trezor: 200 zapytań na minutę i 5000 na godzinę; 750 ms daje 80 na minutę i 4800 na godzinę.
     sourceClient: SourceClient = JdkSourceClient(hostIntervals = mapOf("trezor-api.mf.gov.pl" to Duration.ofMillis(750))),
     clock: Clock = Clock.system(ZoneId.of("Europe/Warsaw")),
+    importYear: Int = DEFAULT_IMPORT_YEAR,
 ) {
     val dataSource = dbConfig.migratedDataSource()
     monitor.subscribe(ApplicationStopped) { dataSource.close() }
@@ -87,7 +92,7 @@ fun Application.module(
             single { TrezorImport(get(), get(), get(), get()) }
             single { ImportService(get(), get(), get(), get(), app) }
             single { clock }
-            single { NightlyImport(get(), clock, DEFAULT_TERM) }
+            single { NightlyImport(get(), clock, DEFAULT_TERM, importYear) }
         })
     }
     val nightly by inject<NightlyImport>()

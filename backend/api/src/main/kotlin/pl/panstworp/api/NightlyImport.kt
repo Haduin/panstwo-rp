@@ -6,11 +6,15 @@ import java.time.Duration
 import java.time.LocalTime
 import java.time.ZoneId
 
-/** Harmonogram w procesie `api`: pełny import raz na dobę o [at] czasu warszawskiego; nic nie rusza przy starcie aplikacji. */
+/**
+ * Harmonogram w procesie `api`: pełny import raz na dobę o [at] czasu warszawskiego; nic nie rusza przy starcie aplikacji.
+ * [year] z konfiguracji, nie z zegara: po Nowym Roku dalej dochodzą listopad i grudzień roku POC.
+ */
 class NightlyImport(
     private val imports: ImportService,
     private val clock: Clock,
     private val term: Int,
+    private val year: Int,
     private val at: LocalTime = LocalTime.of(3, 0),
 ) {
     /** Działa do anulowania; [sleep] podmieniany w testach, żeby nie czekać. */
@@ -19,8 +23,8 @@ class NightlyImport(
             val now = clock.instant().atZone(WARSAW)
             val next = now.with(at).let { if (it.isAfter(now)) it else it.plusDays(1) }
             sleep(Duration.between(now, next))
-            // rok z dnia przebiegu; przebieg nocny pomija się, gdy trwa import ręczny
-            imports.start(ImportSource.ALL, term, next.year, "nightly")
+            // przebieg nocny pomija się, gdy trwa import ręczny
+            imports.start(ImportSource.ALL, term, year, "nightly")
         }
     }
 

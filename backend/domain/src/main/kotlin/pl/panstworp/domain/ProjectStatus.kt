@@ -2,9 +2,9 @@ package pl.panstworp.domain
 
 /**
  * Miejsce, w którym projekt ustawy aktualnie jest; ustawa (po podpisie Prezydenta) nie ma statusu.
- * [PASSED_BY_SEJM]: Sejm i Senat zakończyły prace, ustawa czeka na przekazanie Prezydentowi.
+ * [AWAITING_PRESIDENT]: Sejm i Senat zakończyły prace, ustawa czeka na przekazanie Prezydentowi.
  */
-enum class ProjectStatus { IN_SEJM, PASSED_BY_SEJM, IN_SENATE, WITH_PRESIDENT, VETOED, REFERRED_TO_TRIBUNAL, REJECTED }
+enum class ProjectStatus { IN_SEJM, IN_SENATE, AWAITING_PRESIDENT, WITH_PRESIDENT, VETOED, REFERRED_TO_TRIBUNAL, REJECTED }
 
 /**
  * Status projektu z ostatniego rozstrzygającego etapu albo null dla ustawy.
@@ -21,9 +21,9 @@ fun projectStatus(stages: List<Stage>): ProjectStatus? {
                 return if (stage.decision?.startsWith("nie ") == true) ProjectStatus.VETOED else ProjectStatus.WITH_PRESIDENT
             "ToPresident" -> return ProjectStatus.WITH_PRESIDENT
             // stanowisko z poprawkami trafia do komisji sejmowej (dziecko Referral), bez poprawek ustawa idzie prosto do Prezydenta
-            "SenatePosition" -> return if (stage.children.isEmpty()) ProjectStatus.PASSED_BY_SEJM else ProjectStatus.IN_SEJM
+            "SenatePosition" -> return if (stage.children.isEmpty()) ProjectStatus.AWAITING_PRESIDENT else ProjectStatus.IN_SEJM
             // shortcut: po poprawkach Senatu status to „w Sejmie”, choć Senat jest już za projektem; osobny status, gdy UI pokaże kroki dokładniej
-            "SenatePositionConsideration" -> return if (stage.decision == null) ProjectStatus.IN_SEJM else ProjectStatus.PASSED_BY_SEJM
+            "SenatePositionConsideration" -> return if (stage.decision == null) ProjectStatus.IN_SEJM else ProjectStatus.AWAITING_PRESIDENT
             "End" -> when {
                 stage.name == "Uchwalono" -> {}
                 stage.name.startsWith("nie uchwalona ponownie") -> return ProjectStatus.VETOED

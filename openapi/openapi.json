@@ -751,8 +751,8 @@
                 "type": "string",
                 "enum": [
                     "in_sejm",
-                    "passed_by_sejm",
                     "in_senate",
+                    "awaiting_president",
                     "with_president",
                     "vetoed",
                     "referred_to_tribunal",

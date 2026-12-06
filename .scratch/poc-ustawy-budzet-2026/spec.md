@@ -102,7 +102,7 @@ Dane są pobierane automatycznie raz na dobę z API Sejmu, ELI i Trezor API Mini
   - **akt prawny**, **akt zmieniany** (potwierdzony w ELI), **akt przywołany** (z tekstu projektu, niepotwierdzony);
   - **budżet państwa** (nie mylić z *finansami publicznymi*);
   - **dochody** (nie *przychody*).
-- Statusy projektu: *w Sejmie*, *uchwalony przez Sejm*, *w Senacie*, *u Prezydenta*, *weto*, *skierowany do TK*, *odrzucony*. Status jest wyliczany z drzewa etapów, nie zapisywany ręcznie.
+- Statusy projektu: *w Sejmie*, *w Senacie*, *uchwalony, czeka na Prezydenta* (do 2026-12-06: *uchwalony przez Sejm*; API Sejmu nie ma etapu przekazania do Senatu, więc po III czytaniu projekt jest od razu w Senacie), *u Prezydenta*, *weto*, *skierowany do TK*, *odrzucony*. Status jest wyliczany z drzewa etapów, nie zapisywany ręcznie.
 - Ustawa w UI dostaje etykietę wyliczaną z dat: „czeka na wejście w życie” albo „obowiązuje”.
 
 ### Zakres danych

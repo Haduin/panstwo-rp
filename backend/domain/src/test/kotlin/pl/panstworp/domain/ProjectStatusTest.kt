@@ -28,7 +28,7 @@ class ProjectStatusTest {
         assertEquals(ProjectStatus.IN_SENATE, projectStatus(listOf(received, firstReading, committee, passed)))
         assertEquals(ProjectStatus.IN_SENATE, projectStatus(listOf(received, passed, passedEnd)))
         // Senat bez poprawek: Sejm nic już nie robi, ustawa czeka na przekazanie Prezydentowi (np. 3136).
-        assertEquals(ProjectStatus.PASSED_BY_SEJM, projectStatus(listOf(received, passed, senate)))
+        assertEquals(ProjectStatus.AWAITING_PRESIDENT, projectStatus(listOf(received, passed, senate)))
         assertEquals(ProjectStatus.WITH_PRESIDENT, projectStatus(listOf(received, passed, senate, toPresident, passedEnd)))
     }
 
@@ -42,7 +42,7 @@ class ProjectStatusTest {
         val pending = s("SenatePositionConsideration", "Rozpatrywanie na forum Sejmu stanowiska Senatu")
         assertEquals(ProjectStatus.IN_SEJM, projectStatus(listOf(received, passed, amended, committeeOnSenate, pending)))
         val considered = s("SenatePositionConsideration", "Rozpatrywanie na forum Sejmu stanowiska Senatu", "przyjęto poprawki")
-        assertEquals(ProjectStatus.PASSED_BY_SEJM, projectStatus(listOf(received, passed, amended, committeeOnSenate, considered)))
+        assertEquals(ProjectStatus.AWAITING_PRESIDENT, projectStatus(listOf(received, passed, amended, committeeOnSenate, considered)))
         assertEquals(ProjectStatus.WITH_PRESIDENT, projectStatus(listOf(received, passed, amended, committeeOnSenate, considered, toPresident, passedEnd)))
     }
 

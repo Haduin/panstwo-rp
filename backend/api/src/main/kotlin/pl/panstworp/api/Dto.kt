@@ -40,8 +40,8 @@ enum class ProcessKindDto { @SerialName("project") PROJECT, @SerialName("law") L
 @Serializable
 enum class ProjectStatusDto {
     @SerialName("in_sejm") IN_SEJM,
-    @SerialName("passed_by_sejm") PASSED_BY_SEJM,
     @SerialName("in_senate") IN_SENATE,
+    @SerialName("awaiting_president") AWAITING_PRESIDENT,
     @SerialName("with_president") WITH_PRESIDENT,
     @SerialName("vetoed") VETOED,
     @SerialName("referred_to_tribunal") REFERRED_TO_TRIBUNAL,

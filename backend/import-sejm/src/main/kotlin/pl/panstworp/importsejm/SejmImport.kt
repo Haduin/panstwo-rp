@@ -14,7 +14,11 @@ import pl.panstworp.domain.Voting
 import pl.panstworp.domain.hasActivityIn
 import pl.panstworp.domain.keyDates
 import pl.panstworp.domain.projectStatus
+import pl.panstworp.domain.totalMismatches
+import pl.panstworp.importcore.PdfText
+import pl.panstworp.importcore.PdftotextLayout
 import pl.panstworp.importcore.RawFetcher
+import pl.panstworp.importcore.isPdf
 import pl.panstworp.importcore.SourceException
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.Processes
@@ -36,6 +40,7 @@ class SejmImport(
     private val processes: Processes,
     private val runs: ImportRuns,
     private val baseUrl: String = "https://api.sejm.gov.pl",
+    private val pdfText: PdfText = PdftotextLayout,
 ) {
     /** Pobiera listę projektów ustaw kadencji i szczegóły tych, które mogły mieć etap w danym roku. */
     suspend fun fetch(runId: Long, term: Int, year: Int) {
@@ -50,6 +55,7 @@ class SejmImport(
                 val detail = fetcher.fetch(runId, SEJM, processResource(term, number), "$baseUrl/sejm/term$term/processes/$number")
                 // 200 z treścią inną niż JSON (np. strona przerwy technicznej) ma być błędem, a nie cichym brakiem procesu.
                 if (!detail.json) throw SourceException("odpowiedź nie jest JSON-em: ${'$'}{detail.body.decodeToString().take(80)}")
+                fetchOsrPdf(runId, term, year, number, Json.parseToJsonElement(detail.body.decodeToString()).jsonObject)
             } catch (e: Exception) {
                 runs.addError(runId, "druk $number", e.message ?: e.toString())
             }
@@ -73,6 +79,16 @@ class SejmImport(
                 runs.addError(runId, "druk $number", "tekst projektu: ${e.message ?: e}")
             }
         }
+    }
+
+    /** PDF druku z OSR dla projektu rządowego z aktywnością w roku; zapisany PDF się nie zmienia, więc nie pobieramy go ponownie. */
+    private suspend fun fetchOsrPdf(runId: Long, term: Int, year: Int, number: String, process: JsonObject) {
+        if (Proposer.fromTitle(process.str("title") ?: "") != Proposer.GOVERNMENT) return
+        if (!hasActivityIn(parseStages(process["stages"] as? JsonArray), year)) return
+        val resource = printPdfResource(term, number)
+        if (raw.latestBytes(SEJM, resource)?.body?.isPdf() == true) return
+        val pdf = fetcher.fetch(runId, SEJM, resource, "$baseUrl/sejm/term$term/prints/$number/$number.pdf")
+        if (!pdf.body.isPdf()) throw SourceException("PDF druku nie jest PDF-em: ${pdf.body.decodeToString().take(80)}")
     }
 
     /** Wyprowadza procesy z aktywnością w [year] z najnowszych zapisanych odpowiedzi; zwraca ich liczbę. */
@@ -100,12 +116,24 @@ class SejmImport(
                     stored.id,
                     stored.fetchedAt,
                 )
+                if (Proposer.fromTitle(title) == Proposer.GOVERNMENT) deriveOsr(runId, term, number)
                 count++
             } catch (e: Exception) {
                 if (runId != null) runs.addError(runId, "druk $number", "wyprowadzenie: ${e.message ?: e}")
             }
         }
         return count
+    }
+
+    /** OSR z zapisanego PDF; niezgodne sumy to ostrzeżenie w przebiegu, a OSR i tak jest zapisywany. */
+    private fun deriveOsr(runId: Long?, term: Int, number: String) {
+        val pdf = raw.latestBytes(SEJM, printPdfResource(term, number))?.body?.takeIf { it.isPdf() }
+        val osr = pdf?.let { parseOsr(pdfText.extract(it)) }
+        processes.saveOsr(term, number, osr)
+        if (runId == null) return
+        for (row in osr?.totalMismatches().orEmpty()) {
+            runs.addError(runId, "druk $number", "ostrzeżenie OSR: wiersz „${row.label}” – suma lat ${row.amounts.sumOf { it }} ≠ Łącznie ${row.total}")
+        }
     }
 
     private fun parseStages(array: JsonArray?): List<Stage> = array.orEmpty().map { el ->
@@ -141,6 +169,8 @@ class SejmImport(
                 }
             }
         }
+
+        fun printPdfResource(term: Int, number: String) = "print/term$term/$number/$number.pdf"
     }
 }
 

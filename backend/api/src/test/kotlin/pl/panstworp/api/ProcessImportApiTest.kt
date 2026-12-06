@@ -211,7 +211,7 @@ class ProcessImportApiTest {
         assertEquals(listOf("druk 223", "druk 258"), awaitFinishedRun(client).errors.map { it.key })
         assertTrue(source.requested.contains("https://api.sejm.gov.pl/sejm/term10/prints/3245/3245-ustawa.docx"))
         // Laws take their acts from ELI; their bill text is not needed.
-        assertTrue(source.requested.none { it.contains("/prints/3136") })
+        assertTrue(source.requested.none { it.endsWith("/prints/3136") || it.endsWith("3136-ustawa.docx") })
 
         val response = client.get("/api/processes/10/3245")
         Contract.assertResponseMatches(client, "GET", "/api/processes/10/3245", response)
@@ -232,6 +232,40 @@ class ProcessImportApiTest {
         koin.get<EliImport>().derive(null, 10)
         assertEquals(requestsBefore, source.requested.size)
         assertEquals(project, Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3245").bodyAsText()))
+    }
+
+    @Test
+    fun `details of a government bill give the OSR table from the print PDF, other bills say OSR is not available`() = testApplication {
+        val source = RecordedSourceClient.sejm2026()
+        application { module(dbConfig, source) }
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        awaitFinishedRun(client)
+
+        suspend fun osr(number: String): OsrDto {
+            val response = client.get("/api/processes/10/$number")
+            Contract.assertResponseMatches(client, "GET", "/api/processes/10/$number", response)
+            return Json.decodeFromString<ProcessDetail>(response.bodyAsText()).osr
+        }
+
+        val akcyza = osr("3136")
+        assertEquals(OsrStatusDto.AVAILABLE, akcyza.status)
+        assertEquals((2027..2036).toList(), akcyza.years)
+        val akcyzaIncome = akcyza.rows.first()
+        assertEquals(OsrRowDto(OsrSectionDto.INCOME, "Dochody ogółem", List(10) { 1800.0 }, 18000.0), akcyzaIncome)
+        assertTrue(akcyza.rawText!!.contains("Źródła finansowania"))
+
+        val cit = osr("3137")
+        assertEquals(OsrStatusDto.AVAILABLE, cit.status)
+        assertEquals(-284.0, cit.rows.first { it.section == OsrSectionDto.INCOME && it.label == "Dochody ogółem" }.total)
+
+        assertEquals(OsrStatusDto.NOT_GOVERNMENT, osr("611").status)
+        assertEquals(OsrDto(OsrStatusDto.NOT_GOVERNMENT, emptyList(), emptyList(), null), osr("611"))
+
+        // The PDF is a raw copy: a second import reuses it instead of downloading it again.
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        awaitFinishedRun(client)
+        assertEquals(1, source.requested.count { it.endsWith("/prints/3136/3136.pdf") })
+        assertEquals(akcyza, osr("3136"))
     }
 
     @Test

@@ -271,7 +271,7 @@ fun PlanAndExecution.toDto() = BudgetAmounts(plan.toDouble(), executed.toDouble(
 
 fun MonthlyTotal.toDto() = BudgetMonth(month, revenue.toDto(), expenditure.toDto(), deficit.toDto())
 
-fun StoredBudgetLine.toRevenueDto() = BudgetLine(code, REVENUE_SOURCE_NAMES.getValue(code), amounts.toDto())
+fun StoredBudgetLine.toRevenueDto() = BudgetLine(code, REVENUE_SOURCE_NAMES[code] ?: code, amounts.toDto())
 
 fun StoredBudgetLine.toDivisionDto() = BudgetLine(code, name ?: "Dział $code", amounts.toDto())
 

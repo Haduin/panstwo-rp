@@ -22,6 +22,7 @@ import io.ktor.server.routing.routing
 import java.io.File
 import java.time.Clock
 import java.time.ZoneId
+import java.time.Duration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -34,7 +35,9 @@ import pl.panstworp.importcore.JdkSourceClient
 import pl.panstworp.importcore.RawFetcher
 import pl.panstworp.importcore.SourceClient
 import pl.panstworp.importeli.EliImport
+import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.importsejm.SejmImport
+import pl.panstworp.persistence.Budget
 import pl.panstworp.persistence.DbConfig
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.Processes
@@ -60,7 +63,12 @@ private fun findDotEnv(): Map<String, String> =
         .orEmpty()
 
 /** [clock] wyznacza „dziś” dla etykiety ustawy; w testach stały. */
-fun Application.module(dbConfig: DbConfig, sourceClient: SourceClient = JdkSourceClient(), clock: Clock = Clock.system(ZoneId.of("Europe/Warsaw"))) {
+fun Application.module(
+    dbConfig: DbConfig,
+    // Trezor: 200 zapytań na minutę i 5000 na godzinę; 750 ms daje 80 na minutę i 4800 na godzinę.
+    sourceClient: SourceClient = JdkSourceClient(hostIntervals = mapOf("trezor-api.mf.gov.pl" to Duration.ofMillis(750))),
+    clock: Clock = Clock.system(ZoneId.of("Europe/Warsaw")),
+) {
     val dataSource = dbConfig.migratedDataSource()
     monitor.subscribe(ApplicationStopped) { dataSource.close() }
 
@@ -74,7 +82,9 @@ fun Application.module(dbConfig: DbConfig, sourceClient: SourceClient = JdkSourc
             single { RawFetcher(sourceClient, get()) }
             single { SejmImport(get(), get(), get(), get()) }
             single { EliImport(get(), get(), get(), get()) }
-            single { ImportService(get(), get(), get(), app) }
+            single { Budget(get()) }
+            single { TrezorImport(get(), get(), get(), get()) }
+            single { ImportService(get(), get(), get(), get(), app) }
             single { clock }
         })
     }
@@ -119,6 +129,7 @@ fun Application.module(dbConfig: DbConfig, sourceClient: SourceClient = JdkSourc
         }
 
         processRoutes()
+        budgetRoutes()
         importRoutes()
     }
 }

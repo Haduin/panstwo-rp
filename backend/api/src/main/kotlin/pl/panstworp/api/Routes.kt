@@ -109,9 +109,9 @@ fun Route.importRoutes() {
         tags = listOf("import")
         summary = "Uruchamia import źródła w tle (tylko z localhost)"
         request {
-            queryParameter<String>("source") { description = "Źródło: sejm"; required = true }
-            queryParameter<Int>("term") { description = "Kadencja Sejmu (domyślnie $DEFAULT_TERM)"; required = false }
-            queryParameter<Int>("year") { description = "Rok aktywności procesu (domyślnie bieżący)"; required = false }
+            queryParameter<String>("source") { description = "Źródło: sejm (procesy legislacyjne) albo trezor (budżet państwa)"; required = true }
+            queryParameter<Int>("term") { description = "Kadencja Sejmu (domyślnie $DEFAULT_TERM; tylko sejm)"; required = false }
+            queryParameter<Int>("year") { description = "Rok aktywności procesu albo rok budżetu (domyślnie bieżący)"; required = false }
         }
         response {
             code(HttpStatusCode.Accepted) {
@@ -127,13 +127,14 @@ fun Route.importRoutes() {
             return@post call.respond(HttpStatusCode.Forbidden, Problem("Import można uruchomić tylko lokalnie."))
         }
         val params = call.request.queryParameters
-        if (params["source"] != "sejm") {
-            return@post call.respond(HttpStatusCode.BadRequest, Problem("Nieznane źródło: ${params["source"]}. Dostępne: sejm."))
+        val source = params["source"]
+        if (source != "sejm" && source != "trezor") {
+            return@post call.respond(HttpStatusCode.BadRequest, Problem("Nieznane źródło: $source. Dostępne: sejm, trezor."))
         }
         val term = params["term"]?.toIntOrNull() ?: DEFAULT_TERM
         val year = params["year"]?.toIntOrNull() ?: LocalDate.now().year
-        val runId = withContext(Dispatchers.IO) { imports.startSejm(term, year) }
-            ?: return@post call.respond(HttpStatusCode.Conflict, Problem("Import Sejmu już trwa."))
+        val runId = withContext(Dispatchers.IO) { if (source == "sejm") imports.startSejm(term, year) else imports.startTrezor(year) }
+            ?: return@post call.respond(HttpStatusCode.Conflict, Problem("Import tego źródła już trwa."))
         call.respond(HttpStatusCode.Accepted, withContext(Dispatchers.IO) { runs.get(runId)!!.toDto() })
     }
 }

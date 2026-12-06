@@ -9,7 +9,7 @@ class SourceException(message: String) : Exception(message)
 /** Pobiera zasób i zawsze zapisuje surową odpowiedź (także nieudaną), zanim ktokolwiek ją przetworzy (ADR-0001). */
 class RawFetcher(private val client: SourceClient, private val raw: RawResponses) {
     /** [json]: odpowiedź zapisana jako JSON (`body_json`), czyli widoczna dla kroku wyprowadzania. */
-    class Fetched(val rawId: Long, val fetchedAt: Instant, val body: ByteArray, val json: Boolean)
+    class Fetched(val rawId: Long, val fetchedAt: Instant, val status: Int, val body: ByteArray, val json: Boolean)
 
     suspend fun fetch(runId: Long?, source: String, resource: String, url: String): Fetched {
         val response = client.get(url)
@@ -28,7 +28,8 @@ class RawFetcher(private val client: SourceClient, private val raw: RawResponses
                 bodyBytes = if (json) null else response.body,
             ),
         )
-        if (response.status != 200) throw SourceException("HTTP ${response.status} dla $url")
-        return Fetched(rawId, fetchedAt, response.body, json)
+        // 204 to dla Trezora „brak danych”, a nie błąd; o znaczeniu decyduje import źródła.
+        if (response.status != 200 && response.status != 204) throw SourceException("HTTP ${response.status} dla $url")
+        return Fetched(rawId, fetchedAt, response.status, response.body, json)
     }
 }

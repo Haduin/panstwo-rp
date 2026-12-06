@@ -1,0 +1,263 @@
+{
+  "data": [
+    {
+      "id_dysp": 1,
+      "czesc": "",
+      "nazwa": "Ministerstwo Finansów Budżet Państwa",
+      "id_jb": 1,
+      "id_dysp_nadrz": 0,
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 30411,
+      "czesc": "77",
+      "nazwa": "Plan dochodów - cz.77",
+      "id_jb": 718,
+      "id_dysp_nadrz": 26893,
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 26893,
+      "czesc": "77",
+      "nazwa": "Podatki i inne wpłaty na rzecz budżetu państwa - cz.77_zbiorczy",
+      "id_jb": 718,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 26972,
+      "czesc": "77",
+      "nazwa": "Izba Administracji Skarbowej w Bydgoszczy - cz.77_zbiorczy",
+      "id_jb": 877,
+      "id_dysp_nadrz": 26893,
+      "aktywny_od": "2016-12-22",
+      "aktywny_do": "2019-12-31",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 26972,
+      "czesc": "77",
+      "nazwa": "Izba Skarbowa w Bydgoszczy - cz.77_zbiorczy",
+      "id_jb": 877,
+      "id_dysp_nadrz": 26893,
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "2016-12-21",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 27656,
+      "czesc": "77",
+      "nazwa": "Pierwszy Urząd Skarbowy w Bydgoszczy - cz.77",
+      "id_jb": 878,
+      "id_dysp_nadrz": 26893,
+      "aktywny_od": "2020-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 27656,
+      "czesc": "77",
+      "nazwa": "Pierwszy Urząd Skarbowy w Bydgoszczy - cz.77",
+      "id_jb": 878,
+      "id_dysp_nadrz": 26972,
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "2019-12-31",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37488,
+      "czesc": "23",
+      "nazwa": "Ministerstwo Spraw Zagranicznych - cz.23_zbiorczy",
+      "id_jb": 209,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2025-08-08",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37488,
+      "czesc": "23",
+      "nazwa": "Minister do spraw Unii Europejskiej - cz.23_zbiorczy",
+      "id_jb": 683,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2023-12-20",
+      "aktywny_do": "2025-08-07",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37488,
+      "czesc": "23",
+      "nazwa": "Minister Spraw Zagranicznych - cz.23_zbiorczy",
+      "id_jb": 683,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2023-12-01",
+      "aktywny_do": "2023-12-19",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37488,
+      "czesc": "23",
+      "nazwa": "Minister do Spraw Unii Europejskiej - cz.23_zbiorczy",
+      "id_jb": 683,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2020-03-20",
+      "aktywny_do": "2023-11-30",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37488,
+      "czesc": "23",
+      "nazwa": "Minister do Spraw Unii Europejskiej - cz.23_zbiorczy",
+      "id_jb": 209,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2020-03-19",
+      "aktywny_do": "2020-03-19",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37488,
+      "czesc": "23",
+      "nazwa": "Ministerstwo Spraw Zagranicznych - cz.23_zbiorczy",
+      "id_jb": 209,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2016-02-12",
+      "aktywny_do": "2020-03-18",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37489,
+      "czesc": "23",
+      "nazwa": "Ministerstwo Spraw Zagranicznych-Zbiorczy - cz.23",
+      "id_jb": 209,
+      "id_dysp_nadrz": 37488,
+      "aktywny_od": "2025-08-08",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37489,
+      "czesc": "23",
+      "nazwa": "Minister do Spraw Unii Europejskiej - cz.23",
+      "id_jb": 683,
+      "id_dysp_nadrz": 37488,
+      "aktywny_od": "2023-12-19",
+      "aktywny_do": "2025-08-07",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37489,
+      "czesc": "23",
+      "nazwa": "Minister Spraw Zagranicznych - cz.23",
+      "id_jb": 683,
+      "id_dysp_nadrz": 37488,
+      "aktywny_od": "2023-12-07",
+      "aktywny_do": "2023-12-18",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37489,
+      "czesc": "23",
+      "nazwa": "Minister do Spraw Unii Europejskiej - cz.23",
+      "id_jb": 683,
+      "id_dysp_nadrz": 37488,
+      "aktywny_od": "2020-03-20",
+      "aktywny_do": "2023-12-06",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37489,
+      "czesc": "23",
+      "nazwa": "Minister do Spraw Unii Europejskiej - cz.23",
+      "id_jb": 209,
+      "id_dysp_nadrz": 37488,
+      "aktywny_od": "2020-03-19",
+      "aktywny_do": "2020-03-19",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37489,
+      "czesc": "23",
+      "nazwa": "Ministerstwo Spraw Zagranicznych - cz.23",
+      "id_jb": 209,
+      "id_dysp_nadrz": 37488,
+      "aktywny_od": "2016-02-12",
+      "aktywny_do": "2020-03-18",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37489,
+      "czesc": "23",
+      "nazwa": "Ministerstwo Spraw Zagranicznych - cz.23",
+      "id_jb": 209,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2015-12-30",
+      "aktywny_do": "2016-02-11",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37529,
+      "czesc": "23",
+      "nazwa": "Ministerstwo Spraw Zagranicznych-Centrala - cz.23",
+      "id_jb": 209,
+      "id_dysp_nadrz": 37488,
+      "aktywny_od": "2025-08-08",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37529,
+      "czesc": "23",
+      "nazwa": "Kancelaria Prezesa Rady Ministrów - Centrala - cz.23",
+      "id_jb": 683,
+      "id_dysp_nadrz": 37488,
+      "aktywny_od": "2022-01-13",
+      "aktywny_do": "2025-08-07",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37529,
+      "czesc": "23",
+      "nazwa": "Kancelaria Prezesa Rady Ministrów - Centrala - cz.23",
+      "id_jb": 209,
+      "id_dysp_nadrz": 37488,
+      "aktywny_od": "2020-04-15",
+      "aktywny_do": "2022-01-12",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 37529,
+      "czesc": "23",
+      "nazwa": "Ministerstwo Spraw Zagranicznych - Centrala - cz.23",
+      "id_jb": 209,
+      "id_dysp_nadrz": 37488,
+      "aktywny_od": "2016-02-12",
+      "aktywny_do": "2020-04-14",
+      "uwagi": ""
+    }
+  ],
+  "meta": [
+    {
+      "dc:title": "Słownik - Dysponenci",
+      "schema:provider": "Departament Budżetu Państwa Ministerstwa Finansów",
+      "dc:language": "pl-PL",
+      "schema:contentType": "UTF-8",
+      "dc:description": null,
+      "dc:count": "24"
+    }
+  ],
+  "links": [
+    {
+      "first": "https://trezor-api.mf.gov.pl/api/v1/slownik/dysponenci?page=1&limit=500",
+      "prev": null,
+      "self": "https://trezor-api.mf.gov.pl/api/v1/slownik/dysponenci?page=1&limit=500",
+      "next": null,
+      "last": "https://trezor-api.mf.gov.pl/api/v1/slownik/dysponenci?page=1&limit=500"
+    }
+  ]
+}

@@ -22,3 +22,4 @@ web/*.tsbuildinfo
 
 # lokalne dane Postgresa
 db/data/
+.claude/worktrees/

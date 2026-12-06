@@ -1,34 +1,39 @@
-# Issue tracker: Local Markdown
+# Issue tracker: GitHub
 
-Issues and specs for this repo live as markdown files in `.scratch/`.
+Since 2026-12-06 new issues and specs for this repo live as GitHub issues in `Haduin/panstwo-rp`. Use the `gh` CLI for all operations (`gh` 2.45 here: no `--parent`, use the API calls below).
+
+Older work stays in `.scratch/<feature-slug>/` as history (spec `.scratch/poc-ustawy-budzet-2026/spec.md`, tickets `issues/01…13`). Don't create new files there; a new ticket for that spec is a GitHub issue that links to the spec file.
 
 ## Conventions
 
-- One feature per directory: `.scratch/<feature-slug>/`
-- The spec is `.scratch/<feature-slug>/spec.md`
-- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
-- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
-- Comments and conversation history append to the bottom of the file under a `## Comments` heading
+- **Create an issue**: `gh issue create --title "..." --label ready-for-agent --body-file -` with a heredoc. Body in Polish, same shape as the old tickets: `**What to build:**`, `**Blocked by:**`, checklist.
+- **Read an issue**: `gh issue view <number> --json number,title,body,labels,comments`.
+- **List issues**: `gh issue list --state open --json number,title,labels --jq '.[] | {number, title, labels: [.labels[].name]}'` with `--label` / `--state` filters.
+- **Sub-issue of a parent (spec)**: `gh api --method POST repos/Haduin/panstwo-rp/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>`; without it put `Part of #<parent>` at the top of the child body.
+- **Comment**: `gh issue comment <number> --body "..."`
+- **Labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."` (roles in `triage-labels.md`).
+- **Close**: through the PR (`Closes #<number>` in its body), or `gh issue close <number> --comment "..."`.
 
-## Branches
+## Blocking
 
-Every implementation ticket gets its own feature branch, cut from `main` and named after the ticket file: `.scratch/<feature-slug>/issues/NN-<slug>.md` → `feature/NN-<slug>` (e.g. `feature/01-szkielet-z-pociskiem-smugowym`). Never commit ticket work to `main` directly. The branch reaches `main` through a pull request once a remote (GitHub or Gitea) is set up; until then it stays local and unmerged.
+GitHub's native issue dependencies: `gh api --method POST repos/Haduin/panstwo-rp/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is `gh api repos/Haduin/panstwo-rp/issues/<n> --jq .id`. Also write `**Blocked by:** #<n>, #<n>` in the body. A ticket is unblocked when every blocker is closed (or its PR merged).
+
+## Branches and PRs
+
+Every implementation issue gets its own feature branch named after the issue: `feature/<issue-number>-<slug>` (e.g. `feature/15-graf-przebiegu-z-rozgalezieniami`), cut from `main`, or from the blocking issue's branch when that PR is not merged yet (stacked PR, base = that branch). Never commit ticket work to `main` directly. The PR body says `Closes #<issue-number>`.
+
+## Pull requests as a triage surface
+
+**PRs as a request surface: no.**
 
 ## When a skill says "publish to the issue tracker"
 
-Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
+Create a GitHub issue.
 
 ## When a skill says "fetch the relevant ticket"
 
-Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+Read it as in **Read an issue** above. A number from `01` to `13` with no `#` means the old file in `.scratch/poc-ustawy-budzet-2026/issues/`.
 
 ## Wayfinding operations
 
-Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
-
-- **Map**: `.scratch/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
-- **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
-- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
-- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
-- **Claim**: set `Status: claimed` and save before any work.
-- **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
+Used by `/wayfinder`. The **map** is a single issue labelled `wayfinder:map`; child tickets are sub-issues labelled `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Blocking as above. Claim: `gh issue edit <n> --add-assignee @me`. Resolve: comment the answer, close, add a pointer to the map's Decisions-so-far.

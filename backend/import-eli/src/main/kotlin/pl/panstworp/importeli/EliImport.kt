@@ -8,6 +8,8 @@ import kotlinx.serialization.json.jsonObject
 import pl.panstworp.domain.LegalAct
 import pl.panstworp.importcore.RawFetcher
 import pl.panstworp.importcore.SourceException
+import pl.panstworp.importsejm.SEJM
+import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.LegalActSource
 import pl.panstworp.persistence.Processes
@@ -19,7 +21,8 @@ const val ELI = "eli"
 
 /**
  * Import ELI dla procesów z adresem ELI w dwóch krokach (ADR-0001): [fetch] zapisuje surowe odpowiedzi aktów,
- * [derive] wyprowadza z nich ustawę i akty zmieniane z dniem wejścia w życie.
+ * [derive] wyprowadza z nich ustawę i akty zmieniane z dniem wejścia w życie. Dla projektów bez adresu ELI to samo
+ * robi z aktami przywołanymi w tekście projektu (DOCX pobrany przez [SejmImport.fetchBillTexts]).
  */
 class EliImport(
     private val fetcher: RawFetcher,
@@ -46,6 +49,15 @@ class EliImport(
                 runs.addError(runId, "druk $number", "ELI: ${e.message ?: e}")
             }
         }
+        for ((number, text) in billTexts(term)) {
+            try {
+                for (address in citedAddresses(text)) {
+                    act(address).refs(CONSOLIDATED_FOR).firstOrNull()?.let { act(it.id) }
+                }
+            } catch (e: Exception) {
+                runs.addError(runId, "druk $number", "ELI (akty przywołane): ${e.message ?: e}")
+            }
+        }
     }
 
     /** Wyprowadza ustawy i akty zmieniane z najnowszych zapisanych odpowiedzi; zwraca liczbę ustaw. */
@@ -65,7 +77,23 @@ class EliImport(
                 if (runId != null) runs.addError(runId, "druk $number", "wyprowadzenie ELI: ${e.message ?: e}")
             }
         }
+        for ((number, text) in billTexts(term)) {
+            try {
+                processes.saveCitations(term, number, resolveCited(citedAddresses(text), acts).map { it.toSource() })
+            } catch (e: Exception) {
+                if (runId != null) runs.addError(runId, "druk $number", "wyprowadzenie aktów przywołanych: ${e.message ?: e}")
+            }
+        }
         return count
+    }
+
+    /** Teksty projektów bez adresu ELI: numer druku → tekst (ustawa ogłoszona bierze akty z ELI, nie z tekstu). */
+    private fun billTexts(term: Int): Map<String, String> {
+        val withoutEli = processes.numbersWithoutEli(term)
+        return raw.latestFiles(SEJM, SejmImport.billTextResource(term, ""))
+            .map { it.resource.substringAfterLast('/') to it }
+            .filter { it.first in withoutEli }
+            .associate { (number, file) -> number to SejmImport.billText(file.body) }
     }
 
     private fun StoredJson.toSource(): LegalActSource {
@@ -93,6 +121,20 @@ class EliImport(
         private const val TRIBUNAL_RULINGS = "Orzeczenie TK"
 
         fun actResource(eli: String) = "act/$eli"
+
+        // (?U): \s obejmuje twardą spację, której Word używa w „2026 r.”
+        private val DU_CITATION = Regex("""(?U)Dz\.\s*U\.\s*z\s*(\d{4})\s*r\.\s*poz\.\s*(\d+)""")
+
+        /**
+         * Adresy ELI z przywołań „Dz. U. z RRRR r. poz. N” w tekście projektu, bez powtórzeń.
+         * shortcut: pomija „Dz. U. poz. N” bez roku i kolejne pozycje po „i”/„,” (nowelizacje tekstu jednolitego); rozszerzyć, gdy zabraknie aktów.
+         */
+        internal fun citedAddresses(text: String): List<String> =
+            DU_CITATION.findAll(text).map { "DU/${it.groupValues[1]}/${it.groupValues[2]}" }.distinct().toList()
+
+        /** Akty przywołane po rozwiązaniu obwieszczeń; dwa przywołania tego samego aktu dają jeden akt. */
+        internal fun resolveCited(addresses: List<String>, acts: Map<String, StoredJson>): List<StoredJson> =
+            addresses.map { resolveConsolidated(acts[it] ?: error("brak odpowiedzi ELI dla aktu $it"), acts) }.distinctBy { it.id }
 
         /** Obwieszczenie z tekstem jednolitym zastępuje akt bazowy, który ujednolica; inne akty bez zmian. */
         internal fun resolveConsolidated(act: StoredJson, acts: Map<String, StoredJson>): StoredJson {

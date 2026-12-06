@@ -333,7 +333,8 @@
                                                     },
                                                     "entryIntoForce": "2027-01-01"
                                                 }
-                                            ]
+                                            ],
+                                            "citedActs": []
                                         }
                                     }
                                 }
@@ -835,6 +836,7 @@
                 "title": "ProcessDetail",
                 "required": [
                     "amendedActs",
+                    "citedActs",
                     "process",
                     "stages"
                 ],
@@ -864,6 +866,13 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/AmendedActDto"
+                        }
+                    },
+                    "citedActs": {
+                        "title": "ArrayList<LegalActDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LegalActDto"
                         }
                     }
                 }

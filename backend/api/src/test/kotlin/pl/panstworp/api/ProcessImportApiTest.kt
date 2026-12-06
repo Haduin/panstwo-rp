@@ -45,7 +45,7 @@ class ProcessImportApiTest {
         val run = awaitFinishedRun(client)
         assertEquals(4, run.recordCount)
         assertEquals(listOf("druk 223", "druk 258"), run.errors.map { it.key })
-        assertTrue(run.errors.last().message.contains("nie jest JSON-em"))
+        assertTrue(run.errors.last().message.startsWith("odpowiedź nie jest JSON-em: <!doctype html>"), run.errors.last().message)
 
         val all = client.get("/api/processes")
         Contract.assertResponseMatches(client, "GET", "/api/processes", all)

@@ -102,7 +102,7 @@ Dane są pobierane automatycznie raz na dobę z API Sejmu, ELI i Trezor API Mini
   - **akt prawny**, **akt zmieniany** (potwierdzony w ELI), **akt przywołany** (z tekstu projektu, niepotwierdzony);
   - **budżet państwa** (nie mylić z *finansami publicznymi*);
   - **dochody** (nie *przychody*).
-- Statusy projektu: *w Sejmie*, *uchwalony przez Sejm*, *w Senacie*, *u Prezydenta*, *weto*, *skierowany do TK*, *odrzucony*. Status jest wyliczany z drzewa etapów, nie zapisywany ręcznie.
+- Statusy projektu: *w Sejmie*, *w Senacie*, *uchwalony, czeka na Prezydenta* (do 2026-12-06: *uchwalony przez Sejm*; API Sejmu nie ma etapu przekazania do Senatu, więc po III czytaniu projekt jest od razu w Senacie), *u Prezydenta*, *weto*, *skierowany do TK*, *odrzucony*. Status jest wyliczany z drzewa etapów, nie zapisywany ręcznie.
 - Ustawa w UI dostaje etykietę wyliczaną z dat: „czeka na wejście w życie” albo „obowiązuje”.
 
 ### Zakres danych
@@ -158,6 +158,7 @@ Dane są pobierane automatycznie raz na dobę z API Sejmu, ELI i Trezor API Mini
 
 ### Frontend
 - React 19, TypeScript, Vite, pnpm (przez corepack). TanStack: Query do danych, Router do nawigacji, Table do tabel; inne moduły, gdy będą potrzebne. react-hook-form jako zależność (formularze filtrów).
+  - Odstępstwo w POC (2026-12-06, po przeglądzie): tabele to `Table` z astryx albo zwykła `<table>`, a filtry listy to stan w adresie strony (`useState` + parametry trasy). TanStack Table i react-hook-form wejdą, gdy pojawi się sortowanie i filtrowanie tabel albo formularz z walidacją.
 - astryx (`@astryxdesign/core`) jako design system.
 - **Własny motyw astryx** tworzony przez `@astryxdesign/cli` (`astryx docs theme`) na podstawie wybranej propozycji projektowej. Motyw to warstwa zmiennych CSS. Komponenty własne korzystają z tych samych zmiennych.
 - Wykresy: `@astryxdesign/charts` przypięty do dokładnej wersji canary (brak stabilnego wydania). Recharts jako plan awaryjny, gdy canary okaże się niestabilny.

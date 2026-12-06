@@ -70,7 +70,7 @@ Repo: GitHub, `Haduin/panstwo-rp`.
 - Język interfejsu i treści: polski. Kod i nazwy w kodzie: angielski.
 - Klucze API modeli tylko w zmiennych środowiskowych (`.env`, poza repozytorium).
 - Najpierw warstwa danych (pobieranie i przechowywanie), potem analiza AI, na końcu interfejs.
-- Każde zgłoszenie implementacyjne robimy na osobnym feature branchu nazwanym od pliku zgłoszenia: `.scratch/<funkcja>/issues/NN-<slug>.md` → `feature/NN-<slug>` (np. `feature/01-szkielet-z-pociskiem-smugowym`), odgałęzionym od `main`. Nie commitujemy prac do `main` bezpośrednio. Każde zgłoszenie trafia do `main` przez pull request na GitHubie (`Haduin/panstwo-rp`, `gh pr create`). Po merge'u: `git switch main && git pull`, potem usuwamy lokalny branch zgłoszenia (`git branch -d feature/NN-<slug>`).
+- Każde zgłoszenie implementacyjne (od 2026-12-06 issue na GitHubie) robimy na osobnym feature branchu nazwanym od numeru issue: `#15` → `feature/15-<slug>`, odgałęzionym od `main` (albo od gałęzi blokującego zgłoszenia, gdy jej PR nie jest scalony: stos PR-ów). PR zawiera `Closes #<nr>`. Starsze zgłoszenia z `.scratch/` miały gałęzie `feature/NN-<slug>` od nazwy pliku. Nie commitujemy prac do `main` bezpośrednio. Każde zgłoszenie trafia do `main` przez pull request na GitHubie (`Haduin/panstwo-rp`, `gh pr create`). Po merge'u: `git switch main && git pull`, potem usuwamy lokalny branch zgłoszenia (`git branch -d feature/NN-<slug>`).
 
 ## Front: projekt i jakość
 
@@ -130,7 +130,7 @@ Spis w `docs/standards/INDEX.md`. Przed pracą w danym obszarze przeczytaj pasuj
 
 ### Issue tracker
 
-Zgłoszenia jako lokalne pliki markdown w `.scratch/<funkcja>/`. See `docs/agents/issue-tracker.md`.
+Nowe zgłoszenia jako issues na GitHubie (`Haduin/panstwo-rp`, `gh issue`). Starsze (spec POC i zgłoszenia 01–13) zostają w `.scratch/` jako historia. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

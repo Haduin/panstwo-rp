@@ -3,11 +3,10 @@ package pl.panstworp.importeli
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import pl.panstworp.domain.LegalAct
 import pl.panstworp.importcore.RawFetcher
-import pl.panstworp.importcore.SourceException
+import pl.panstworp.importcore.str
 import pl.panstworp.importsejm.SEJM
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.ImportRuns
@@ -15,6 +14,7 @@ import pl.panstworp.persistence.LegalActSource
 import pl.panstworp.persistence.Processes
 import pl.panstworp.persistence.RawResponses
 import pl.panstworp.persistence.StoredJson
+import java.time.Clock
 import java.time.LocalDate
 
 const val ELI = "eli"
@@ -30,23 +30,29 @@ class EliImport(
     private val processes: Processes,
     private val runs: ImportRuns,
     private val baseUrl: String = "https://api.sejm.gov.pl",
+    private val clock: Clock = Clock.systemUTC(),
 ) {
     /**
      * Pobiera ustawę, akty przez nią zmieniane i, dla obwieszczenia z tekstem jednolitym, akt bazowy. Akty już zapisane
-     * bierze z surowych kopii, więc kolejny przebieg pyta ELI tylko o ustawy z nowym adresem ELI i nowe akty przywołane.
+     * bierze z surowych kopii, więc kolejny przebieg pyta ELI tylko o ustawy z nowym adresem ELI, ustawy jeszcze „niedojrzałe”
+     * i nowe akty przywołane.
      */
     suspend fun fetch(runId: Long, term: Int) {
-        // shortcut: zapisany akt nie jest pobierany ponownie (status i liczba aktów wykonawczych się starzeją); odświeżać okresowo, gdy UI pokaże je jako bieżące.
+        // shortcut: zapisany akt przywołany lub zmieniany nie jest pobierany ponownie (status i liczba aktów wykonawczych się starzeją);
+        // odświeżać okresowo, gdy UI pokaże je jako bieżące. Własny akt ustawy pobieramy ponownie, dopóki nie ma „Akty zmienione” albo nie wszedł w życie.
         val fetched = raw.latestJson(ELI, "act/").associateTo(mutableMapOf()) {
             it.resource.removePrefix("act/") to Json.parseToJsonElement(it.body).jsonObject
         }
         suspend fun act(eli: String): JsonObject = fetched.getOrPut(eli) {
-            val response = fetcher.fetch(runId, ELI, actResource(eli), "$baseUrl/eli/acts/$eli")
-            if (!response.json) throw SourceException("odpowiedź ELI nie jest JSON-em: ${response.body.decodeToString().take(80)}")
-            Json.parseToJsonElement(response.body.decodeToString()).jsonObject
+            fetcher.fetch(runId, ELI, actResource(eli), "$baseUrl/eli/acts/$eli").requireJson("odpowiedź ELI").jsonObject
         }
+        val today = LocalDate.now(clock)
         for ((number, eli) in processes.eliAddresses(term)) {
             try {
+                fetched[eli]?.let { stored ->
+                    val inForce = stored.str("entryIntoForce")?.let(LocalDate::parse)?.let { it <= today } == true
+                    if (stored.refs(AMENDED).isEmpty() || !inForce) fetched.remove(eli)
+                }
                 for (ref in act(eli).refs(AMENDED)) {
                     act(ref.id).refs(CONSOLIDATED_FOR).firstOrNull()?.let { act(it.id) }
                 }
@@ -154,6 +160,5 @@ class EliImport(
                 val o = it.jsonObject
                 Ref(o.str("id") ?: error("odesłanie bez id"), o.str("date")?.let(LocalDate::parse))
             }
-        private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
     }
 }

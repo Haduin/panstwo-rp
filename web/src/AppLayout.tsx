@@ -11,6 +11,7 @@ import { TopNav, TopNavHeading, TopNavItem } from '@astryxdesign/core/TopNav';
 import { panstwoRpTheme } from './theme/panstwo-rp';
 import './theme/panstwo-rp.css';
 import './app.css';
+import { POC_YEAR } from './pocYear';
 
 // astryx renderuje linki przez ten komponent, więc nawigacja idzie przez TanStack Router bez przeładowania
 export function AnchorThroughRouter({ href = '', ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
@@ -46,7 +47,7 @@ export function AppLayout() {
               <header>
                 <TopNav label="Główna" heading={<TopNavHeading logo={<Logo />} heading="Państwo RP" headingHref="/" />}>
                   <TopNavItem label="Ustawy" href="/" isSelected={inLaws} />
-                  <TopNavItem label="Budżet 2026" href="/budzet" isSelected={pathname === '/budzet'} />
+                  <TopNavItem label={`Budżet ${POC_YEAR}`} href="/budzet" isSelected={pathname === '/budzet'} />
                 </TopNav>
               </header>
             }

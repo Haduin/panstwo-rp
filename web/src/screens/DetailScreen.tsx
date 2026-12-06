@@ -23,6 +23,7 @@ import {
 } from '../api/generated';
 import { AnchorThroughRouter } from '../AppLayout';
 import { formatDate, PROPOSER_LABEL, STATUS_LABEL } from './ListScreen';
+import { POC_YEAR } from '../pocYear';
 
 const processesApi = new ProcessesApi(new Configuration({ basePath: '' }));
 // shortcut: adres rekordu nie ma kadencji, a lista pokazuje tylko 10. kadencję; dodać kadencję do trasy, gdy dojdą wcześniejsze
@@ -536,7 +537,7 @@ export function DetailScreen() {
           <Heading level={1}>{notFound ? `Nie ma druku ${printNumber}` : 'Błąd pobierania'}</Heading>
           <Text as="p">
             {notFound
-              ? 'Nie znaleźliśmy tego druku wśród procesów z 2026 roku. Sprawdź numer albo wróć do listy.'
+              ? `Nie znaleźliśmy tego druku wśród procesów z ${POC_YEAR} roku. Sprawdź numer albo wróć do listy.`
               : 'Nie udało się wczytać szczegółów druku. Spróbuj ponownie za chwilę.'}
           </Text>
           {notFound ? (

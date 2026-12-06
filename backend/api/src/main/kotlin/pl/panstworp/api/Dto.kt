@@ -40,8 +40,8 @@ enum class ProcessKindDto { @SerialName("project") PROJECT, @SerialName("law") L
 @Serializable
 enum class ProjectStatusDto {
     @SerialName("in_sejm") IN_SEJM,
-    @SerialName("passed_by_sejm") PASSED_BY_SEJM,
     @SerialName("in_senate") IN_SENATE,
+    @SerialName("awaiting_president") AWAITING_PRESIDENT,
     @SerialName("with_president") WITH_PRESIDENT,
     @SerialName("vetoed") VETOED,
     @SerialName("referred_to_tribunal") REFERRED_TO_TRIBUNAL,
@@ -271,7 +271,7 @@ fun PlanAndExecution.toDto() = BudgetAmounts(plan.toDouble(), executed.toDouble(
 
 fun MonthlyTotal.toDto() = BudgetMonth(month, revenue.toDto(), expenditure.toDto(), deficit.toDto())
 
-fun StoredBudgetLine.toRevenueDto() = BudgetLine(code, REVENUE_SOURCE_NAMES.getValue(code), amounts.toDto())
+fun StoredBudgetLine.toRevenueDto() = BudgetLine(code, REVENUE_SOURCE_NAMES[code] ?: code, amounts.toDto())
 
 fun StoredBudgetLine.toDivisionDto() = BudgetLine(code, name ?: "Dział $code", amounts.toDto())
 

@@ -14,12 +14,14 @@ import pl.panstworp.domain.Voting
 import pl.panstworp.domain.hasActivityIn
 import pl.panstworp.domain.keyDates
 import pl.panstworp.domain.projectStatus
+import pl.panstworp.domain.balanceMismatches
 import pl.panstworp.domain.totalMismatches
 import pl.panstworp.importcore.PdfText
 import pl.panstworp.importcore.PdftotextLayout
 import pl.panstworp.importcore.RawFetcher
 import pl.panstworp.importcore.isPdf
 import pl.panstworp.importcore.SourceException
+import pl.panstworp.importcore.str
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.Processes
 import pl.panstworp.persistence.RawResponses
@@ -59,10 +61,16 @@ class SejmImport(
             .mapNotNull { it.str("number") }
         for (number in candidates) {
             try {
-                val detail = fetcher.fetch(runId, SEJM, processResource(term, number), "$baseUrl/sejm/term$term/processes/$number")
-                // 200 z treścią inną niż JSON (np. strona przerwy technicznej) ma być błędem, a nie cichym brakiem procesu.
-                if (!detail.json) throw SourceException("odpowiedź nie jest JSON-em: ${'$'}{detail.body.decodeToString().take(80)}")
-                fetchOsrPdf(runId, term, year, number, Json.parseToJsonElement(detail.body.decodeToString()).jsonObject)
+                fetcher.fetch(runId, SEJM, processResource(term, number), "$baseUrl/sejm/term$term/processes/$number").requireJson()
+            } catch (e: Exception) {
+                runs.addError(runId, "druk $number", e.message ?: e.toString())
+            }
+        }
+        // O pobraniu PDF decyduje jego własna kopia, a nie zmiana procesu: nieudane pobranie ponawia kolejny przebieg.
+        for (stored in raw.latestJson(SEJM, processResource(term, ""))) {
+            val number = stored.resource.substringAfterLast('/')
+            try {
+                fetchOsrPdf(runId, term, year, number, Json.parseToJsonElement(stored.body).jsonObject)
             } catch (e: Exception) {
                 runs.addError(runId, "druk $number", e.message ?: e.toString())
             }
@@ -72,15 +80,16 @@ class SejmImport(
     /**
      * Pobiera tekst projektu (załącznik `{nr}-ustawa.docx` druku) dla procesów bez adresu ELI; wywoływane po [derive].
      * Druk bez takiego załącznika (część projektów poselskich) to nie błąd: projekt po prostu nie ma aktów przywołanych.
-     * Druk już zapisany nie jest pobierany ponownie (tekst druku się nie zmienia).
+     * Zapisany druk i zapisany DOCX nie są pobierane ponownie (tekst druku się nie zmienia); brakujący DOCX jest ponawiany.
      */
     suspend fun fetchBillTexts(runId: Long, term: Int) {
-        val stored = raw.latestJson(SEJM, printResource(term, "")).map { it.resource.substringAfterLast('/') }.toSet()
-        for (number in processes.numbersWithoutEli(term) - stored) {
+        val stored = raw.latestJson(SEJM, printResource(term, "")).associate { it.resource.substringAfterLast('/') to it.body }
+        for (number in processes.numbersWithoutEli(term)) {
             try {
-                val print = fetcher.fetch(runId, SEJM, printResource(term, number), "$baseUrl/sejm/term$term/prints/$number")
-                if (!print.json) throw SourceException("odpowiedź druku nie jest JSON-em: ${print.body.decodeToString().take(80)}")
-                val attachments = Json.parseToJsonElement(print.body.decodeToString()).jsonObject["attachments"] as? JsonArray
+                if (raw.latestBytes(SEJM, billTextResource(term, number))?.body?.isZip() == true) continue
+                val print = stored[number]?.let(Json::parseToJsonElement)
+                    ?: fetcher.fetch(runId, SEJM, printResource(term, number), "$baseUrl/sejm/term$term/prints/$number").requireJson("odpowiedź druku")
+                val attachments = print.jsonObject["attachments"] as? JsonArray
                 val docx = attachments.orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }.firstOrNull { it.endsWith("-ustawa.docx") } ?: continue
                 fetcher.fetch(runId, SEJM, billTextResource(term, number), "$baseUrl/sejm/term$term/prints/$number/$docx")
             } catch (e: Exception) {
@@ -133,7 +142,7 @@ class SejmImport(
         return count
     }
 
-    /** OSR z zapisanego PDF; niezgodne sumy to ostrzeżenie w przebiegu, a OSR i tak jest zapisywany. */
+    /** OSR z zapisanego PDF; niezgodne sumy lub saldo to ostrzeżenie w przebiegu, a OSR i tak jest zapisywany. */
     private fun deriveOsr(runId: Long?, term: Int, number: String) {
         val pdf = raw.latestBytes(SEJM, printPdfResource(term, number))?.body?.takeIf { it.isPdf() }
         val osr = pdf?.let { parseOsr(pdfText.extract(it)) }
@@ -141,6 +150,9 @@ class SejmImport(
         if (runId == null) return
         for (row in osr?.totalMismatches().orEmpty()) {
             runs.addError(runId, "druk $number", "ostrzeżenie OSR: wiersz „${row.label}” – suma lat ${row.amounts.sumOf { it }} ≠ Łącznie ${row.total}")
+        }
+        for (row in osr?.balanceMismatches().orEmpty()) {
+            runs.addError(runId, "druk $number", "ostrzeżenie OSR: saldo „${row.label}” ≠ dochody − wydatki w którymś roku")
         }
     }
 
@@ -157,8 +169,9 @@ class SejmImport(
         )
     }
 
-    private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
     private fun JsonObject.int(key: String): Int = (this[key] as? JsonPrimitive)?.intOrNull ?: error("głosowanie bez pola $key")
+
+    private fun ByteArray.isZip() = size > 1 && this[0] == 'P'.code.toByte() && this[1] == 'K'.code.toByte()
 
     companion object {
         private val WARSAW = ZoneId.of("Europe/Warsaw")

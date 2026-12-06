@@ -31,9 +31,9 @@ class ScheduledImportApiTest {
     fun stop() = postgres.stop()
 
     @Test
-    fun `a second Sejm import fetches only the process whose changeDate changed, and ELI only acts it has not stored`() = testApplication {
+    fun `a second Sejm import fetches only the process whose changeDate changed, and ELI only acts it has not stored or laws not yet in force`() = testApplication {
         val source = RecordedSourceClient.sejm2026()
-        application { module(dbConfig, source) }
+        application { module(dbConfig, source, Clock.fixed(Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC)) }
         client.post("/api/import-runs?source=sejm&term=10&year=2026")
         awaitFinishedRun(client)
         client.post("/api/import-runs?source=eli&term=10")
@@ -58,8 +58,36 @@ class ScheduledImportApiTest {
         source.requested.clear()
         client.post("/api/import-runs?source=eli&term=10")
         assertEquals("eli", awaitFinishedRun(client).source)
-        assertEquals(emptyList(), source.requested)
+        // Both laws enter into force on 2027-01-01, so only their own acts are asked again; amended acts are cached.
+        assertEquals(
+            listOf("https://api.sejm.gov.pl/eli/acts/DU/2026/1540", "https://api.sejm.gov.pl/eli/acts/DU/2026/1585"),
+            source.requested.sorted(),
+        )
         assertEquals(law, client.get("/api/processes/10/3136").bodyAsText())
+    }
+
+    @Test
+    fun `an OSR PDF or bill text that failed to download is fetched on the next run although the process did not change`() = testApplication {
+        val pdf = "https://api.sejm.gov.pl/sejm/term10/prints/3136/3136.pdf"
+        val docx = "https://api.sejm.gov.pl/sejm/term10/prints/3245/3245-ustawa.docx"
+        val source = RecordedSourceClient.sejm2026().apply { forget(pdf); forget(docx) }
+        application { module(dbConfig, source) }
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        assertEquals(listOf("druk 223", "druk 258", "druk 3136", "druk 3245"), awaitFinishedRun(client).errors.map { it.key }.sorted())
+        assertEquals(OsrStatusDto.NO_OSR, Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3136").bodyAsText()).osr.status)
+
+        source.record(pdf, "sejm/print-term10-3136.pdf")
+        source.record(docx, "sejm/print-term10-3245-ustawa.docx")
+        source.requested.clear()
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        assertEquals(listOf("druk 223", "druk 258"), awaitFinishedRun(client).errors.map { it.key })
+        assertTrue(pdf in source.requested && docx in source.requested, source.requested.toString())
+        // The print JSON of 3245 is already stored, so only the DOCX is fetched again.
+        assertTrue(source.requested.none { it.endsWith("/prints/3245") })
+        assertEquals(OsrStatusDto.AVAILABLE, Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3136").bodyAsText()).osr.status)
+        client.post("/api/import-runs?source=eli&term=10")
+        awaitFinishedRun(client)
+        assertEquals(1, Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3245").bodyAsText()).citedActs.size)
     }
 
     @Test
@@ -107,6 +135,53 @@ class ScheduledImportApiTest {
         assertEquals("all" to "nightly", nightly.source to nightly.mode)
         val runs = Json.decodeFromString<List<ImportRun>>(client.get("/api/import-runs").bodyAsText())
         assertEquals(listOf("nightly", "rederive", "manual"), runs.map { it.mode })
+    }
+
+    @Test
+    fun `a law's own ELI act is fetched again until it lists amended acts and is in force, referenced acts stay cached`() = testApplication {
+        val law = "https://api.sejm.gov.pl/eli/acts/DU/2026/1540"
+        val source = RecordedSourceClient.sejm2026().apply { record(law, "eli/act-DU-2026-1540-before-references.json") }
+        application { module(dbConfig, source, Clock.fixed(Instant.parse("2027-06-01T12:00:00Z"), ZoneOffset.UTC)) }
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        awaitFinishedRun(client)
+        client.post("/api/import-runs?source=eli&term=10")
+        awaitFinishedRun(client)
+        assertEquals(emptyList(), Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3136").bodyAsText()).amendedActs)
+
+        // ELI added "Akty zmienione" after publication.
+        source.record(law, "eli/act-DU-2026-1540.json")
+        source.requested.clear()
+        client.post("/api/import-runs?source=eli&term=10")
+        assertEquals(emptyList(), awaitFinishedRun(client).errors)
+        assertEquals(
+            listOf("DU/2004/2135", "DU/2009/11"),
+            Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3136").bodyAsText()).amendedActs.map { it.act.eli },
+        )
+        assertEquals(listOf(law, "https://api.sejm.gov.pl/eli/acts/DU/2009/11", "https://api.sejm.gov.pl/eli/acts/DU/2004/2135").sorted(), source.requested.sorted())
+
+        // In force with its amended acts: nothing is fetched any more.
+        source.requested.clear()
+        client.post("/api/import-runs?source=eli&term=10")
+        awaitFinishedRun(client)
+        assertEquals(emptyList(), source.requested)
+    }
+
+    @Test
+    fun `the nightly run after New Year still imports the configured year, not the year of the clock`() = testApplication {
+        val source = RecordedSourceClient.all2026()
+        lateinit var koin: Koin
+        application {
+            module(dbConfig, source, Clock.fixed(Instant.parse("2026-12-31T12:00:00Z"), ZoneOffset.UTC))
+            koin = getKoin()
+        }
+        startApplication()
+        assertFailsWith<CancellationException> {
+            var sleeps = 0
+            koin.get<NightlyImport>().run { if (++sleeps > 1) throw CancellationException("koniec testu") }
+        }
+        assertEquals("all" to "nightly", awaitFinishedRun(client).let { it.source to it.mode })
+        assertTrue(source.requested.any { "rok=2026" in it })
+        assertTrue(source.requested.none { "rok=2027" in it }, source.requested.toString())
     }
 
     private suspend fun awaitFinishedRun(client: HttpClient): ImportRun {

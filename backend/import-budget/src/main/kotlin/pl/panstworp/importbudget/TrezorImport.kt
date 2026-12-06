@@ -9,7 +9,7 @@ import kotlinx.serialization.json.jsonObject
 import pl.panstworp.domain.BudgetItem
 import pl.panstworp.domain.BudgetReport
 import pl.panstworp.importcore.RawFetcher
-import pl.panstworp.importcore.SourceException
+import pl.panstworp.importcore.str
 import pl.panstworp.persistence.Budget
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.RawResponses
@@ -88,8 +88,7 @@ class TrezorImport(
         while (true) {
             val fetched = fetcher.fetch(runId, TREZOR, "$resource/$page", "${url}limit=$PAGE_SIZE&page=$page")
             if (fetched.status == 204) return false
-            if (!fetched.json) throw SourceException("odpowiedź nie jest JSON-em: ${fetched.body.decodeToString().take(80)}")
-            if (!Json.parseToJsonElement(fetched.body.decodeToString()).jsonObject.hasNext()) return true
+            if (!fetched.requireJson().jsonObject.hasNext()) return true
             page++
         }
     }
@@ -121,7 +120,6 @@ class TrezorImport(
 
     private fun JsonObject.data() = getValue("data").jsonArray.map { it.jsonObject }
     private fun JsonObject.hasNext() = (this["links"]?.jsonArray?.firstOrNull()?.jsonObject?.get("next") ?: JsonNull) != JsonNull
-    private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
     private fun JsonObject.num(key: String): BigDecimal =
         (this[key] as? JsonPrimitive)?.takeIf { !it.isString && it != JsonNull }?.content?.let(::BigDecimal) ?: error("brak liczby w polu $key")
 

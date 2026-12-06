@@ -21,6 +21,7 @@ import {
   type ProjectStatusDto,
   type ProposerDto,
 } from '../api/generated';
+import { POC_YEAR } from '../pocYear';
 
 const processesApi = new ProcessesApi(new Configuration({ basePath: '' }));
 const PAGE_SIZE = 20;
@@ -41,8 +42,8 @@ export function parseListSearch(raw: Record<string, unknown>): ListSearch {
 
 export const STATUS_LABEL: Record<ProjectStatusDto, string> = {
   in_sejm: 'w Sejmie',
-  passed_by_sejm: 'uchwalony przez Sejm',
   in_senate: 'w Senacie',
+  awaiting_president: 'uchwalony, czeka na Prezydenta', // po Senacie, przed przekazaniem Prezydentowi
   with_president: 'u Prezydenta',
   vetoed: 'weto',
   referred_to_tribunal: 'skierowany do TK',
@@ -63,8 +64,8 @@ export const PROPOSER_LABEL: Record<ProposerDto, string> = {
 type Step = 'done' | 'current' | 'next' | 'stopped';
 const STEPS: Record<ProjectStatusDto, [Step, Step, Step]> = {
   in_sejm: ['current', 'next', 'next'],
-  passed_by_sejm: ['done', 'next', 'next'],
   in_senate: ['done', 'current', 'next'],
+  awaiting_president: ['done', 'done', 'next'],
   with_president: ['done', 'done', 'current'],
   vetoed: ['done', 'done', 'stopped'],
   referred_to_tribunal: ['done', 'done', 'stopped'],
@@ -164,7 +165,7 @@ export function ListScreen() {
     <>
       <header className="page-intro">
         <Heading level={1} type="display-1" textWrap="balance">
-          Ustawy i projekty ustaw 2026
+          {`Ustawy i projekty ustaw ${POC_YEAR}`}
         </Heading>
         <Text as="p" color="secondary" textWrap="pretty">
           Co jest w toku w Sejmie, co podpisał Prezydent i od kiedy obowiązuje. Kliknij rekord, żeby zobaczyć przebieg

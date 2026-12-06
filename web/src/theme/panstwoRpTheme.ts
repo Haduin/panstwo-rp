@@ -108,6 +108,8 @@ export const panstwoRpTheme = defineTheme({
     '--prp-vote-against': '#c2580a',
     '--prp-vote-abstain': '#c7ccd4',
     '--prp-font-size-caption': '14px',
+    '--prp-font-size-title-sm': '20px', // tytuł aktu prawnego na liście
+    '--prp-font-size-figure': '32px', // liczby głosów
     '--prp-content-max': '1120px',
     // pasek nagłówka i treść zaczynają się na tej samej krawędzi
     '--prp-page-inset': 'max(var(--spacing-4), calc((100% - var(--prp-content-max)) / 2 + var(--spacing-6)))',

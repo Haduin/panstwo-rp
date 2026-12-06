@@ -18,6 +18,11 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
         recordings[url] = path
     }
 
+    /** Usuwa nagranie adresu: odtąd źródło odpowiada na nie HTTP 500. */
+    fun forget(url: String) {
+        recordings.remove(url)
+    }
+
     override suspend fun get(url: String): SourceResponse {
         requested += url
         if (url in noContent) return SourceResponse(url, 204, "application/json; charset=utf-8", ByteArray(0))

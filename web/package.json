@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "generate:api": "openapi-generator-cli generate -i ../openapi/openapi.json -g typescript-fetch -o src/api/generated --additional-properties=supportsES6=true,withInterfaces=false",
+    "theme:build": "astryx theme build src/theme/panstwoRpTheme.ts",
     "dev": "pnpm generate:api && vite",
     "build": "pnpm generate:api && tsc -b && vite build",
     "typecheck": "pnpm generate:api && tsc -b",
@@ -20,6 +21,7 @@
     "react-hook-form": "^7.92.0"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "0.7.19",
     "@openapitools/openapi-generator-cli": "^2.44.0",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.3",

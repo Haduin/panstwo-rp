@@ -154,6 +154,14 @@ data class ProcessPage(val items: List<ProcessSummary>, val total: Long, val pag
 @Serializable
 data class ImportError(val key: String, val message: String)
 
+/** Źródło wyzwalacza importu; `all` to sejm, eli i budget po kolei w jednym przebiegu. */
+@Serializable
+enum class ImportSourceDto { @SerialName("sejm") SEJM, @SerialName("eli") ELI, @SerialName("budget") BUDGET, @SerialName("all") ALL }
+
+/**
+ * Przebieg importu. `source`: sejm, eli, budget albo all;
+ * `mode`: `manual` (z wyzwalacza), `nightly` (z harmonogramu) albo `rederive` (przeliczenie z surowych kopii bez zapytań).
+ */
 @Serializable
 data class ImportRun(
     val id: Long,

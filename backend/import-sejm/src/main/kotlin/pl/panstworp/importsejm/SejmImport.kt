@@ -42,13 +42,20 @@ class SejmImport(
     private val baseUrl: String = "https://api.sejm.gov.pl",
     private val pdfText: PdfText = PdftotextLayout,
 ) {
-    /** Pobiera listę projektów ustaw kadencji i szczegóły tych, które mogły mieć etap w danym roku. */
+    /**
+     * Pobiera listę projektów ustaw kadencji i szczegóły tych, które mogły mieć etap w danym roku i zmieniły się
+     * od zapisanej kopii (inny `changeDate` na liście niż w zapisanych szczegółach).
+     */
     suspend fun fetch(runId: Long, term: Int, year: Int) {
+        val stored = raw.latestJson(SEJM, processResource(term, "")).associate {
+            it.resource.substringAfterLast('/') to Json.parseToJsonElement(it.body).jsonObject.str("changeDate")
+        }
         val list = fetcher.fetch(runId, SEJM, "processes/term$term", "$baseUrl/sejm/term$term/processes?documentType=projekt%20ustawy&limit=5000")
         // Proces z etapem w roku ma changeDate co najmniej z tego roku; reszty nie pobieramy.
         val candidates = Json.parseToJsonElement(list.body.decodeToString()).jsonArray
             .map { it.jsonObject }
             .filter { (it.str("changeDate") ?: "") >= "$year-01-01" }
+            .filter { stored[it.str("number")] != it.str("changeDate") }
             .mapNotNull { it.str("number") }
         for (number in candidates) {
             try {
@@ -65,12 +72,13 @@ class SejmImport(
     /**
      * Pobiera tekst projektu (załącznik `{nr}-ustawa.docx` druku) dla procesów bez adresu ELI; wywoływane po [derive].
      * Druk bez takiego załącznika (część projektów poselskich) to nie błąd: projekt po prostu nie ma aktów przywołanych.
+     * Druk już zapisany nie jest pobierany ponownie (tekst druku się nie zmienia).
      */
     suspend fun fetchBillTexts(runId: Long, term: Int) {
-        // shortcut: każdy przebieg pobiera teksty wszystkich projektów od nowa; przyrostowo w zgłoszeniu 08 (harmonogram)
-        for (number in processes.numbersWithoutEli(term)) {
+        val stored = raw.latestJson(SEJM, printResource(term, "")).map { it.resource.substringAfterLast('/') }.toSet()
+        for (number in processes.numbersWithoutEli(term) - stored) {
             try {
-                val print = fetcher.fetch(runId, SEJM, "print/term$term/$number", "$baseUrl/sejm/term$term/prints/$number")
+                val print = fetcher.fetch(runId, SEJM, printResource(term, number), "$baseUrl/sejm/term$term/prints/$number")
                 if (!print.json) throw SourceException("odpowiedź druku nie jest JSON-em: ${print.body.decodeToString().take(80)}")
                 val attachments = Json.parseToJsonElement(print.body.decodeToString()).jsonObject["attachments"] as? JsonArray
                 val docx = attachments.orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }.firstOrNull { it.endsWith("-ustawa.docx") } ?: continue
@@ -170,6 +178,8 @@ class SejmImport(
             }
         }
 
+        /** Druk (JSON z listą załączników); z pustym [number] to prefiks dla całej kadencji. */
+        fun printResource(term: Int, number: String) = "print/term$term/$number"
         fun printPdfResource(term: Int, number: String) = "print/term$term/$number/$number.pdf"
     }
 }

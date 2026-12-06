@@ -586,25 +586,24 @@
                 "tags": [
                     "import"
                 ],
-                "summary": "Uruchamia import źródła w tle (tylko z localhost)",
+                "summary": "Uruchamia import w tle (tylko z localhost): jedno źródło albo pełny, przyrostowo; albo samo przeliczenie z surowych kopii",
                 "operationId": "startImport",
                 "parameters": [
                     {
                         "name": "source",
                         "in": "query",
-                        "description": "Źródło: sejm (procesy legislacyjne) albo trezor (budżet państwa)",
+                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)",
                         "required": true,
                         "deprecated": false,
                         "explode": false,
                         "schema": {
-                            "title": "String",
-                            "type": "string"
+                            "$ref": "#/components/schemas/ImportSourceDto"
                         }
                     },
                     {
                         "name": "term",
                         "in": "query",
-                        "description": "Kadencja Sejmu (domyślnie 10; tylko sejm)",
+                        "description": "Kadencja Sejmu (domyślnie 10; sejm, eli, all)",
                         "required": false,
                         "deprecated": false,
                         "explode": false,
@@ -625,6 +624,18 @@
                             "title": "Int",
                             "type": "integer",
                             "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "rederive",
+                        "in": "query",
+                        "description": "true: bez zapytań do źródeł, tylko ponowne wyprowadzenie danych z zapisanych surowych odpowiedzi (tryb przebiegu `rederive`)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Boolean",
+                            "type": "boolean"
                         }
                     }
                 ],
@@ -676,7 +687,7 @@
                         }
                     },
                     "409": {
-                        "description": "Import tego źródła już trwa.",
+                        "description": "Inny import już trwa.",
                         "headers": {},
                         "content": {
                             "application/json": {
@@ -1328,6 +1339,16 @@
                         "type": "string"
                     }
                 }
+            },
+            "ImportSourceDto": {
+                "title": "ImportSourceDto",
+                "type": "string",
+                "enum": [
+                    "sejm",
+                    "eli",
+                    "budget",
+                    "all"
+                ]
             }
         },
         "examples": {}

@@ -41,7 +41,7 @@ export function parseListSearch(raw: Record<string, unknown>): ListSearch {
 
 export const STATUS_LABEL: Record<ProjectStatusDto, string> = {
   in_sejm: 'w Sejmie',
-  passed_by_sejm: 'uchwalony przez Sejm',
+  passed_by_sejm: 'uchwalony przez Sejm', // po Senacie, przed przekazaniem Prezydentowi
   in_senate: 'w Senacie',
   with_president: 'u Prezydenta',
   vetoed: 'weto',
@@ -63,7 +63,7 @@ export const PROPOSER_LABEL: Record<ProposerDto, string> = {
 type Step = 'done' | 'current' | 'next' | 'stopped';
 const STEPS: Record<ProjectStatusDto, [Step, Step, Step]> = {
   in_sejm: ['current', 'next', 'next'],
-  passed_by_sejm: ['done', 'next', 'next'],
+  passed_by_sejm: ['done', 'done', 'next'],
   in_senate: ['done', 'current', 'next'],
   with_president: ['done', 'done', 'current'],
   vetoed: ['done', 'done', 'stopped'],

@@ -1,6 +1,9 @@
 package pl.panstworp.domain
 
-/** Miejsce, w którym projekt ustawy aktualnie jest; ustawa (po podpisie Prezydenta) nie ma statusu. */
+/**
+ * Miejsce, w którym projekt ustawy aktualnie jest; ustawa (po podpisie Prezydenta) nie ma statusu.
+ * [PASSED_BY_SEJM]: Sejm i Senat zakończyły prace, ustawa czeka na przekazanie Prezydentowi.
+ */
 enum class ProjectStatus { IN_SEJM, PASSED_BY_SEJM, IN_SENATE, WITH_PRESIDENT, VETOED, REFERRED_TO_TRIBUNAL, REJECTED }
 
 /**
@@ -17,15 +20,19 @@ fun projectStatus(stages: List<Stage>): ProjectStatus? {
             "PresidentMotionConsideration" ->
                 return if (stage.decision?.startsWith("nie ") == true) ProjectStatus.VETOED else ProjectStatus.WITH_PRESIDENT
             "ToPresident" -> return ProjectStatus.WITH_PRESIDENT
-            "SenatePosition", "SenatePositionConsideration" -> return ProjectStatus.IN_SENATE
+            // stanowisko z poprawkami trafia do komisji sejmowej (dziecko Referral), bez poprawek ustawa idzie prosto do Prezydenta
+            "SenatePosition" -> return if (stage.children.isEmpty()) ProjectStatus.PASSED_BY_SEJM else ProjectStatus.IN_SEJM
+            // shortcut: po poprawkach Senatu status to „w Sejmie”, choć Senat jest już za projektem; osobny status, gdy UI pokaże kroki dokładniej
+            "SenatePositionConsideration" -> return if (stage.decision == null) ProjectStatus.IN_SEJM else ProjectStatus.PASSED_BY_SEJM
             "End" -> when {
                 stage.name == "Uchwalono" -> {}
                 stage.name.startsWith("nie uchwalona ponownie") -> return ProjectStatus.VETOED
                 // shortcut: wycofany projekt też jest „odrzucony” (słownik nie ma osobnego statusu); rozdzielić, gdy UI będzie tego potrzebować
                 else -> return ProjectStatus.REJECTED
             }
+            // API nie ma etapu „przekazano do Senatu”: ustawa uchwalona w III czytaniu jest już w Senacie
             "SejmReading" -> when (stage.decision) {
-                "uchwalono" -> return ProjectStatus.PASSED_BY_SEJM
+                "uchwalono" -> return ProjectStatus.IN_SENATE
                 "odrzucono", "odrzucony" -> return ProjectStatus.REJECTED
             }
         }

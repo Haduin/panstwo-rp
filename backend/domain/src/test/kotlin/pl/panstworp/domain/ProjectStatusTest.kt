@@ -24,9 +24,26 @@ class ProjectStatusTest {
     @Test
     fun `a project moves from Sejm through Senate to the President`() {
         assertEquals(ProjectStatus.IN_SEJM, projectStatus(listOf(received, firstReading, committee)))
-        assertEquals(ProjectStatus.PASSED_BY_SEJM, projectStatus(listOf(received, firstReading, committee, passed)))
-        assertEquals(ProjectStatus.IN_SENATE, projectStatus(listOf(received, passed, senate)))
+        // API Sejmu nie ma etapu „przekazano do Senatu”: po III czytaniu ustawa od razu jest w Senacie (np. 2704, 2026-12-03).
+        assertEquals(ProjectStatus.IN_SENATE, projectStatus(listOf(received, firstReading, committee, passed)))
+        assertEquals(ProjectStatus.IN_SENATE, projectStatus(listOf(received, passed, passedEnd)))
+        // Senat bez poprawek: Sejm nic już nie robi, ustawa czeka na przekazanie Prezydentowi (np. 3136).
+        assertEquals(ProjectStatus.PASSED_BY_SEJM, projectStatus(listOf(received, passed, senate)))
         assertEquals(ProjectStatus.WITH_PRESIDENT, projectStatus(listOf(received, passed, senate, toPresident, passedEnd)))
+    }
+
+    @Test
+    fun `Senate amendments bring the project back to the Sejm until it votes on them`() {
+        // Przebieg 3137 i 3281: stanowisko Senatu skierowane do komisji, sprawozdanie, rozpatrzenie na forum Sejmu.
+        val amended = s("SenatePosition", "Stanowisko Senatu", null, s("Referral", "Skierowanie"))
+        val committeeOnSenate = s("CommitteeWork", "Praca w komisjach nad stanowiskiem Senatu", null, s("CommitteeReport", "Sprawozdanie komisji"))
+        assertEquals(ProjectStatus.IN_SEJM, projectStatus(listOf(received, passed, amended)))
+        assertEquals(ProjectStatus.IN_SEJM, projectStatus(listOf(received, passed, amended, committeeOnSenate)))
+        val pending = s("SenatePositionConsideration", "Rozpatrywanie na forum Sejmu stanowiska Senatu")
+        assertEquals(ProjectStatus.IN_SEJM, projectStatus(listOf(received, passed, amended, committeeOnSenate, pending)))
+        val considered = s("SenatePositionConsideration", "Rozpatrywanie na forum Sejmu stanowiska Senatu", "przyjęto poprawki")
+        assertEquals(ProjectStatus.PASSED_BY_SEJM, projectStatus(listOf(received, passed, amended, committeeOnSenate, considered)))
+        assertEquals(ProjectStatus.WITH_PRESIDENT, projectStatus(listOf(received, passed, amended, committeeOnSenate, considered, toPresident, passedEnd)))
     }
 
     @Test

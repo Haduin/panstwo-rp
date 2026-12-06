@@ -21,7 +21,7 @@ Jedno zdarzenie w procesie legislacyjnym z datą, np. pierwsze czytanie, głosow
 _Avoid_: krok, faza
 
 **Status projektu**:
-Miejsce, w którym projekt ustawy aktualnie jest (w Sejmie, uchwalony przez Sejm, w Senacie, u Prezydenta, weto, skierowany do TK, odrzucony), wyliczane z ostatniego etapu.
+Miejsce, w którym projekt ustawy aktualnie jest (w Sejmie, uchwalony przez Sejm, w Senacie, u Prezydenta, weto, skierowany do TK, odrzucony), wyliczane z ostatniego etapu. Po III czytaniu projekt jest od razu w Senacie (API Sejmu nie ma etapu przekazania); poprawki Senatu wracają go do Sejmu; „uchwalony przez Sejm” to ustawa po Senacie, czekająca na przekazanie Prezydentowi.
 _Avoid_: stan, status ustawy (ustawa nie ma statusu, ma daty)
 
 **Wejście w życie**:

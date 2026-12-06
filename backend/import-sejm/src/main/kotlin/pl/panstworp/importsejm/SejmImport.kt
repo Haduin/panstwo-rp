@@ -14,6 +14,7 @@ import pl.panstworp.domain.Voting
 import pl.panstworp.domain.hasActivityIn
 import pl.panstworp.domain.keyDates
 import pl.panstworp.domain.projectStatus
+import pl.panstworp.domain.balanceMismatches
 import pl.panstworp.domain.totalMismatches
 import pl.panstworp.importcore.PdfText
 import pl.panstworp.importcore.PdftotextLayout
@@ -144,7 +145,7 @@ class SejmImport(
         return count
     }
 
-    /** OSR z zapisanego PDF; niezgodne sumy to ostrzeżenie w przebiegu, a OSR i tak jest zapisywany. */
+    /** OSR z zapisanego PDF; niezgodne sumy lub saldo to ostrzeżenie w przebiegu, a OSR i tak jest zapisywany. */
     private fun deriveOsr(runId: Long?, term: Int, number: String) {
         val pdf = raw.latestBytes(SEJM, printPdfResource(term, number))?.body?.takeIf { it.isPdf() }
         val osr = pdf?.let { parseOsr(pdfText.extract(it)) }
@@ -152,6 +153,9 @@ class SejmImport(
         if (runId == null) return
         for (row in osr?.totalMismatches().orEmpty()) {
             runs.addError(runId, "druk $number", "ostrzeżenie OSR: wiersz „${row.label}” – suma lat ${row.amounts.sumOf { it }} ≠ Łącznie ${row.total}")
+        }
+        for (row in osr?.balanceMismatches().orEmpty()) {
+            runs.addError(runId, "druk $number", "ostrzeżenie OSR: saldo „${row.label}” ≠ dochody − wydatki w którymś roku")
         }
     }
 

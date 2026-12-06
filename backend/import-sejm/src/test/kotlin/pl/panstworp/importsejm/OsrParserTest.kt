@@ -3,6 +3,7 @@ package pl.panstworp.importsejm
 import pl.panstworp.domain.OsrSection.BALANCE
 import pl.panstworp.domain.OsrSection.EXPENDITURE
 import pl.panstworp.domain.OsrSection.INCOME
+import pl.panstworp.domain.balanceMismatches
 import pl.panstworp.domain.totalMismatches
 import java.math.BigDecimal
 import kotlin.test.Test
@@ -61,6 +62,16 @@ class OsrParserTest {
         val broken = text("3136").replaceFirst("1800     18000", "1800     18001")
         val osr = assertNotNull(parseOsr(broken))
         assertEquals(listOf("Dochody ogółem"), osr.totalMismatches().map { it.label })
+    }
+
+    @Test
+    fun `self-check reports a balance row that is not income minus expenditure in some year, real prints pass`() {
+        listOf("3136", "3137", "3245").forEach { assertEquals(emptyList(), assertNotNull(parseOsr(text(it))).balanceMismatches(), it) }
+        // 3137: saldo budżetu państwa w roku 2 zmienione z -35 na -36 (suma „Łącznie” poprawiona, więc sumy lat się zgadzają).
+        val broken = text("3137").replaceFirst(Regex("""(Saldo ogółem[^\n]*\n[^\n]*\nbudżet państwa\s+0\s+-33\s+)-35(.*)-288"""), "$1-36$2-289")
+        val osr = assertNotNull(parseOsr(broken))
+        assertEquals(emptyList(), osr.totalMismatches())
+        assertEquals(listOf(BALANCE to "budżet państwa"), osr.balanceMismatches().map { it.section to it.label })
     }
 
     @Test

@@ -11,8 +11,15 @@ afterEach(() => {
 
 function renderAt(path: string) {
   const router = createRouter({ routeTree, history: createMemoryHistory({ initialEntries: [path] }) });
-  // ekran budżetu pyta API; tu wystarczy odpowiedź 404 z kontraktu
-  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ message: 'Brak danych.' }, { status: 404 })));
+  // lista i ekran budżetu pytają API; tu wystarczy pusta strona wyników i 404 z kontraktu dla budżetu
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes('/api/budget/')
+        ? Response.json({ message: 'Brak danych.' }, { status: 404 })
+        : Response.json({ items: [], total: 0, page: 1, pageSize: 20 }),
+    ),
+  );
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>

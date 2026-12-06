@@ -82,6 +82,28 @@
                         }
                     },
                     {
+                        "name": "kind",
+                        "in": "query",
+                        "description": "Tylko projekty ustaw (`project`) albo tylko ustawy (`law`)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "$ref": "#/components/schemas/ProcessKindDto"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Status projektu ustawy (ustawy nie mają statusu)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "$ref": "#/components/schemas/ProjectStatusDto"
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "description": "Numer strony, od 1",
@@ -126,6 +148,7 @@
                                                     "number": "3136",
                                                     "title": "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
                                                     "proposer": "government",
+                                                    "kind": "law",
                                                     "receivedOn": "2026-09-24",
                                                     "passedOn": "2026-10-22",
                                                     "signedOn": "2026-11-18",
@@ -137,6 +160,263 @@
                                             "pageSize": 20
                                         }
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Nieznany rodzaj lub status.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/processes/{term}/{number}": {
+            "get": {
+                "tags": [
+                    "processes"
+                ],
+                "summary": "Szczegóły procesu: drzewo etapów, wynik głosowania nad całością, ogłoszenie ustawy, akty zmieniane i OSR",
+                "operationId": "getProcess",
+                "parameters": [
+                    {
+                        "name": "term",
+                        "in": "path",
+                        "description": "Kadencja Sejmu",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "number",
+                        "in": "path",
+                        "description": "Numer druku",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Proces z etapami w kolejności z API Sejmu.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProcessDetail"
+                                },
+                                "examples": {
+                                    "druk 3136": {
+                                        "value": {
+                                            "process": {
+                                                "term": 10,
+                                                "number": "3136",
+                                                "title": "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+                                                "proposer": "government",
+                                                "kind": "law",
+                                                "receivedOn": "2026-09-24",
+                                                "passedOn": "2026-10-22",
+                                                "signedOn": "2026-11-18",
+                                                "fetchedAt": "2026-12-05T03:12:00Z"
+                                            },
+                                            "finalVoting": {
+                                                "yes": 377,
+                                                "no": 59,
+                                                "abstain": 1
+                                            },
+                                            "stages": [
+                                                {
+                                                    "date": "2026-09-24",
+                                                    "type": "Start",
+                                                    "name": "Projekt wpłynął do Sejmu",
+                                                    "decision": null,
+                                                    "printNumber": "3136",
+                                                    "children": []
+                                                },
+                                                {
+                                                    "date": "2026-10-21",
+                                                    "type": "CommitteeWork",
+                                                    "name": "Praca w komisjach po I czytaniu",
+                                                    "decision": null,
+                                                    "printNumber": null,
+                                                    "children": [
+                                                        {
+                                                            "date": "2026-10-21",
+                                                            "type": "CommitteeReport",
+                                                            "name": "Sprawozdanie komisji",
+                                                            "decision": null,
+                                                            "printNumber": "3250",
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "date": "2026-10-22",
+                                                    "type": "SejmReading",
+                                                    "name": "III czytanie na posiedzeniu Sejmu",
+                                                    "decision": "uchwalono",
+                                                    "printNumber": null,
+                                                    "children": [
+                                                        {
+                                                            "date": "2026-10-22",
+                                                            "type": "Voting",
+                                                            "name": "Głosowanie",
+                                                            "decision": null,
+                                                            "printNumber": null,
+                                                            "voting": {
+                                                                "yes": 377,
+                                                                "no": 59,
+                                                                "abstain": 1
+                                                            },
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "date": "2026-11-18",
+                                                    "type": "PresidentSignature",
+                                                    "name": "Prezydent podpisał ustawę",
+                                                    "decision": null,
+                                                    "printNumber": null,
+                                                    "children": []
+                                                },
+                                                {
+                                                    "date": null,
+                                                    "type": "End",
+                                                    "name": "Uchwalono",
+                                                    "decision": null,
+                                                    "printNumber": null,
+                                                    "children": []
+                                                }
+                                            ],
+                                            "publication": {
+                                                "eli": "DU/2026/1540",
+                                                "title": "Ustawa z dnia 22 października 2026 r. o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+                                                "publishedIn": "Dz.U. 2026 poz. 1540",
+                                                "status": "obowiązujący",
+                                                "promulgatedOn": "2026-11-23",
+                                                "entryIntoForce": "2027-01-01",
+                                                "executiveActs": 0,
+                                                "tribunalRulings": 0,
+                                                "isapUrl": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20260001540"
+                                            },
+                                            "lawLabel": "awaiting_entry_into_force",
+                                            "amendedActs": [
+                                                {
+                                                    "act": {
+                                                        "eli": "DU/2009/11",
+                                                        "title": "Ustawa z dnia 6 grudnia 2008 r. o podatku akcyzowym",
+                                                        "publishedIn": "Dz.U. 2009 nr 3 poz. 11",
+                                                        "status": "akt posiada tekst jednolity",
+                                                        "promulgatedOn": "2009-01-12",
+                                                        "entryIntoForce": "2009-03-01",
+                                                        "executiveActs": 374,
+                                                        "tribunalRulings": 1,
+                                                        "isapUrl": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20090030011"
+                                                    },
+                                                    "entryIntoForce": "2027-01-01"
+                                                }
+                                            ],
+                                            "citedActs": [],
+                                            "osr": {
+                                                "status": "available",
+                                                "years": [
+                                                    2027,
+                                                    2028,
+                                                    2029,
+                                                    2030,
+                                                    2031,
+                                                    2032,
+                                                    2033,
+                                                    2034,
+                                                    2035,
+                                                    2036
+                                                ],
+                                                "rows": [
+                                                    {
+                                                        "section": "income",
+                                                        "label": "Dochody ogółem",
+                                                        "amounts": [
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0
+                                                        ],
+                                                        "total": 18000.0
+                                                    },
+                                                    {
+                                                        "section": "income",
+                                                        "label": "budżet państwa",
+                                                        "amounts": [
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0
+                                                        ],
+                                                        "total": 4000.0
+                                                    },
+                                                    {
+                                                        "section": "balance",
+                                                        "label": "Saldo ogółem",
+                                                        "amounts": [
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0
+                                                        ],
+                                                        "total": 18000.0
+                                                    }
+                                                ],
+                                                "rawText": "6. Wpływ na sektor finansów publicznych\n…\nŹródła finansowania  Środki w szacunkowej wysokości 1,4 mld zł…"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nie ma takiego procesu.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -306,25 +586,24 @@
                 "tags": [
                     "import"
                 ],
-                "summary": "Uruchamia import źródła w tle (tylko z localhost)",
+                "summary": "Uruchamia import w tle (tylko z localhost): jedno źródło albo pełny, przyrostowo; albo samo przeliczenie z surowych kopii",
                 "operationId": "startImport",
                 "parameters": [
                     {
                         "name": "source",
                         "in": "query",
-                        "description": "Źródło: sejm (procesy legislacyjne) albo trezor (budżet państwa)",
+                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)",
                         "required": true,
                         "deprecated": false,
                         "explode": false,
                         "schema": {
-                            "title": "String",
-                            "type": "string"
+                            "$ref": "#/components/schemas/ImportSourceDto"
                         }
                     },
                     {
                         "name": "term",
                         "in": "query",
-                        "description": "Kadencja Sejmu (domyślnie 10; tylko sejm)",
+                        "description": "Kadencja Sejmu (domyślnie 10; sejm, eli, all)",
                         "required": false,
                         "deprecated": false,
                         "explode": false,
@@ -345,6 +624,18 @@
                             "title": "Int",
                             "type": "integer",
                             "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "rederive",
+                        "in": "query",
+                        "description": "true: bez zapytań do źródeł, tylko ponowne wyprowadzenie danych z zapisanych surowych odpowiedzi (tryb przebiegu `rederive`)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Boolean",
+                            "type": "boolean"
                         }
                     }
                 ],
@@ -396,7 +687,7 @@
                         }
                     },
                     "409": {
-                        "description": "Import tego źródła już trwa.",
+                        "description": "Inny import już trwa.",
                         "headers": {},
                         "content": {
                             "application/json": {
@@ -445,10 +736,32 @@
                     }
                 }
             },
+            "ProcessKindDto": {
+                "title": "ProcessKindDto",
+                "type": "string",
+                "enum": [
+                    "project",
+                    "law"
+                ]
+            },
+            "ProjectStatusDto": {
+                "title": "ProjectStatusDto",
+                "type": "string",
+                "enum": [
+                    "in_sejm",
+                    "passed_by_sejm",
+                    "in_senate",
+                    "with_president",
+                    "vetoed",
+                    "referred_to_tribunal",
+                    "rejected"
+                ]
+            },
             "ProcessSummary": {
                 "title": "ProcessSummary",
                 "required": [
                     "fetchedAt",
+                    "kind",
                     "number",
                     "proposer",
                     "term",
@@ -471,6 +784,12 @@
                     },
                     "proposer": {
                         "$ref": "#/components/schemas/ProposerDto"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/ProcessKindDto"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ProjectStatusDto"
                     },
                     "receivedOn": {
                         "title": "String",
@@ -537,6 +856,305 @@
                         "title": "Int",
                         "type": "integer",
                         "format": "int32"
+                    }
+                }
+            },
+            "Problem": {
+                "title": "Problem",
+                "required": [
+                    "message"
+                ],
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                }
+            },
+            "VotingDto": {
+                "title": "VotingDto",
+                "required": [
+                    "abstain",
+                    "no",
+                    "yes"
+                ],
+                "type": "object",
+                "properties": {
+                    "yes": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "no": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "abstain": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "StageDto": {
+                "title": "StageDto",
+                "required": [
+                    "children",
+                    "name"
+                ],
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "type": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "decision": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "printNumber": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "voting": {
+                        "$ref": "#/components/schemas/VotingDto"
+                    },
+                    "children": {
+                        "title": "ArrayList<StageDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StageDto"
+                        }
+                    }
+                }
+            },
+            "LegalActDto": {
+                "title": "LegalActDto",
+                "required": [
+                    "eli",
+                    "executiveActs",
+                    "title",
+                    "tribunalRulings"
+                ],
+                "type": "object",
+                "properties": {
+                    "eli": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "title": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "publishedIn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "status": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "promulgatedOn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "entryIntoForce": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "executiveActs": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "tribunalRulings": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "isapUrl": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "LawLabelDto": {
+                "title": "LawLabelDto",
+                "type": "string",
+                "enum": [
+                    "in_force",
+                    "awaiting_entry_into_force"
+                ]
+            },
+            "AmendedActDto": {
+                "title": "AmendedActDto",
+                "required": [
+                    "act"
+                ],
+                "type": "object",
+                "properties": {
+                    "act": {
+                        "$ref": "#/components/schemas/LegalActDto"
+                    },
+                    "entryIntoForce": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "OsrDto": {
+                "title": "OsrDto",
+                "required": [
+                    "rows",
+                    "status",
+                    "years"
+                ],
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/OsrStatusDto"
+                    },
+                    "years": {
+                        "title": "ArrayList<Int>",
+                        "type": "array",
+                        "items": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    "rows": {
+                        "title": "ArrayList<OsrRowDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OsrRowDto"
+                        }
+                    },
+                    "rawText": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "OsrStatusDto": {
+                "title": "OsrStatusDto",
+                "type": "string",
+                "enum": [
+                    "available",
+                    "not_government",
+                    "no_osr",
+                    "no_table"
+                ]
+            },
+            "OsrRowDto": {
+                "title": "OsrRowDto",
+                "required": [
+                    "amounts",
+                    "label",
+                    "section",
+                    "total"
+                ],
+                "type": "object",
+                "properties": {
+                    "section": {
+                        "$ref": "#/components/schemas/OsrSectionDto"
+                    },
+                    "label": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "amounts": {
+                        "title": "ArrayList<Double>",
+                        "type": "array",
+                        "items": {
+                            "title": "Double",
+                            "type": "number",
+                            "format": "double"
+                        }
+                    },
+                    "total": {
+                        "title": "Double",
+                        "type": "number",
+                        "format": "double"
+                    }
+                }
+            },
+            "OsrSectionDto": {
+                "title": "OsrSectionDto",
+                "type": "string",
+                "enum": [
+                    "income",
+                    "expenditure",
+                    "balance"
+                ]
+            },
+            "ProcessDetail": {
+                "title": "ProcessDetail",
+                "required": [
+                    "amendedActs",
+                    "citedActs",
+                    "osr",
+                    "process",
+                    "stages"
+                ],
+                "type": "object",
+                "properties": {
+                    "process": {
+                        "$ref": "#/components/schemas/ProcessSummary"
+                    },
+                    "finalVoting": {
+                        "$ref": "#/components/schemas/VotingDto"
+                    },
+                    "stages": {
+                        "title": "ArrayList<StageDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StageDto"
+                        }
+                    },
+                    "publication": {
+                        "$ref": "#/components/schemas/LegalActDto"
+                    },
+                    "lawLabel": {
+                        "$ref": "#/components/schemas/LawLabelDto"
+                    },
+                    "amendedActs": {
+                        "title": "ArrayList<AmendedActDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AmendedActDto"
+                        }
+                    },
+                    "citedActs": {
+                        "title": "ArrayList<LegalActDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LegalActDto"
+                        }
+                    },
+                    "osr": {
+                        "$ref": "#/components/schemas/OsrDto"
                     }
                 }
             },
@@ -656,19 +1274,6 @@
                     }
                 }
             },
-            "Problem": {
-                "title": "Problem",
-                "required": [
-                    "message"
-                ],
-                "type": "object",
-                "properties": {
-                    "message": {
-                        "title": "String",
-                        "type": "string"
-                    }
-                }
-            },
             "ImportRun": {
                 "title": "ImportRun",
                 "required": [
@@ -734,6 +1339,16 @@
                         "type": "string"
                     }
                 }
+            },
+            "ImportSourceDto": {
+                "title": "ImportSourceDto",
+                "type": "string",
+                "enum": [
+                    "sejm",
+                    "eli",
+                    "budget",
+                    "all"
+                ]
             }
         },
         "examples": {}

@@ -3,12 +3,21 @@ import { AppLayout } from './AppLayout';
 import { HealthPage } from './HealthPage';
 import { BudgetScreen } from './screens/BudgetScreen';
 import { DetailScreen } from './screens/DetailScreen';
-import { ListScreen } from './screens/ListScreen';
+import { ListScreen, parseListSearch } from './screens/ListScreen';
 
 const rootRoute = createRootRoute({ component: AppLayout });
 
-const listRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: ListScreen });
-const detailRoute = createRoute({ getParentRoute: () => rootRoute, path: '/ustawy/$printNumber', component: DetailScreen });
+const listRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  component: ListScreen,
+  validateSearch: parseListSearch,
+});
+const detailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/ustawy/$printNumber',
+  component: DetailScreen,
+});
 const budgetRoute = createRoute({ getParentRoute: () => rootRoute, path: '/budzet', component: () => <BudgetScreen year={2026} /> });
 const healthRoute = createRoute({ getParentRoute: () => rootRoute, path: '/stan', component: HealthPage });
 

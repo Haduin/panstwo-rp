@@ -14,11 +14,20 @@ GET {{baseUrl}}/api/processes?q=akcyz&page=1&pageSize=10
 ### Ostatnie przebiegi importu
 GET {{baseUrl}}/api/import-runs
 
-### Uruchom import Sejmu (tylko z localhost; 202, a 409 gdy już trwa)
+### Pełny import: Sejm, ELI i budżet (tylko z localhost; 202, a 409 gdy inny import trwa)
+POST {{baseUrl}}/api/import-runs?source=all&term=10&year=2026
+
+### Uruchom import Sejmu (przyrostowo po changeDate)
 POST {{baseUrl}}/api/import-runs?source=sejm&term=10&year=2026
 
+### Uruchom import ELI (ustawy z nowym adresem ELI i akty przywołane)
+POST {{baseUrl}}/api/import-runs?source=eli&term=10
+
+### Przelicz dane ze wszystkich źródeł z surowych kopii, bez zapytań
+POST {{baseUrl}}/api/import-runs?source=all&term=10&year=2026&rederive=true
+
 ### Uruchom import budżetu państwa z Trezora (pierwszy pełny import ok. 35 min przez limit zapytań)
-POST {{baseUrl}}/api/import-runs?source=trezor&year=2026
+POST {{baseUrl}}/api/import-runs?source=budget&year=2026
 
 ### Budżet państwa 2026: plan po zmianach i wykonanie
 GET {{baseUrl}}/api/budget/2026

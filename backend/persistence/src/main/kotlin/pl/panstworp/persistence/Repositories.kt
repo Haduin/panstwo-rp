@@ -3,10 +3,19 @@ package pl.panstworp.persistence
 import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import pl.panstworp.domain.Amendment
 import pl.panstworp.domain.KeyDates
+import pl.panstworp.domain.LegalAct
 import pl.panstworp.domain.LegislativeProcess
+import pl.panstworp.domain.Osr
+import pl.panstworp.domain.OsrRow
+import pl.panstworp.domain.OsrSection
+import pl.panstworp.domain.ProjectStatus
 import pl.panstworp.domain.Proposer
+import pl.panstworp.domain.Stage
+import pl.panstworp.domain.Voting
 import java.time.Instant
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 
@@ -94,6 +103,10 @@ class RawResponse(
 
 data class StoredJson(val id: Long, val resource: String, val fetchedAt: Instant, val body: String)
 
+/** Surowa odpowiedź zapisana jako bajty (DOCX, PDF). */
+class StoredFile(val id: Long, val resource: String, val body: ByteArray)
+class StoredBytes(val id: Long, val fetchedAt: Instant, val body: ByteArray)
+
 class RawResponses(private val db: Database) {
     fun save(runId: Long?, r: RawResponse): Long = transaction(db) {
         RawResponseTable.insert {
@@ -112,15 +125,36 @@ class RawResponses(private val db: Database) {
     /** Najnowsza udana odpowiedź JSON dla każdego zasobu zaczynającego się od [resourcePrefix]. */
     fun latestJson(source: String, resourcePrefix: String): List<StoredJson> = transaction(db) {
         val t = RawResponseTable
-        val maxId = t.id.max()
-        val ids = t.select(t.resource, maxId)
-            .where { (t.sourceName eq source) and (t.resource like LikePattern(escapeLike(resourcePrefix) + "%", '\\')) and (t.status eq 200) and t.bodyJson.isNotNull() }
-            .groupBy(t.resource)
-            .mapNotNull { it[maxId] }
-        if (ids.isEmpty()) return@transaction emptyList()
-        t.selectAll().where { t.id inList ids }.orderBy(t.id).map {
+        latest(source, resourcePrefix, t.bodyJson.isNotNull()).map {
             StoredJson(it[t.id], it[t.resource], it[t.fetchedAt].toInstant(), it[t.bodyJson]!!)
         }
+    }
+
+    /** Najnowsza udana odpowiedź z bajtami (plik) dla każdego zasobu zaczynającego się od [resourcePrefix]. */
+    fun latestFiles(source: String, resourcePrefix: String): List<StoredFile> = transaction(db) {
+        val t = RawResponseTable
+        latest(source, resourcePrefix, t.bodyBytes.isNotNull()).map { StoredFile(it[t.id], it[t.resource], it[t.bodyBytes]!!) }
+    }
+
+    private fun latest(source: String, resourcePrefix: String, hasBody: Op<Boolean>): List<ResultRow> {
+        val t = RawResponseTable
+        val maxId = t.id.max()
+        val ids = t.select(t.resource, maxId)
+            .where { (t.sourceName eq source) and (t.resource like LikePattern(escapeLike(resourcePrefix) + "%", '\\')) and (t.status eq 200) and hasBody }
+            .groupBy(t.resource)
+            .mapNotNull { it[maxId] }
+        if (ids.isEmpty()) return emptyList()
+        return t.selectAll().where { t.id inList ids }.orderBy(t.id).toList()
+    }
+
+    /** Najnowsza udana odpowiedź z plikiem (PDF, DOCX) dla zasobu [resource]. */
+    fun latestBytes(source: String, resource: String): StoredBytes? = transaction(db) {
+        val t = RawResponseTable
+        t.selectAll()
+            .where { (t.sourceName eq source) and (t.resource eq resource) and (t.status eq 200) and t.bodyBytes.isNotNull() }
+            .orderBy(t.id, SortOrder.DESC).limit(1)
+            .map { StoredBytes(it[t.id], it[t.fetchedAt].toInstant(), it[t.bodyBytes]!!) }
+            .singleOrNull()
     }
 }
 
@@ -128,8 +162,26 @@ data class StoredProcess(val process: LegislativeProcess, val fetchedAt: Instant
 
 data class Page<T>(val items: List<T>, val total: Long)
 
+/**
+ * [publication]: ustawa w ELI (gdy proces ma adres ELI i import ELI ją pobrał), [amendments]: akty zmieniane,
+ * [citedActs]: akty przywołane w tekście projektu bez adresu ELI (niepotwierdzone),
+ * [osr]: null, gdy nie ma OSR z pkt 6 (projekt nierządowy, PDF bez OSR albo niepobrany).
+ */
+data class StoredProcessDetail(
+    val stored: StoredProcess,
+    val stages: List<Stage>,
+    val publication: LegalAct? = null,
+    val amendments: List<Amendment> = emptyList(),
+    val citedActs: List<LegalAct> = emptyList(),
+    val osr: Osr? = null,
+)
+
+/** Akt prawny razem z surową odpowiedzią ELI, z której go wyprowadzono. */
+data class LegalActSource(val act: LegalAct, val rawResponseId: Long)
+
 class Processes(private val db: Database) {
-    fun upsert(p: LegislativeProcess, rawResponseId: Long, fetchedAt: Instant) {
+    /** Zapisuje proces razem z drzewem etapów; poprzednie etapy procesu są zastępowane. */
+    fun upsert(p: LegislativeProcess, stages: List<Stage>, rawResponseId: Long, fetchedAt: Instant) {
         transaction(db) {
             LegislativeProcessTable.upsert {
                 it[term] = p.term
@@ -140,34 +192,204 @@ class Processes(private val db: Database) {
                 it[passedOn] = p.keyDates.passed
                 it[signedOn] = p.keyDates.signed
                 it[changedAt] = p.changedAt?.odt()
+                it[status] = p.status?.name
+                it[eli] = p.eli
                 it[LegislativeProcessTable.fetchedAt] = fetchedAt.odt()
                 it[LegislativeProcessTable.rawResponseId] = rawResponseId
+            }
+            StageTable.deleteWhere { (StageTable.term eq p.term) and (StageTable.number eq p.number) }
+            insertStages(p.term, p.number, null, stages)
+        }
+    }
+
+    private fun insertStages(term: Int, number: String, parentId: Long?, stages: List<Stage>) {
+        stages.forEachIndexed { index, s ->
+            val id = StageTable.insert {
+                it[StageTable.term] = term
+                it[StageTable.number] = number
+                it[StageTable.parentId] = parentId
+                it[position] = index
+                it[date] = s.date
+                it[type] = s.type
+                it[name] = s.name
+                it[decision] = s.decision
+                it[printNumber] = s.printNumber
+                it[votingYes] = s.voting?.yes
+                it[votingNo] = s.voting?.no
+                it[votingAbstain] = s.voting?.abstain
+            } get StageTable.id
+            insertStages(term, number, id, s.children)
+        }
+    }
+
+    /**
+     * Lista od ostatnio zmienionych; [query] szuka w tytule bez względu na wielkość liter.
+     * [law] = true: tylko ustawy (bez statusu), false: tylko projekty ustaw; [status] zawęża projekty.
+     */
+    fun search(query: String?, law: Boolean?, status: ProjectStatus?, offset: Long, limit: Int): Page<StoredProcess> = transaction(db) {
+        val t = LegislativeProcessTable
+        val conditions = listOfNotNull(
+            query?.takeIf { it.isNotBlank() }?.let { t.title.lowerCase() like LikePattern("%" + escapeLike(it.trim().lowercase()) + "%", '\\') },
+            law?.let { if (it) t.status.isNull() else t.status.isNotNull() },
+            status?.let { t.status eq it.name },
+        )
+        val q = t.selectAll()
+        if (conditions.isNotEmpty()) q.where { conditions.reduce { a, b -> a and b } }
+        val total = q.count()
+        val items = q.orderBy(t.changedAt to SortOrder.DESC_NULLS_LAST, t.number to SortOrder.DESC)
+            .limit(limit).offset(offset)
+            .map { it.toStoredProcess() }
+        Page(items, total)
+    }
+
+    fun get(term: Int, number: String): StoredProcessDetail? = transaction(db) {
+        val t = LegislativeProcessTable
+        val stored = t.selectAll().where { (t.term eq term) and (t.number eq number) }.singleOrNull()?.toStoredProcess()
+            ?: return@transaction null
+        val rows = StageTable.selectAll()
+            .where { (StageTable.term eq term) and (StageTable.number eq number) }
+            .orderBy(StageTable.position)
+            .groupBy { it[StageTable.parentId] }
+        fun tree(parentId: Long?): List<Stage> = rows[parentId].orEmpty().map {
+            Stage(
+                date = it[StageTable.date],
+                type = it[StageTable.type],
+                name = it[StageTable.name],
+                decision = it[StageTable.decision],
+                printNumber = it[StageTable.printNumber],
+                voting = it[StageTable.votingYes]?.let { yes -> Voting(yes, it[StageTable.votingNo]!!, it[StageTable.votingAbstain]!!) },
+                children = tree(it[StageTable.id]),
+            )
+        }
+        val acts = LegalActTable
+        val publication = stored.process.eli?.let { eli -> acts.selectAll().where { acts.eli eq eli }.singleOrNull()?.toLegalAct() }
+        val amendments = AmendmentTable.join(acts, JoinType.INNER, AmendmentTable.eli, acts.eli).selectAll()
+            .where { (AmendmentTable.term eq term) and (AmendmentTable.number eq number) }
+            .orderBy(acts.eli)
+            .map { Amendment(it.toLegalAct(), it[AmendmentTable.entryIntoForce]) }
+        val cited = CitationTable.join(acts, JoinType.INNER, CitationTable.eli, acts.eli).selectAll()
+            .where { (CitationTable.term eq term) and (CitationTable.number eq number) }
+            .orderBy(acts.eli)
+            .map { it.toLegalAct() }
+        StoredProcessDetail(stored, tree(null), publication, amendments, cited, osr(term, number))
+    }
+
+    /** Adresy ELI procesów kadencji, które je mają: numer druku → adres. */
+    fun eliAddresses(term: Int): Map<String, String> = transaction(db) {
+        val t = LegislativeProcessTable
+        t.select(t.number, t.eli).where { (t.term eq term) and t.eli.isNotNull() }.associate { it[t.number] to it[t.eli]!! }
+    }
+
+    /** Numery druków procesów kadencji bez adresu ELI (projekty ustaw i ustawy jeszcze nieogłoszone). */
+    fun numbersWithoutEli(term: Int): Set<String> = transaction(db) {
+        val t = LegislativeProcessTable
+        t.select(t.number).where { (t.term eq term) and t.eli.isNull() }.map { it[t.number] }.toSet()
+    }
+
+    /** Zapisuje akty przywołane w tekście projektu; poprzednie akty przywołane procesu są zastępowane. */
+    fun saveCitations(term: Int, number: String, cited: List<LegalActSource>) {
+        transaction(db) {
+            cited.forEach { upsertAct(it) }
+            CitationTable.deleteWhere { (CitationTable.term eq term) and (CitationTable.number eq number) }
+            cited.distinctBy { it.act.eli }.forEach { source ->
+                CitationTable.insert {
+                    it[CitationTable.term] = term
+                    it[CitationTable.number] = number
+                    it[eli] = source.act.eli
+                }
             }
         }
     }
 
-    /** Lista od ostatnio zmienionych; [query] szuka w tytule bez względu na wielkość liter. */
-    fun search(query: String?, offset: Long, limit: Int): Page<StoredProcess> = transaction(db) {
-        val t = LegislativeProcessTable
-        val q = t.selectAll()
-        if (!query.isNullOrBlank()) q.where { t.title.lowerCase() like LikePattern("%" + escapeLike(query.trim().lowercase()) + "%", '\\') }
-        val total = q.count()
-        val items = q.orderBy(t.changedAt to SortOrder.DESC_NULLS_LAST, t.number to SortOrder.DESC)
-            .limit(limit).offset(offset)
-            .map {
-                StoredProcess(
-                    LegislativeProcess(
-                        term = it[t.term],
-                        number = it[t.number],
-                        title = it[t.title],
-                        proposer = Proposer.valueOf(it[t.proposer]),
-                        keyDates = KeyDates(it[t.receivedOn], it[t.passedOn], it[t.signedOn]),
-                        changedAt = it[t.changedAt]?.toInstant(),
-                    ),
-                    it[t.fetchedAt].toInstant(),
-                )
+    /** Zastępuje OSR procesu; null usuwa poprzedni. Proces musi już być zapisany. */
+    fun saveOsr(term: Int, number: String, osr: Osr?) {
+        transaction(db) {
+            OsrTable.deleteWhere { (OsrTable.term eq term) and (OsrTable.number eq number) }
+            if (osr == null) return@transaction
+            OsrTable.insert {
+                it[OsrTable.term] = term
+                it[OsrTable.number] = number
+                it[years] = osr.years
+                it[rawText] = osr.rawText
             }
-        Page(items, total)
+            OsrRowTable.batchInsert(osr.rows.withIndex()) { (index, row) ->
+                this[OsrRowTable.term] = term
+                this[OsrRowTable.number] = number
+                this[OsrRowTable.position] = index
+                this[OsrRowTable.section] = row.section.name
+                this[OsrRowTable.label] = row.label
+                this[OsrRowTable.amounts] = row.amounts
+                this[OsrRowTable.total] = row.total
+            }
+        }
+    }
+
+    /** Zapisuje ustawę i akty zmieniane (każdy akt raz, wspólny dla procesów); poprzednie akty zmieniane procesu są zastępowane. */
+    fun saveLaw(term: Int, number: String, law: LegalActSource, amended: List<Pair<LegalActSource, LocalDate?>>) {
+        transaction(db) {
+            (listOf(law) + amended.map { it.first }).forEach { upsertAct(it) }
+            AmendmentTable.deleteWhere { (AmendmentTable.term eq term) and (AmendmentTable.number eq number) }
+            // ogłoszona ustawa ma akty zmieniane z ELI, więc przywołania z tekstu projektu przestają obowiązywać
+            CitationTable.deleteWhere { (CitationTable.term eq term) and (CitationTable.number eq number) }
+            amended.distinctBy { it.first.act.eli }.forEach { (source, date) ->
+                AmendmentTable.insert {
+                    it[AmendmentTable.term] = term
+                    it[AmendmentTable.number] = number
+                    it[eli] = source.act.eli
+                    it[entryIntoForce] = date
+                }
+            }
+        }
+    }
+
+    private fun upsertAct(source: LegalActSource) {
+        val a = source.act
+        LegalActTable.upsert {
+            it[eli] = a.eli
+            it[title] = a.title
+            it[publishedIn] = a.publishedIn
+            it[status] = a.status
+            it[promulgatedOn] = a.promulgatedOn
+            it[entryIntoForce] = a.entryIntoForce
+            it[executiveActs] = a.executiveActs
+            it[tribunalRulings] = a.tribunalRulings
+            it[isapId] = a.isapId
+            it[rawResponseId] = source.rawResponseId
+        }
+    }
+
+    private fun ResultRow.toLegalAct(): LegalAct {
+        val t = LegalActTable
+        return LegalAct(
+            this[t.eli], this[t.title], this[t.publishedIn], this[t.status], this[t.promulgatedOn],
+            this[t.entryIntoForce], this[t.executiveActs], this[t.tribunalRulings], this[t.isapId],
+        )
+    }
+
+    private fun osr(term: Int, number: String): Osr? {
+        val head = OsrTable.selectAll().where { (OsrTable.term eq term) and (OsrTable.number eq number) }.singleOrNull() ?: return null
+        val rows = OsrRowTable.selectAll()
+            .where { (OsrRowTable.term eq term) and (OsrRowTable.number eq number) }
+            .orderBy(OsrRowTable.position)
+            .map { OsrRow(OsrSection.valueOf(it[OsrRowTable.section]), it[OsrRowTable.label], it[OsrRowTable.amounts], it[OsrRowTable.total]) }
+        return Osr(head[OsrTable.years], rows, head[OsrTable.rawText])
+    }
+
+    private fun ResultRow.toStoredProcess(): StoredProcess {
+        val t = LegislativeProcessTable
+        return StoredProcess(
+            LegislativeProcess(
+                term = this[t.term],
+                number = this[t.number],
+                title = this[t.title],
+                proposer = Proposer.valueOf(this[t.proposer]),
+                keyDates = KeyDates(this[t.receivedOn], this[t.passedOn], this[t.signedOn]),
+                changedAt = this[t.changedAt]?.toInstant(),
+                status = this[t.status]?.let { ProjectStatus.valueOf(it) },
+                eli = this[t.eli],
+            ),
+            this[t.fetchedAt].toInstant(),
+        )
     }
 }
 

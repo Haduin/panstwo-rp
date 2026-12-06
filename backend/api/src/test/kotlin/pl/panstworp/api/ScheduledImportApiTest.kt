@@ -63,6 +63,30 @@ class ScheduledImportApiTest {
     }
 
     @Test
+    fun `an OSR PDF or bill text that failed to download is fetched on the next run although the process did not change`() = testApplication {
+        val pdf = "https://api.sejm.gov.pl/sejm/term10/prints/3136/3136.pdf"
+        val docx = "https://api.sejm.gov.pl/sejm/term10/prints/3245/3245-ustawa.docx"
+        val source = RecordedSourceClient.sejm2026().apply { forget(pdf); forget(docx) }
+        application { module(dbConfig, source) }
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        assertEquals(listOf("druk 223", "druk 258", "druk 3136", "druk 3245"), awaitFinishedRun(client).errors.map { it.key }.sorted())
+        assertEquals(OsrStatusDto.NO_OSR, Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3136").bodyAsText()).osr.status)
+
+        source.record(pdf, "sejm/print-term10-3136.pdf")
+        source.record(docx, "sejm/print-term10-3245-ustawa.docx")
+        source.requested.clear()
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        assertEquals(listOf("druk 223", "druk 258"), awaitFinishedRun(client).errors.map { it.key })
+        assertTrue(pdf in source.requested && docx in source.requested, source.requested.toString())
+        // The print JSON of 3245 is already stored, so only the DOCX is fetched again.
+        assertTrue(source.requested.none { it.endsWith("/prints/3245") })
+        assertEquals(OsrStatusDto.AVAILABLE, Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3136").bodyAsText()).osr.status)
+        client.post("/api/import-runs?source=eli&term=10")
+        awaitFinishedRun(client)
+        assertEquals(1, Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3245").bodyAsText()).citedActs.size)
+    }
+
+    @Test
     fun `nothing is imported at startup, full import, re-derivation without requests and the nightly run show in the run list`() = testApplication {
         val source = RecordedSourceClient.all2026()
         lateinit var koin: Koin

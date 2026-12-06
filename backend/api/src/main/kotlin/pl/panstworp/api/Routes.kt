@@ -8,7 +8,10 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import org.koin.ktor.ext.inject
+import pl.panstworp.domain.ProjectStatus
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.Processes
 import java.net.InetAddress
@@ -26,6 +29,8 @@ fun Route.processRoutes() {
         summary = "Procesy legislacyjne z aktywnością w bieżącym roku, od ostatnio zmienionych"
         request {
             queryParameter<String>("q") { description = "Fragment tytułu (bez względu na wielkość liter)"; required = false }
+            queryParameter<ProcessKindDto>("kind") { description = "Tylko projekty ustaw (`project`) albo tylko ustawy (`law`)"; required = false }
+            queryParameter<ProjectStatusDto>("status") { description = "Status projektu ustawy (ustawy nie mają statusu)"; required = false }
             queryParameter<Int>("page") { description = "Numer strony, od 1"; required = false }
             queryParameter<Int>("pageSize") { description = "Rekordów na stronę, 1–$MAX_PAGE_SIZE (domyślnie 20)"; required = false }
         }
@@ -34,15 +39,50 @@ fun Route.processRoutes() {
                 description = "Strona listy z łączną liczbą wyników."
                 body<ProcessPage> { example("druk 3136") { value = ProcessPage(listOf(EXAMPLE_PROCESS), 1, 1, 20) } }
             }
+            code(HttpStatusCode.BadRequest) { description = "Nieznany rodzaj lub status."; body<Problem>() }
         }
     }) {
         val params = call.request.queryParameters
+        val kind = params["kind"]?.let { v -> decodeEnum<ProcessKindDto>(v)
+            ?: return@get call.respond(HttpStatusCode.BadRequest, Problem("Nieznany rodzaj: $v. Dostępne: project, law.")) }
+        val status = params["status"]?.let { v -> decodeEnum<ProjectStatusDto>(v)
+            ?: return@get call.respond(HttpStatusCode.BadRequest,
+                Problem("Nieznany status: $v. Dostępne: ${ProjectStatusDto.entries.joinToString { Json.encodeToString(it).trim('"') }}.")) }
         val page = params["page"]?.toIntOrNull()?.coerceAtLeast(1) ?: 1
         val pageSize = params["pageSize"]?.toIntOrNull()?.coerceIn(1, MAX_PAGE_SIZE) ?: 20
-        val result = withContext(Dispatchers.IO) { processes.search(params["q"], (page - 1L) * pageSize, pageSize) }
+        val result = withContext(Dispatchers.IO) {
+            processes.search(params["q"], kind?.let { it == ProcessKindDto.LAW }, status?.let { ProjectStatus.valueOf(it.name) }, (page - 1L) * pageSize, pageSize)
+        }
         call.respond(ProcessPage(result.items.map { it.toDto() }, result.total, page, pageSize))
     }
+
+    get("/api/processes/{term}/{number}", {
+        operationId = "getProcess"
+        tags = listOf("processes")
+        summary = "Szczegóły procesu: drzewo etapów i wynik głosowania nad całością"
+        request {
+            pathParameter<Int>("term") { description = "Kadencja Sejmu" }
+            pathParameter<String>("number") { description = "Numer druku" }
+        }
+        response {
+            code(HttpStatusCode.OK) {
+                description = "Proces z etapami w kolejności z API Sejmu."
+                body<ProcessDetail> { example("druk 3136") { value = EXAMPLE_DETAIL } }
+            }
+            code(HttpStatusCode.NotFound) { description = "Nie ma takiego procesu."; body<Problem>() }
+        }
+    }) {
+        val term = call.parameters["term"]?.toIntOrNull()
+        val number = call.parameters["number"]!!
+        val detail = term?.let { withContext(Dispatchers.IO) { processes.get(it, number) } }
+            ?: return@get call.respond(HttpStatusCode.NotFound, Problem("Nie ma procesu nr $number w kadencji ${call.parameters["term"]}."))
+        call.respond(detail.toDto())
+    }
 }
+
+/** Wartość parametru w zapisie z kontraktu (`@SerialName`) albo null. */
+private inline fun <reified E : Enum<E>> decodeEnum(value: String): E? =
+    runCatching { Json.decodeFromString<E>(JsonPrimitive(value).toString()) }.getOrNull()
 
 fun Route.importRoutes() {
     val runs by inject<ImportRuns>()
@@ -105,10 +145,26 @@ private val EXAMPLE_PROCESS = ProcessSummary(
     number = "3136",
     title = "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
     proposer = ProposerDto.GOVERNMENT,
+    kind = ProcessKindDto.LAW,
+    status = null,
     receivedOn = "2026-09-24",
     passedOn = "2026-10-22",
     signedOn = "2026-11-18",
     fetchedAt = "2026-12-05T03:12:00Z",
+)
+
+private val EXAMPLE_DETAIL = ProcessDetail(
+    process = EXAMPLE_PROCESS,
+    finalVoting = VotingDto(377, 59, 1),
+    stages = listOf(
+        StageDto("2026-09-24", "Start", "Projekt wpłynął do Sejmu", null, "3136", null, emptyList()),
+        StageDto("2026-10-21", "CommitteeWork", "Praca w komisjach po I czytaniu", null, null, null,
+            listOf(StageDto("2026-10-21", "CommitteeReport", "Sprawozdanie komisji", null, "3250", null, emptyList()))),
+        StageDto("2026-10-22", "SejmReading", "III czytanie na posiedzeniu Sejmu", "uchwalono", null, null,
+            listOf(StageDto("2026-10-22", "Voting", "Głosowanie", null, null, VotingDto(377, 59, 1), emptyList()))),
+        StageDto("2026-11-18", "PresidentSignature", "Prezydent podpisał ustawę", null, null, null, emptyList()),
+        StageDto(null, "End", "Uchwalono", null, null, null, emptyList()),
+    ),
 )
 
 private val EXAMPLE_RUN = ImportRun(

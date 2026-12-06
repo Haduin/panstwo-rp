@@ -27,11 +27,12 @@ db/up.sh                                    # baza PostgreSQL 19
 Import uruchamia się ręcznie, tylko z `localhost`, i działa w tle:
 
 ```bash
-curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # ok. 530 zapytań, 2–3 min
+curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # Sejm, teksty projektów (DOCX), potem ELI; 3–6 min
 curl localhost:8080/api/import-runs                                           # stan, liczba rekordów, błędy
 curl 'localhost:8080/api/processes?q=akcyz'                                    # lista procesów
 curl 'localhost:8080/api/processes?kind=project&status=vetoed'                 # projekty ustaw po statusie
-curl localhost:8080/api/processes/10/3136                                      # etapy i głosowanie nad całością
+curl localhost:8080/api/processes/10/3136                                      # etapy, głosowanie, ogłoszenie (ELI), akty zmieniane
+curl localhost:8080/api/processes/10/3245                                      # projekt bez ELI: akty przywołane w tekście (niepotwierdzone)
 ```
 
 ## Testy

@@ -50,6 +50,7 @@ internal object LegislativeProcessTable : Table("legislative_process") {
     val fetchedAt = timestampWithTimeZone("fetched_at")
     val rawResponseId = long("raw_response_id")
     val status = text("status").nullable()
+    val eli = text("eli").nullable()
     override val primaryKey = PrimaryKey(term, number)
 }
 
@@ -68,6 +69,35 @@ internal object StageTable : Table("stage") {
     val votingNo = integer("voting_no").nullable()
     val votingAbstain = integer("voting_abstain").nullable()
     override val primaryKey = PrimaryKey(id)
+}
+
+internal object LegalActTable : Table("legal_act") {
+    val eli = text("eli")
+    val title = text("title")
+    val publishedIn = text("published_in").nullable()
+    val status = text("status").nullable()
+    val promulgatedOn = date("promulgated_on").nullable()
+    val entryIntoForce = date("entry_into_force").nullable()
+    val executiveActs = integer("executive_acts")
+    val tribunalRulings = integer("tribunal_rulings")
+    val isapId = text("isap_id").nullable()
+    val rawResponseId = long("raw_response_id")
+    override val primaryKey = PrimaryKey(eli)
+}
+
+internal object AmendmentTable : Table("amendment") {
+    val term = integer("term")
+    val number = text("number")
+    val eli = text("eli")
+    val entryIntoForce = date("entry_into_force").nullable()
+    override val primaryKey = PrimaryKey(term, number, eli)
+}
+
+internal object CitationTable : Table("citation") {
+    val term = integer("term")
+    val number = text("number")
+    val eli = text("eli")
+    override val primaryKey = PrimaryKey(term, number, eli)
 }
 
 internal object OsrTable : Table("osr") {

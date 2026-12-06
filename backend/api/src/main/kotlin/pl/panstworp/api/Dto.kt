@@ -8,13 +8,16 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import pl.panstworp.persistence.ImportRunRecord
+import pl.panstworp.domain.LegalAct
 import pl.panstworp.domain.Osr
 import pl.panstworp.domain.Proposer
 import pl.panstworp.domain.Stage
+import pl.panstworp.domain.lawLabel
 import pl.panstworp.domain.Voting
 import pl.panstworp.domain.finalVoting
 import pl.panstworp.persistence.StoredProcess
 import pl.panstworp.persistence.StoredProcessDetail
+import java.time.LocalDate
 
 @Serializable
 enum class ProposerDto {
@@ -99,12 +102,46 @@ data class OsrRowDto(val section: OsrSectionDto, val label: String, val amounts:
 @Serializable
 data class OsrDto(val status: OsrStatusDto, val years: List<Int>, val rows: List<OsrRowDto>, val rawText: String?)
 
-/** Szczegóły procesu: dane z listy, drzewo etapów, wynik głosowania nad całością (III czytanie) i OSR. */
+/** Etykieta ustawy z dat wejścia w życie względem dnia zapytania. */
+@Serializable
+enum class LawLabelDto { @SerialName("in_force") IN_FORCE, @SerialName("awaiting_entry_into_force") AWAITING_ENTRY_INTO_FORCE }
+
+/**
+ * Akt prawny z ELI: adres ELI, tytuł, publikacja (np. „Dz.U. 2026 poz. 1540”), status w ELI, daty ogłoszenia i wejścia
+ * w życie (ISO 8601), zasięg (liczba aktów wykonawczych i orzeczeń TK) oraz link do ISAP.
+ */
+@Serializable
+data class LegalActDto(
+    val eli: String,
+    val title: String,
+    val publishedIn: String?,
+    val status: String?,
+    val promulgatedOn: String?,
+    val entryIntoForce: String?,
+    val executiveActs: Int,
+    val tribunalRulings: Int,
+    val isapUrl: String?,
+)
+
+/** Akt zmieniany przez ustawę z dniem wejścia zmiany w życie (ISO 8601), potwierdzony w ELI. */
+@Serializable
+data class AmendedActDto(val act: LegalActDto, val entryIntoForce: String?)
+
+/**
+ * Szczegóły procesu: dane z listy, drzewo etapów i wynik głosowania nad całością (III czytanie).
+ * Dla ustawy ogłoszonej: dane ogłoszenia z ELI (`publication`), etykieta (`lawLabel`) i akty zmieniane.
+ * Dla projektu bez adresu ELI: akty przywołane w tekście projektu (`citedActs`), niepotwierdzone w ELI,
+ * zawsze rozłączne z aktami zmienianymi. OSR z pkt 6 druku projektu rządowego (`osr`).
+ */
 @Serializable
 data class ProcessDetail(
     val process: ProcessSummary,
     @EncodeDefault(NEVER) val finalVoting: VotingDto? = null,
     val stages: List<StageDto>,
+    @EncodeDefault(NEVER) val publication: LegalActDto? = null,
+    @EncodeDefault(NEVER) val lawLabel: LawLabelDto? = null,
+    val amendedActs: List<AmendedActDto>,
+    val citedActs: List<LegalActDto>,
     val osr: OsrDto,
 )
 
@@ -146,7 +183,25 @@ fun Voting.toDto() = VotingDto(yes, no, abstain)
 fun Stage.toDto(): StageDto =
     StageDto(date?.toString(), type, name, decision, printNumber, voting?.toDto(), children.map { it.toDto() })
 
-fun StoredProcessDetail.toDto() = ProcessDetail(stored.toDto(), finalVoting(stages)?.toDto(), stages.map { it.toDto() }, osrDto())
+fun StoredProcessDetail.toDto(today: LocalDate): ProcessDetail {
+    // dni wejścia w życie zmian, a gdy ELI ich nie podaje, dzień wejścia w życie samej ustawy
+    val entryDates = amendments.mapNotNull { it.entryIntoForce }.ifEmpty { listOfNotNull(publication?.entryIntoForce) }
+    return ProcessDetail(
+        process = stored.toDto(),
+        finalVoting = finalVoting(stages)?.toDto(),
+        stages = stages.map { it.toDto() },
+        publication = publication?.toDto(),
+        lawLabel = publication?.let { lawLabel(entryDates, today) }?.let { LawLabelDto.valueOf(it.name) },
+        amendedActs = amendments.map { AmendedActDto(it.act.toDto(), it.entryIntoForce?.toString()) },
+        citedActs = citedActs.map { it.toDto() },
+        osr = osrDto(),
+    )
+}
+
+fun LegalAct.toDto() = LegalActDto(
+    eli, title, publishedIn, status, promulgatedOn?.toString(), entryIntoForce?.toString(), executiveActs, tribunalRulings,
+    isapId?.let { "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=$it" },
+)
 
 private fun StoredProcessDetail.osrDto(): OsrDto {
     val osr = osr

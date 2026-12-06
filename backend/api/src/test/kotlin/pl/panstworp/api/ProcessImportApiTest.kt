@@ -146,7 +146,9 @@ class ProcessImportApiTest {
             koin = getKoin()
         }
         client.post("/api/import-runs?source=sejm&term=10&year=2026")
-        assertEquals(emptyList(), awaitFinishedRun(client).errors.map { it.key }.filterNot { it in setOf("druk 223", "druk 258") })
+        assertEquals(listOf("druk 223", "druk 258"), awaitFinishedRun(client).errors.map { it.key })
+        client.post("/api/import-runs?source=eli&term=10")
+        assertEquals(emptyList(), awaitFinishedRun(client).errors)
         // Raw ELI responses are stored like Sejm ones; the vetoed 611 and pending 3245 have no ELI address.
         assertTrue(source.requested.any { it == "https://api.sejm.gov.pl/eli/acts/DU/2026/1540" })
         assertTrue(source.requested.none { it.endsWith("/eli/acts/DU/2025/1820") })
@@ -209,6 +211,8 @@ class ProcessImportApiTest {
         client.post("/api/import-runs?source=sejm&term=10&year=2026")
         // 611 has no `-ustawa.docx`: no cited acts and no import error.
         assertEquals(listOf("druk 223", "druk 258"), awaitFinishedRun(client).errors.map { it.key })
+        client.post("/api/import-runs?source=eli&term=10")
+        assertEquals(emptyList(), awaitFinishedRun(client).errors)
         assertTrue(source.requested.contains("https://api.sejm.gov.pl/sejm/term10/prints/3245/3245-ustawa.docx"))
         // Laws take their acts from ELI; their bill text is not needed.
         assertTrue(source.requested.none { it.endsWith("/prints/3136") || it.endsWith("3136-ustawa.docx") })

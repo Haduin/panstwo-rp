@@ -2,14 +2,21 @@ package pl.panstworp.api
 
 import pl.panstworp.importcore.SourceClient
 import pl.panstworp.importcore.SourceResponse
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Nagrane odpowiedzi źródeł z `src/test/resources/recordings`; brak nagrania = HTTP 500, nigdy zapytanie na żywo.
  * [noContent]: adresy, na które źródło odpowiada 204 bez treści.
  */
-class RecordedSourceClient(private val recordings: Map<String, String>, private val noContent: Set<String> = emptySet()) : SourceClient {
+class RecordedSourceClient(recordings: Map<String, String>, private val noContent: Set<String> = emptySet()) : SourceClient {
     val requested = CopyOnWriteArrayList<String>()
+    private val recordings = ConcurrentHashMap(recordings)
+
+    /** Podmienia nagranie adresu, np. listę ze zmienionym `changeDate` przed kolejnym importem. */
+    fun record(url: String, path: String) {
+        recordings[url] = path
+    }
 
     override suspend fun get(url: String): SourceResponse {
         requested += url
@@ -29,6 +36,13 @@ class RecordedSourceClient(private val recordings: Map<String, String>, private 
         private const val SEJM = "https://api.sejm.gov.pl/sejm/term10"
         private const val ELI = "https://api.sejm.gov.pl/eli/acts"
         private const val TREZOR = "https://trezor-api.mf.gov.pl/api/v1"
+        const val SEJM_LIST = "$SEJM/processes?documentType=projekt%20ustawy&limit=5000"
+
+        /** Sejm, ELI i Trezor razem, do pełnego importu. */
+        fun all2026(): RecordedSourceClient {
+            val trezor = trezor2026()
+            return RecordedSourceClient(sejm2026().recordings + trezor.recordings, trezor.noContent)
+        }
 
         /**
          * Próbka styczeń–wrzesień 2026 (Rb-27: część 77, rozdziały 75690 i 75652, oraz część 23; Rb-28: część 23),
@@ -55,7 +69,7 @@ class RecordedSourceClient(private val recordings: Map<String, String>, private 
          * Druki projektów bez ELI: 3245 z tekstem w DOCX (przywołuje obwieszczenie DU/2026/1263 z tekstem jednolitym ustawy o VAT DU/2004/535) i 611 bez `-ustawa.docx`.
          * PDF-y druków z OSR dla projektów rządowych: 3136, 3137, 3245. */
         fun sejm2026() = RecordedSourceClient(
-            mapOf("$SEJM/processes?documentType=projekt%20ustawy&limit=5000" to "sejm/processes-term10.json") +
+            mapOf(SEJM_LIST to "sejm/processes-term10.json") +
                 listOf("232", "3136", "3137", "3245", "611").associate { "$SEJM/processes/$it" to "sejm/process-term10-$it.json" } +
                 ("$SEJM/processes/258" to "sejm/maintenance.html") +
                 // ustawy 3136 (DU/2026/1540) i 3137 (DU/2026/1585) oraz akty przez nie zmieniane

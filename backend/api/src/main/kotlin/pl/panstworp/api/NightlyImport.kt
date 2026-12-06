@@ -1,0 +1,30 @@
+package pl.panstworp.api
+
+import kotlinx.coroutines.delay
+import java.time.Clock
+import java.time.Duration
+import java.time.LocalTime
+import java.time.ZoneId
+
+/** Harmonogram w procesie `api`: pełny import raz na dobę o [at] czasu warszawskiego; nic nie rusza przy starcie aplikacji. */
+class NightlyImport(
+    private val imports: ImportService,
+    private val clock: Clock,
+    private val term: Int,
+    private val at: LocalTime = LocalTime.of(3, 0),
+) {
+    /** Działa do anulowania; [sleep] podmieniany w testach, żeby nie czekać. */
+    suspend fun run(sleep: suspend (Duration) -> Unit = { delay(it.toMillis()) }) {
+        while (true) {
+            val now = clock.instant().atZone(WARSAW)
+            val next = now.with(at).let { if (it.isAfter(now)) it else it.plusDays(1) }
+            sleep(Duration.between(now, next))
+            // rok z dnia przebiegu; przebieg nocny pomija się, gdy trwa import ręczny
+            imports.start(ImportSource.ALL, term, next.year, "nightly")
+        }
+    }
+
+    private companion object {
+        val WARSAW: ZoneId = ZoneId.of("Europe/Warsaw")
+    }
+}

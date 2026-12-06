@@ -48,7 +48,14 @@ enum class ProjectStatusDto {
     @SerialName("rejected") REJECTED,
 }
 
-/** Rekord listy: proces legislacyjny z najważniejszymi datami (ISO 8601); `status` tylko dla projektu ustawy. */
+/** Etykieta ustawy z dat wejścia w życie względem dnia zapytania. */
+@Serializable
+enum class LawLabelDto { @SerialName("in_force") IN_FORCE, @SerialName("awaiting_entry_into_force") AWAITING_ENTRY_INTO_FORCE }
+
+/**
+ * Rekord listy: proces legislacyjny z najważniejszymi datami (ISO 8601); `status` tylko dla projektu ustawy,
+ * `lawLabel` tylko dla ustawy ogłoszonej (z ELI).
+ */
 @Serializable
 data class ProcessSummary(
     val term: Int,
@@ -57,6 +64,7 @@ data class ProcessSummary(
     val proposer: ProposerDto,
     val kind: ProcessKindDto,
     @EncodeDefault(NEVER) val status: ProjectStatusDto? = null,
+    @EncodeDefault(NEVER) val lawLabel: LawLabelDto? = null,
     val receivedOn: String?,
     val passedOn: String?,
     val signedOn: String?,
@@ -78,6 +86,27 @@ data class StageDto(
     @EncodeDefault(NEVER) val voting: VotingDto? = null,
     val children: List<StageDto>,
 )
+
+/**
+ * Akt prawny z ELI: adres ELI, tytuł, publikacja (np. „Dz.U. 2026 poz. 1540”), status w ELI, daty ogłoszenia i wejścia
+ * w życie (ISO 8601), zasięg (liczba aktów wykonawczych i orzeczeń TK) oraz link do ISAP.
+ */
+@Serializable
+data class LegalActDto(
+    val eli: String,
+    val title: String,
+    val publishedIn: String?,
+    val status: String?,
+    val promulgatedOn: String?,
+    val entryIntoForce: String?,
+    val executiveActs: Int,
+    val tribunalRulings: Int,
+    val isapUrl: String?,
+)
+
+/** Akt zmieniany przez ustawę z dniem wejścia zmiany w życie (ISO 8601), potwierdzony w ELI. */
+@Serializable
+data class AmendedActDto(val act: LegalActDto, val entryIntoForce: String?)
 
 /**
  * Dostępność OSR: `available` (jest tabela), `not_government` (projekt nierządowy, OSR z tabelą dołącza tylko rząd),
@@ -105,33 +134,8 @@ data class OsrRowDto(val section: OsrSectionDto, val label: String, val amounts:
 @Serializable
 data class OsrDto(val status: OsrStatusDto, val years: List<Int>, val rows: List<OsrRowDto>, val rawText: String?)
 
-/** Etykieta ustawy z dat wejścia w życie względem dnia zapytania. */
-@Serializable
-enum class LawLabelDto { @SerialName("in_force") IN_FORCE, @SerialName("awaiting_entry_into_force") AWAITING_ENTRY_INTO_FORCE }
-
 /**
- * Akt prawny z ELI: adres ELI, tytuł, publikacja (np. „Dz.U. 2026 poz. 1540”), status w ELI, daty ogłoszenia i wejścia
- * w życie (ISO 8601), zasięg (liczba aktów wykonawczych i orzeczeń TK) oraz link do ISAP.
- */
-@Serializable
-data class LegalActDto(
-    val eli: String,
-    val title: String,
-    val publishedIn: String?,
-    val status: String?,
-    val promulgatedOn: String?,
-    val entryIntoForce: String?,
-    val executiveActs: Int,
-    val tribunalRulings: Int,
-    val isapUrl: String?,
-)
-
-/** Akt zmieniany przez ustawę z dniem wejścia zmiany w życie (ISO 8601), potwierdzony w ELI. */
-@Serializable
-data class AmendedActDto(val act: LegalActDto, val entryIntoForce: String?)
-
-/**
- * Szczegóły procesu: dane z listy, drzewo etapów i wynik głosowania nad całością (III czytanie).
+ * Szczegóły procesu: dane z listy, drzewo etapów, wynik głosowania nad całością (III czytanie) i OSR.
  * Dla ustawy ogłoszonej: dane ogłoszenia z ELI (`publication`), etykieta (`lawLabel`) i akty zmieniane.
  * Dla projektu bez adresu ELI: akty przywołane w tekście projektu (`citedActs`), niepotwierdzone w ELI,
  * zawsze rozłączne z aktami zmienianymi. OSR z pkt 6 druku projektu rządowego (`osr`).
@@ -176,13 +180,14 @@ data class ImportRun(
 @Serializable
 data class Problem(val message: String)
 
-fun StoredProcess.toDto() = ProcessSummary(
+fun StoredProcess.toDto(today: LocalDate) = ProcessSummary(
     term = process.term,
     number = process.number,
     title = process.title,
     proposer = ProposerDto.valueOf(process.proposer.name),
     kind = if (process.status == null) ProcessKindDto.LAW else ProcessKindDto.PROJECT,
     status = process.status?.let { ProjectStatusDto.valueOf(it.name) },
+    lawLabel = lawLabel(entryDates, today)?.let { LawLabelDto.valueOf(it.name) },
     receivedOn = process.keyDates.received?.toString(),
     passedOn = process.keyDates.passed?.toString(),
     signedOn = process.keyDates.signed?.toString(),
@@ -195,14 +200,13 @@ fun Stage.toDto(): StageDto =
     StageDto(date?.toString(), type, name, decision, printNumber, voting?.toDto(), children.map { it.toDto() })
 
 fun StoredProcessDetail.toDto(today: LocalDate): ProcessDetail {
-    // dni wejścia w życie zmian, a gdy ELI ich nie podaje, dzień wejścia w życie samej ustawy
-    val entryDates = amendments.mapNotNull { it.entryIntoForce }.ifEmpty { listOfNotNull(publication?.entryIntoForce) }
+    val process = stored.toDto(today)
     return ProcessDetail(
-        process = stored.toDto(),
+        process = process,
         finalVoting = finalVoting(stages)?.toDto(),
         stages = stages.map { it.toDto() },
         publication = publication?.toDto(),
-        lawLabel = publication?.let { lawLabel(entryDates, today) }?.let { LawLabelDto.valueOf(it.name) },
+        lawLabel = process.lawLabel,
         amendedActs = amendments.map { AmendedActDto(it.act.toDto(), it.entryIntoForce?.toString()) },
         citedActs = citedActs.map { it.toDto() },
         osr = osrDto(),

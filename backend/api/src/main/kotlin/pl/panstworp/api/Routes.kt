@@ -55,7 +55,7 @@ fun Route.processRoutes() {
         val result = withContext(Dispatchers.IO) {
             processes.search(params["q"], kind?.let { it == ProcessKindDto.LAW }, status?.let { ProjectStatus.valueOf(it.name) }, (page - 1L) * pageSize, pageSize)
         }
-        call.respond(ProcessPage(result.items.map { it.toDto() }, result.total, page, pageSize))
+        call.respond(ProcessPage(result.items.map { it.toDto(LocalDate.now(clock)) }, result.total, page, pageSize))
     }
 
     get("/api/processes/{term}/{number}", {
@@ -157,6 +157,7 @@ private val EXAMPLE_PROCESS = ProcessSummary(
     proposer = ProposerDto.GOVERNMENT,
     kind = ProcessKindDto.LAW,
     status = null,
+    lawLabel = LawLabelDto.AWAITING_ENTRY_INTO_FORCE,
     receivedOn = "2026-09-24",
     passedOn = "2026-10-22",
     signedOn = "2026-11-18",

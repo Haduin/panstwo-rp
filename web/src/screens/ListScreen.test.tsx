@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { routeTree } from '../routes';
+import detail3136 from './fixtures/process-3136.json';
 
 afterEach(() => {
   cleanup();
@@ -17,6 +18,7 @@ const law3136 = {
     'Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych',
   proposer: 'government',
   kind: 'law',
+  lawLabel: 'awaiting_entry_into_force',
   receivedOn: '2026-09-24',
   passedOn: '2026-10-22',
   signedOn: '2026-11-18',
@@ -29,6 +31,7 @@ const project3245 = {
   title: 'Rządowy projekt ustawy o zmianie ustawy o podatku od towarów i usług',
   kind: 'project',
   status: 'with_president',
+  lawLabel: undefined,
   receivedOn: '2026-10-14',
   passedOn: '2026-11-20',
   signedOn: null,
@@ -81,6 +84,7 @@ test('laws tab lists signed laws without a project status', async () => {
   const link = await screen.findByRole('link', { name: law3136.title });
   const record = within(link.closest('li')!);
   expect(record.getByText(/podpisana 18\.11\.2026/)).toBeTruthy();
+  expect(record.getByText('◷ czeka na wejście w życie')).toBeTruthy();
   expect(record.queryByText(/Status/)).toBeNull();
   expect(lastQuery(fetchMock).get('kind')).toBe('law');
 });
@@ -111,12 +115,12 @@ test('filters from the address are applied on entry', async () => {
 });
 
 test('clicking a record opens its details screen', async () => {
-  stubApi(() => Response.json(page([law3136])));
+  stubApi((url) => (url.pathname === '/api/processes' ? Response.json(page([law3136])) : Response.json(detail3136)));
   renderAt('/?kind=law');
 
   fireEvent.click(await screen.findByRole('link', { name: law3136.title }));
 
-  expect(await screen.findByRole('heading', { level: 1, name: 'Druk 3136' })).toBeTruthy();
+  expect(await screen.findByRole('heading', { level: 1, name: detail3136.publication.title })).toBeTruthy();
 });
 
 test('empty result says what was searched and offers to clear filters', async () => {

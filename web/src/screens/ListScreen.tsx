@@ -16,6 +16,7 @@ import {
   Configuration,
   instanceOfProjectStatusDto,
   ProcessesApi,
+  type LawLabelDto,
   type ProcessSummary,
   type ProjectStatusDto,
   type ProposerDto,
@@ -38,7 +39,7 @@ export function parseListSearch(raw: Record<string, unknown>): ListSearch {
   };
 }
 
-const STATUS_LABEL: Record<ProjectStatusDto, string> = {
+export const STATUS_LABEL: Record<ProjectStatusDto, string> = {
   in_sejm: 'w Sejmie',
   passed_by_sejm: 'uchwalony przez Sejm',
   in_senate: 'w Senacie',
@@ -48,7 +49,7 @@ const STATUS_LABEL: Record<ProjectStatusDto, string> = {
   rejected: 'odrzucony',
 };
 
-const PROPOSER_LABEL: Record<ProposerDto, string> = {
+export const PROPOSER_LABEL: Record<ProposerDto, string> = {
   government: 'projekt rządowy',
   deputies: 'projekt poselski',
   senate: 'projekt senacki',
@@ -69,10 +70,16 @@ const STEPS: Record<ProjectStatusDto, [Step, Step, Step]> = {
   referred_to_tribunal: ['done', 'done', 'stopped'],
   rejected: ['stopped', 'next', 'next'],
 };
+// znak przed tekstem, żeby etykieta nie zależała od koloru
+export const LAW_LABEL: Record<LawLabelDto, string> = {
+  in_force: '✓ obowiązuje',
+  awaiting_entry_into_force: '◷ czeka na wejście w życie',
+};
+
 const STEP_MARK: Record<Step, string> = { done: '✓', current: '●', next: '○', stopped: '■' };
 const STEP_NAMES = ['Sejm', 'Senat', 'Prezydent'];
 
-const formatDate = (iso: string) => iso.split('-').reverse().join('.');
+export const formatDate = (iso: string) => iso.split('-').reverse().join('.');
 
 function dates(p: ProcessSummary): string {
   const parts =
@@ -107,7 +114,11 @@ function ProcessRow({ process }: { process: ProcessSummary }) {
           </Text>
         </div>
       )}
-      {/* shortcut: etykieta „obowiązuje / czeka na wejście w życie” dla ustawy czeka na daty wejścia w życie z ELI (zgłoszenie 04), dodać po jego merge'u */}
+      {process.lawLabel && (
+        <p className="law-label" data-label={process.lawLabel}>
+          {LAW_LABEL[process.lawLabel]}
+        </p>
+      )}
     </li>
   );
 }

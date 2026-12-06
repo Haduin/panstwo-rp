@@ -149,6 +149,7 @@
                                                     "title": "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
                                                     "proposer": "government",
                                                     "kind": "law",
+                                                    "lawLabel": "awaiting_entry_into_force",
                                                     "receivedOn": "2026-09-24",
                                                     "passedOn": "2026-10-22",
                                                     "signedOn": "2026-11-18",
@@ -231,6 +232,7 @@
                                                 "title": "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
                                                 "proposer": "government",
                                                 "kind": "law",
+                                                "lawLabel": "awaiting_entry_into_force",
                                                 "receivedOn": "2026-09-24",
                                                 "passedOn": "2026-10-22",
                                                 "signedOn": "2026-11-18",
@@ -670,6 +672,9 @@
                     "status": {
                         "$ref": "#/components/schemas/ProjectStatusDto"
                     },
+                    "lawLabel": {
+                        "$ref": "#/components/schemas/LawLabelDto"
+                    },
                     "receivedOn": {
                         "title": "String",
                         "type": "string",
@@ -702,6 +707,14 @@
                     "citizens",
                     "committee",
                     "other"
+                ]
+            },
+            "LawLabelDto": {
+                "title": "LawLabelDto",
+                "type": "string",
+                "enum": [
+                    "in_force",
+                    "awaiting_entry_into_force"
                 ]
             },
             "ProcessPage": {
@@ -875,14 +888,6 @@
                         "nullable": true
                     }
                 }
-            },
-            "LawLabelDto": {
-                "title": "LawLabelDto",
-                "type": "string",
-                "enum": [
-                    "in_force",
-                    "awaiting_entry_into_force"
-                ]
             },
             "AmendedActDto": {
                 "title": "AmendedActDto",

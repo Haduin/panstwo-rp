@@ -158,7 +158,8 @@ class RawResponses(private val db: Database) {
     }
 }
 
-data class StoredProcess(val process: LegislativeProcess, val fetchedAt: Instant)
+/** [entryDates]: dni wejścia w życie ustawy (zmian, a gdy ELI ich nie podaje, samej ustawy); puste, dopóki ustawy nie ma w ELI. */
+data class StoredProcess(val process: LegislativeProcess, val fetchedAt: Instant, val entryDates: List<LocalDate> = emptyList())
 
 data class Page<T>(val items: List<T>, val total: Long)
 
@@ -239,12 +240,13 @@ class Processes(private val db: Database) {
         val items = q.orderBy(t.changedAt to SortOrder.DESC_NULLS_LAST, t.number to SortOrder.DESC)
             .limit(limit).offset(offset)
             .map { it.toStoredProcess() }
-        Page(items, total)
+        Page(items.withEntryDates(), total)
     }
 
     fun get(term: Int, number: String): StoredProcessDetail? = transaction(db) {
         val t = LegislativeProcessTable
         val stored = t.selectAll().where { (t.term eq term) and (t.number eq number) }.singleOrNull()?.toStoredProcess()
+            ?.let { listOf(it).withEntryDates().single() }
             ?: return@transaction null
         val rows = StageTable.selectAll()
             .where { (StageTable.term eq term) and (StageTable.number eq number) }
@@ -364,6 +366,22 @@ class Processes(private val db: Database) {
             this[t.eli], this[t.title], this[t.publishedIn], this[t.status], this[t.promulgatedOn],
             this[t.entryIntoForce], this[t.executiveActs], this[t.tribunalRulings], this[t.isapId],
         )
+    }
+
+    private fun List<StoredProcess>.withEntryDates(): List<StoredProcess> {
+        val elis = mapNotNull { it.process.eli }
+        if (elis.isEmpty()) return this
+        val acts = LegalActTable
+        val lawDates = acts.select(acts.eli, acts.entryIntoForce).where { acts.eli inList elis }.associate { it[acts.eli] to it[acts.entryIntoForce] }
+        val a = AmendmentTable
+        val amendmentDates = a.select(a.term, a.number, a.entryIntoForce)
+            .where { (a.number inList map { it.process.number }) and a.entryIntoForce.isNotNull() }
+            .groupBy({ it[a.term] to it[a.number] }, { it[a.entryIntoForce]!! })
+        return map { s ->
+            val eli = s.process.eli
+            if (eli == null || eli !in lawDates) s
+            else s.copy(entryDates = amendmentDates[s.process.term to s.process.number] ?: listOfNotNull(lawDates[eli]))
+        }
     }
 
     private fun osr(term: Int, number: String): Osr? {

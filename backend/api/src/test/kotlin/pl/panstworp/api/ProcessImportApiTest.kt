@@ -55,7 +55,7 @@ class ProcessImportApiTest {
 
         val akcyza = Json.decodeFromString<ProcessPage>(client.get("/api/processes?q=AKCYZOWYM").bodyAsText())
         assertEquals(
-            ProcessSummary(10, "3136", akcyza.items.single().title, ProposerDto.GOVERNMENT, ProcessKindDto.LAW, null,
+            ProcessSummary(10, "3136", akcyza.items.single().title, ProposerDto.GOVERNMENT, ProcessKindDto.LAW, null, akcyza.items.single().lawLabel,
                 "2026-09-24", "2026-10-22", "2026-11-18", akcyza.items.single().fetchedAt),
             akcyza.items.single(),
         )
@@ -169,6 +169,14 @@ class ProcessImportApiTest {
             law.publication,
         )
         assertEquals(LawLabelDto.AWAITING_ENTRY_INTO_FORCE, law.lawLabel)
+
+        // The list shows the same label, so a law can be told apart without opening it; projects have none.
+        val listed = client.get("/api/processes")
+        Contract.assertResponseMatches(client, "GET", "/api/processes", listed)
+        assertEquals(
+            mapOf("3136" to LawLabelDto.AWAITING_ENTRY_INTO_FORCE, "3137" to LawLabelDto.AWAITING_ENTRY_INTO_FORCE, "3245" to null, "611" to null),
+            Json.decodeFromString<ProcessPage>(listed.bodyAsText()).items.associate { it.number to it.lawLabel },
+        )
         assertEquals(
             listOf(
                 Triple("DU/2004/2135", "Ustawa z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych", "2027-01-01"),

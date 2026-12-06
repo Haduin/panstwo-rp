@@ -41,7 +41,7 @@ test('main navigation switches between the list and the budget screen', async ()
 
 test('details screen of a print leads back to the list through the breadcrumb', async () => {
   renderAt('/ustawy/3136');
-  expect(await screen.findByRole('heading', { level: 1, name: 'Druk 3136' })).toBeTruthy();
+  expect(await screen.findByText('druk 3136')).toBeTruthy();
   // szczegóły należą do sekcji „Ustawy”
   expect(mainNav().getByRole('link', { name: 'Ustawy' }).getAttribute('aria-current')).toBe('page');
 

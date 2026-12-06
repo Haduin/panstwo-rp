@@ -1,0 +1,344 @@
+{
+  "process": {
+    "term": 10,
+    "number": "3136",
+    "title": "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+    "proposer": "government",
+    "kind": "law",
+    "lawLabel": "awaiting_entry_into_force",
+    "receivedOn": "2026-09-24",
+    "passedOn": "2026-10-22",
+    "signedOn": "2026-11-18",
+    "fetchedAt": "2026-12-05T03:12:00Z"
+  },
+  "finalVoting": {
+    "yes": 377,
+    "no": 59,
+    "abstain": 1
+  },
+  "stages": [
+    {
+      "date": "2026-09-24",
+      "type": "Start",
+      "name": "Projekt wpłynął do Sejmu",
+      "decision": null,
+      "printNumber": "3136",
+      "children": []
+    },
+    {
+      "date": "2026-09-28",
+      "type": "ReadingReferral",
+      "name": "Skierowano do I czytania na posiedzeniu Sejmu",
+      "decision": null,
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2026-09-28",
+          "type": "Referral",
+          "name": "Skierowanie",
+          "decision": null,
+          "printNumber": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "date": "2026-10-08",
+      "type": "SejmReading",
+      "name": "I czytanie na posiedzeniu Sejmu",
+      "decision": null,
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2026-10-08",
+          "type": "Referral",
+          "name": "Skierowanie",
+          "decision": null,
+          "printNumber": null,
+          "children": []
+        },
+        {
+          "date": "2026-10-08",
+          "type": "Voting",
+          "name": "Głosowanie",
+          "decision": null,
+          "printNumber": null,
+          "voting": {
+            "yes": 57,
+            "no": 380,
+            "abstain": 1
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "type": "CommitteeWork",
+      "name": "Praca w komisjach po I czytaniu",
+      "decision": null,
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2026-10-21",
+          "type": "CommitteeReport",
+          "name": "Sprawozdanie komisji",
+          "decision": null,
+          "printNumber": "3250",
+          "children": []
+        }
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "type": "SejmReading",
+      "name": "II czytanie na posiedzeniu Sejmu",
+      "decision": "skierowano ponownie do komisji w celu przedstawienia sprawozdania",
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2026-10-21",
+          "type": "Referral",
+          "name": "Skierowanie",
+          "decision": null,
+          "printNumber": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "type": "CommitteeWork",
+      "name": "Praca w komisjach po II czytaniu",
+      "decision": null,
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2026-10-22",
+          "type": "CommitteeReport",
+          "name": "Sprawozdanie komisji",
+          "decision": null,
+          "printNumber": "3250-A",
+          "children": []
+        }
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "type": "SejmReading",
+      "name": "III czytanie na posiedzeniu Sejmu",
+      "decision": "uchwalono",
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2026-10-22",
+          "type": "Voting",
+          "name": "Głosowanie",
+          "decision": null,
+          "printNumber": null,
+          "voting": {
+            "yes": 377,
+            "no": 59,
+            "abstain": 1
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "type": "SenatePosition",
+      "name": "Stanowisko Senatu",
+      "decision": null,
+      "printNumber": null,
+      "children": []
+    },
+    {
+      "date": "2026-10-28",
+      "type": "ToPresident",
+      "name": "Ustawę przekazano Prezydentowi do podpisu",
+      "decision": null,
+      "printNumber": null,
+      "children": []
+    },
+    {
+      "date": "2026-11-18",
+      "type": "PresidentSignature",
+      "name": "Prezydent podpisał ustawę",
+      "decision": null,
+      "printNumber": null,
+      "children": []
+    },
+    {
+      "date": null,
+      "type": "End",
+      "name": "Uchwalono",
+      "decision": null,
+      "printNumber": null,
+      "children": []
+    }
+  ],
+  "publication": {
+    "eli": "DU/2026/1540",
+    "title": "Ustawa z dnia 22 października 2026 r. o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+    "publishedIn": "Dz.U. 2026 poz. 1540",
+    "status": "obowiązujący",
+    "promulgatedOn": "2026-11-23",
+    "entryIntoForce": "2027-01-01",
+    "executiveActs": 0,
+    "tribunalRulings": 0,
+    "isapUrl": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20260001540"
+  },
+  "lawLabel": "awaiting_entry_into_force",
+  "amendedActs": [
+    {
+      "act": {
+        "eli": "DU/2004/2135",
+        "title": "Ustawa z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+        "publishedIn": "Dz.U. 2004 nr 210 poz. 2135",
+        "status": "akt posiada tekst jednolity",
+        "promulgatedOn": "2004-09-27",
+        "entryIntoForce": "2004-10-01",
+        "executiveActs": 887,
+        "tribunalRulings": 4,
+        "isapUrl": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20042102135"
+      },
+      "entryIntoForce": "2027-01-01"
+    },
+    {
+      "act": {
+        "eli": "DU/2009/11",
+        "title": "Ustawa z dnia 6 grudnia 2008 r. o podatku akcyzowym",
+        "publishedIn": "Dz.U. 2009 nr 3 poz. 11",
+        "status": "akt posiada tekst jednolity",
+        "promulgatedOn": "2009-01-12",
+        "entryIntoForce": "2009-03-01",
+        "executiveActs": 374,
+        "tribunalRulings": 1,
+        "isapUrl": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20090030011"
+      },
+      "entryIntoForce": "2027-01-01"
+    }
+  ],
+  "citedActs": [],
+  "osr": {
+    "status": "available",
+    "years": [
+      2027,
+      2028,
+      2029,
+      2030,
+      2031,
+      2032,
+      2033,
+      2034,
+      2035,
+      2036
+    ],
+    "rows": [
+      {
+        "section": "income",
+        "label": "Dochody ogółem",
+        "amounts": [
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0
+        ],
+        "total": 18000.0
+      },
+      {
+        "section": "income",
+        "label": "budżet państwa",
+        "amounts": [
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0
+        ],
+        "total": 4000.0
+      },
+      {
+        "section": "income",
+        "label": "pozostałe jednostki",
+        "amounts": [
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0
+        ],
+        "total": 14000.0
+      },
+      {
+        "section": "balance",
+        "label": "Saldo ogółem",
+        "amounts": [
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0,
+          1800.0
+        ],
+        "total": 18000.0
+      },
+      {
+        "section": "balance",
+        "label": "budżet państwa",
+        "amounts": [
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0,
+          400.0
+        ],
+        "total": 4000.0
+      },
+      {
+        "section": "balance",
+        "label": "pozostałe jednostki",
+        "amounts": [
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0,
+          1400.0
+        ],
+        "total": 14000.0
+      }
+    ],
+    "rawText": "6. Wpływ na sektor finansów publicznych\n(ceny stałe z …… r.)                             Skutki w okresie 10 lat od wejścia w życie zmian [mln zł]\n                           1         2        3          4       5         6       7        8        9          10     Łącznie (0–10)\n                         2027      2028     2029       2030    2031      2032    2033     2034     2035        2036\n\nDochody ogółem         1800      1800     1800       1800     1800      1800    1800    1800     1800        1800     18000\n\nbudżet państwa         400       400      400        400      400       400     400     400      400         400      4000\n\nJST\npozostałe jednostki    1400      1400     1400       1400     1400      1400    1400    1400     1400        1400     14000\n(oddzielnie) – NFZ\nWydatki ogółem\nbudżet państwa\nJST\npozostałe jednostki\n(oddzielnie)\n\nSaldo ogółem           1800      1800     1800       1800     1800      1800    1800    1800     1800        1800     18000\n\nbudżet państwa         400       400      400        400      400       400     400     400      400         400      4000\n\nJST\npozostałe jednostki    1400      1400     1400       1400     1400      1400    1400    1400     1400        1400     14000\n\n(oddzielnie) – NFZ\n\n                             Środki w szacunkowej wysokości 1,4 mld zł z budżetu państwa zostaną przeznaczone na\nŹródła finansowania\n                             zwiększenie dotacji podmiotowej dla NFZ.\n\nDodatkowe\ninformacje, w tym            W związku z urealnieniem mapy drogowej oszacowane skutki budżetowe obejmują łączne wpływy\nwskazanie źródeł             z podatku akcyzowego oraz z podatku od towarów i usług. Oczekiwany skutek budżetowy\ndanych i przyjętych do       obejmuje wzrost dochodów z napojów alkoholowych (akcyza + VAT).\nobliczeń założeń\n                                                                    4\n\f                         Należy zakładać, że szacunkowe dochody mogą być niższe z powodu m.in. możliwości wzrostu\n                         szarej strefy, większego niż prognozowany spadku sprzedaży ww. wyrobów akcyzowych,\n                         wyprodukowania znacznej liczby zapasów przed wprowadzeniem planowanych podwyżek.\n                         Do obliczeń przyjęto następujące założenia:\n                         – jako wyjściowe przyjęto dane o ilości podlegających opodatkowaniu napojów alkoholowych w\n                         2025 r.,\n                         – zastosowano stawki akcyzy na napoje alkoholowe z uwzględnieniem proponowanej podwyżki\n                         na 2027 r.,\n                         – przyjęto spadek sprzedaży alkoholu etylowego w wysokości 9 % r/r, pozostałych napojów\n                         alkoholowych w wysokości 7 % r/r.\n\n                         Wyliczone szacunkowe skutki budżetowe przy wskazanych założeniach w odniesieniu do\n                         osiągniętych dochodów w 2025 r. z tytułu akcyzy od napojów alkoholowych wynoszą ok.\n                         1,4 mld zł (z VAT ok. 1,8 mld zł).\n\n                         Wykazane saldo szacunkowych wpływów do budżetu uwzględnia przekazanie środków w ramach\n                         dotacji podmiotowej z budżetu państwa dla Narodowego Funduszu Zdrowia w wysokości\n                         oszacowanych dochodów z podatku akcyzowego, tj. 1,4 mld zł. W związku z tym po stronie\n                         budżetu państwa pozostaje kwota 400 mln zł."
+  }
+}

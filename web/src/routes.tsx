@@ -18,7 +18,7 @@ const detailRoute = createRoute({
   path: '/ustawy/$printNumber',
   component: DetailScreen,
 });
-const budgetRoute = createRoute({ getParentRoute: () => rootRoute, path: '/budzet', component: BudgetScreen });
+const budgetRoute = createRoute({ getParentRoute: () => rootRoute, path: '/budzet', component: () => <BudgetScreen year={2026} /> });
 const healthRoute = createRoute({ getParentRoute: () => rootRoute, path: '/stan', component: HealthPage });
 
 export const routeTree = rootRoute.addChildren([listRoute, detailRoute, budgetRoute, healthRoute]);

@@ -7,6 +7,7 @@ Serwis, który tłumaczy na ludzki język, co dzieje się w państwie od strony 
 - Docker (z Compose)
 - JDK 25 lub nowszy do uruchomienia Gradle; toolchain Java 25 Gradle znajduje sam (np. z SDKMAN)
 - Node.js 22+ z corepack; raz: `corepack enable pnpm`
+- `pdftotext` z poppler-utils (np. `apt install poppler-utils`): import i testy czytają nim OSR z PDF druków
 - Do testów backendu działający Docker (Testcontainers uruchamia `postgres:19`)
 
 ## Uruchomienie lokalne
@@ -26,9 +27,12 @@ db/up.sh                                    # baza PostgreSQL 19
 Import uruchamia się ręcznie, tylko z `localhost`, i działa w tle:
 
 ```bash
-curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # ok. 530 zapytań, 2–3 min
+curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # Sejm, teksty projektów (DOCX), potem ELI; 3–6 min
 curl localhost:8080/api/import-runs                                           # stan, liczba rekordów, błędy
 curl 'localhost:8080/api/processes?q=akcyz'                                    # lista procesów
+curl 'localhost:8080/api/processes?kind=project&status=vetoed'                 # projekty ustaw po statusie
+curl localhost:8080/api/processes/10/3136                                      # etapy, głosowanie, ogłoszenie (ELI), akty zmieniane
+curl localhost:8080/api/processes/10/3245                                      # projekt bez ELI: akty przywołane w tekście (niepotwierdzone)
 ```
 
 ## Testy

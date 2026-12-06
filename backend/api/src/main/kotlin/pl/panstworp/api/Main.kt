@@ -8,6 +8,7 @@ import io.github.smiley4.ktoropenapi.get
 import io.github.smiley4.ktoropenapi.openApi
 import io.github.smiley4.schemakenerator.swagger.data.RefType
 import io.ktor.http.HttpStatusCode
+import io.swagger.v3.oas.models.media.Schema
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationStopped
@@ -19,6 +20,8 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import java.io.File
+import java.time.Clock
+import java.time.ZoneId
 import java.time.Duration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,6 +34,7 @@ import org.koin.ktor.plugin.Koin
 import pl.panstworp.importcore.JdkSourceClient
 import pl.panstworp.importcore.RawFetcher
 import pl.panstworp.importcore.SourceClient
+import pl.panstworp.importeli.EliImport
 import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.Budget
@@ -58,10 +62,12 @@ private fun findDotEnv(): Map<String, String> =
         ?.associate { it.substringBefore("=") to it.substringAfter("=") }
         .orEmpty()
 
+/** [clock] wyznacza „dziś” dla etykiety ustawy; w testach stały. */
 fun Application.module(
     dbConfig: DbConfig,
     // Trezor: 200 zapytań na minutę i 5000 na godzinę; 750 ms daje 80 na minutę i 4800 na godzinę.
     sourceClient: SourceClient = JdkSourceClient(hostIntervals = mapOf("trezor-api.mf.gov.pl" to Duration.ofMillis(750))),
+    clock: Clock = Clock.system(ZoneId.of("Europe/Warsaw")),
 ) {
     val dataSource = dbConfig.migratedDataSource()
     monitor.subscribe(ApplicationStopped) { dataSource.close() }
@@ -75,9 +81,11 @@ fun Application.module(
             single { Processes(get()) }
             single { RawFetcher(sourceClient, get()) }
             single { SejmImport(get(), get(), get(), get()) }
+            single { EliImport(get(), get(), get(), get()) }
             single { Budget(get()) }
             single { TrezorImport(get(), get(), get(), get()) }
-            single { ImportService(get(), get(), get(), app) }
+            single { ImportService(get(), get(), get(), get(), app) }
+            single { clock }
         })
     }
     install(ContentNegotiation) { json() }
@@ -93,6 +101,7 @@ fun Application.module(
             generator = SchemaGenerator.kotlinx { referencePath = RefType.OPENAPI_SIMPLE }
         }
         examples { encoder(ExampleEncoder.kotlinx()) }
+        postBuild = { api, _ -> api.components?.schemas?.values?.forEach(::nullableRefsAsOptional) }
     }
 
     val db by inject<Database>()
@@ -126,6 +135,21 @@ fun Application.module(
 }
 
 const val OPENAPI_PATH = "/api/openapi.json"
+
+/**
+ * Pole `T?` z typem złożonym (enum, obiekt) generator zapisuje jako `oneOf: [{nullable: true}, $ref]`, czego nie spełnia
+ * żadna wartość (pasuje do obu wariantów). Takie pola DTO pomijamy zamiast wysyłać `null` (`@EncodeDefault(NEVER)`),
+ * więc w kontrakcie są zwykłym, niewymaganym `$ref`; wysłany `null` wykryje test kontraktowy.
+ */
+private fun nullableRefsAsOptional(schema: Schema<*>) {
+    schema.properties?.entries?.forEach { entry ->
+        val variants = entry.value.oneOf ?: return@forEach
+        val ref = variants.singleOrNull { it.`$ref` != null } ?: return@forEach
+        // wariant null ma w modelu `types = ["null"]` (3.1), a `nullable` dostaje dopiero przy zapisie jako 3.0
+        if (variants.size != 2 || variants.none { it.`$ref` == null && (it.nullable == true || it.types == setOf("null")) }) return@forEach
+        entry.setValue(ref)
+    }
+}
 
 @Serializable
 data class Health(val status: AppStatus, val database: DatabaseStatus)

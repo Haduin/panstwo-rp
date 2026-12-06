@@ -11,8 +11,12 @@ import kotlinx.serialization.json.Json
 import org.koin.core.Koin
 import org.koin.ktor.ext.getKoin
 import org.testcontainers.postgresql.PostgreSQLContainer
+import pl.panstworp.importeli.EliImport
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.DbConfig
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -131,6 +135,141 @@ class ProcessImportApiTest {
         val missing = client.get("/api/processes/10/99999")
         assertEquals(HttpStatusCode.NotFound, missing.status)
         Contract.assertResponseMatches(client, "GET", "/api/processes/10/99999", missing)
+    }
+
+    @Test
+    fun `a published law shows its promulgation and the acts it amends with entry into force and reach, from ELI`() = testApplication {
+        val source = RecordedSourceClient.sejm2026()
+        lateinit var koin: Koin
+        application {
+            module(dbConfig, source, Clock.fixed(Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC))
+            koin = getKoin()
+        }
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        assertEquals(listOf("druk 223", "druk 258"), awaitFinishedRun(client).errors.map { it.key })
+        client.post("/api/import-runs?source=eli&term=10")
+        assertEquals(emptyList(), awaitFinishedRun(client).errors)
+        // Raw ELI responses are stored like Sejm ones; the vetoed 611 and pending 3245 have no ELI address.
+        assertTrue(source.requested.any { it == "https://api.sejm.gov.pl/eli/acts/DU/2026/1540" })
+        assertTrue(source.requested.none { it.endsWith("/eli/acts/DU/2025/1820") })
+
+        val response = client.get("/api/processes/10/3136")
+        Contract.assertResponseMatches(client, "GET", "/api/processes/10/3136", response)
+        val law = Json.decodeFromString<ProcessDetail>(response.bodyAsText())
+        assertEquals(
+            LegalActDto(
+                eli = "DU/2026/1540",
+                title = "Ustawa z dnia 22 października 2026 r. o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+                publishedIn = "Dz.U. 2026 poz. 1540",
+                status = "obowiązujący",
+                promulgatedOn = "2026-11-23",
+                entryIntoForce = "2027-01-01",
+                executiveActs = 0,
+                tribunalRulings = 0,
+                isapUrl = "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20260001540",
+            ),
+            law.publication,
+        )
+        assertEquals(LawLabelDto.AWAITING_ENTRY_INTO_FORCE, law.lawLabel)
+        assertEquals(
+            listOf(
+                Triple("DU/2004/2135", "Ustawa z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych", "2027-01-01"),
+                Triple("DU/2009/11", "Ustawa z dnia 6 grudnia 2008 r. o podatku akcyzowym", "2027-01-01"),
+            ),
+            law.amendedActs.map { Triple(it.act.eli, it.act.title, it.entryIntoForce) },
+        )
+        val excise = law.amendedActs.single { it.act.eli == "DU/2009/11" }.act
+        assertEquals(374, excise.executiveActs)
+        assertEquals(1, excise.tribunalRulings)
+        assertEquals("https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20090030011", excise.isapUrl)
+
+        // 3137 amends the PIT, CIT and flat-rate tax acts; the PIT act has 26 TK rulings.
+        val pit = Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3137").bodyAsText())
+        assertEquals(listOf("DU/1991/350", "DU/1992/86", "DU/1998/930"), pit.amendedActs.map { it.act.eli })
+        assertEquals(26, pit.amendedActs.first().act.tribunalRulings)
+
+        val project = Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3245").bodyAsText())
+        assertEquals(null, project.publication)
+        assertEquals(null, project.lawLabel)
+        assertEquals(emptyList(), project.amendedActs)
+
+        // Re-deriving from stored raw responses needs no request and gives the same acts.
+        val requestsBefore = source.requested.size
+        koin.get<EliImport>().derive(null, 10)
+        assertEquals(requestsBefore, source.requested.size)
+        assertEquals(law, Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3136").bodyAsText()))
+    }
+
+    @Test
+    fun `a project without ELI shows the acts cited in its text, resolved through ELI and apart from amended acts`() = testApplication {
+        val source = RecordedSourceClient.sejm2026()
+        lateinit var koin: Koin
+        application {
+            module(dbConfig, source)
+            koin = getKoin()
+        }
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        // 611 has no `-ustawa.docx`: no cited acts and no import error.
+        assertEquals(listOf("druk 223", "druk 258"), awaitFinishedRun(client).errors.map { it.key })
+        client.post("/api/import-runs?source=eli&term=10")
+        assertEquals(emptyList(), awaitFinishedRun(client).errors)
+        assertTrue(source.requested.contains("https://api.sejm.gov.pl/sejm/term10/prints/3245/3245-ustawa.docx"))
+        // Laws take their acts from ELI; their bill text is not needed.
+        assertTrue(source.requested.none { it.endsWith("/prints/3136") || it.endsWith("3136-ustawa.docx") })
+
+        val response = client.get("/api/processes/10/3245")
+        Contract.assertResponseMatches(client, "GET", "/api/processes/10/3245", response)
+        val project = Json.decodeFromString<ProcessDetail>(response.bodyAsText())
+        // The text cites the 2026 consolidated text (DU/2026/1263), which resolves to the VAT act itself.
+        assertEquals(
+            listOf("DU/2004/535" to "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług"),
+            project.citedActs.map { it.eli to it.title },
+        )
+        assertEquals(394, project.citedActs.single().executiveActs)
+        assertEquals(emptyList(), project.amendedActs)
+
+        assertEquals(emptyList(), Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/611").bodyAsText()).citedActs)
+        assertEquals(emptyList(), Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3136").bodyAsText()).citedActs)
+
+        // Re-deriving from stored raw responses needs no request and gives the same acts.
+        val requestsBefore = source.requested.size
+        koin.get<EliImport>().derive(null, 10)
+        assertEquals(requestsBefore, source.requested.size)
+        assertEquals(project, Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3245").bodyAsText()))
+    }
+
+    @Test
+    fun `details of a government bill give the OSR table from the print PDF, other bills say OSR is not available`() = testApplication {
+        val source = RecordedSourceClient.sejm2026()
+        application { module(dbConfig, source) }
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        awaitFinishedRun(client)
+
+        suspend fun osr(number: String): OsrDto {
+            val response = client.get("/api/processes/10/$number")
+            Contract.assertResponseMatches(client, "GET", "/api/processes/10/$number", response)
+            return Json.decodeFromString<ProcessDetail>(response.bodyAsText()).osr
+        }
+
+        val akcyza = osr("3136")
+        assertEquals(OsrStatusDto.AVAILABLE, akcyza.status)
+        assertEquals((2027..2036).toList(), akcyza.years)
+        val akcyzaIncome = akcyza.rows.first()
+        assertEquals(OsrRowDto(OsrSectionDto.INCOME, "Dochody ogółem", List(10) { 1800.0 }, 18000.0), akcyzaIncome)
+        assertTrue(akcyza.rawText!!.contains("Źródła finansowania"))
+
+        val cit = osr("3137")
+        assertEquals(OsrStatusDto.AVAILABLE, cit.status)
+        assertEquals(-284.0, cit.rows.first { it.section == OsrSectionDto.INCOME && it.label == "Dochody ogółem" }.total)
+
+        assertEquals(OsrStatusDto.NOT_GOVERNMENT, osr("611").status)
+        assertEquals(OsrDto(OsrStatusDto.NOT_GOVERNMENT, emptyList(), emptyList(), null), osr("611"))
+
+        // The PDF is a raw copy: a second import reuses it instead of downloading it again.
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        awaitFinishedRun(client)
+        assertEquals(1, source.requested.count { it.endsWith("/prints/3136/3136.pdf") })
+        assertEquals(akcyza, osr("3136"))
     }
 
     @Test

@@ -15,13 +15,15 @@ import pl.panstworp.domain.ProjectStatus
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.Processes
 import java.net.InetAddress
+import java.time.Clock
 import java.time.LocalDate
 
-private const val DEFAULT_TERM = 10
+internal const val DEFAULT_TERM = 10
 private const val MAX_PAGE_SIZE = 100
 
 fun Route.processRoutes() {
     val processes by inject<Processes>()
+    val clock by inject<Clock>()
 
     get("/api/processes", {
         operationId = "listProcesses"
@@ -59,7 +61,7 @@ fun Route.processRoutes() {
     get("/api/processes/{term}/{number}", {
         operationId = "getProcess"
         tags = listOf("processes")
-        summary = "Szczegóły procesu: drzewo etapów i wynik głosowania nad całością"
+        summary = "Szczegóły procesu: drzewo etapów, wynik głosowania nad całością, ogłoszenie ustawy, akty zmieniane i OSR"
         request {
             pathParameter<Int>("term") { description = "Kadencja Sejmu" }
             pathParameter<String>("number") { description = "Numer druku" }
@@ -76,7 +78,7 @@ fun Route.processRoutes() {
         val number = call.parameters["number"]!!
         val detail = term?.let { withContext(Dispatchers.IO) { processes.get(it, number) } }
             ?: return@get call.respond(HttpStatusCode.NotFound, Problem("Nie ma procesu nr $number w kadencji ${call.parameters["term"]}."))
-        call.respond(detail.toDto())
+        call.respond(detail.toDto(LocalDate.now(clock)))
     }
 }
 
@@ -87,6 +89,7 @@ private inline fun <reified E : Enum<E>> decodeEnum(value: String): E? =
 fun Route.importRoutes() {
     val runs by inject<ImportRuns>()
     val imports by inject<ImportService>()
+    val clock by inject<Clock>()
 
     get("/api/import-runs", {
         operationId = "listImportRuns"
@@ -105,11 +108,18 @@ fun Route.importRoutes() {
     post("/api/import-runs", {
         operationId = "startImport"
         tags = listOf("import")
-        summary = "Uruchamia import źródła w tle (tylko z localhost)"
+        summary = "Uruchamia import w tle (tylko z localhost): jedno źródło albo pełny, przyrostowo; albo samo przeliczenie z surowych kopii"
         request {
-            queryParameter<String>("source") { description = "Źródło: sejm"; required = true }
-            queryParameter<Int>("term") { description = "Kadencja Sejmu (domyślnie $DEFAULT_TERM)"; required = false }
-            queryParameter<Int>("year") { description = "Rok aktywności procesu (domyślnie bieżący)"; required = false }
+            queryParameter<ImportSourceDto>("source") {
+                description = "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)"
+                required = true
+            }
+            queryParameter<Int>("term") { description = "Kadencja Sejmu (domyślnie $DEFAULT_TERM; sejm, eli, all)"; required = false }
+            queryParameter<Int>("year") { description = "Rok aktywności procesu albo rok budżetu (domyślnie bieżący)"; required = false }
+            queryParameter<Boolean>("rederive") {
+                description = "true: bez zapytań do źródeł, tylko ponowne wyprowadzenie danych z zapisanych surowych odpowiedzi (tryb przebiegu `rederive`)"
+                required = false
+            }
         }
         response {
             code(HttpStatusCode.Accepted) {
@@ -118,20 +128,20 @@ fun Route.importRoutes() {
             }
             code(HttpStatusCode.BadRequest) { description = "Nieznane źródło."; body<Problem>() }
             code(HttpStatusCode.Forbidden) { description = "Wyzwalacz działa tylko lokalnie."; body<Problem>() }
-            code(HttpStatusCode.Conflict) { description = "Import tego źródła już trwa."; body<Problem>() }
+            code(HttpStatusCode.Conflict) { description = "Inny import już trwa."; body<Problem>() }
         }
     }) {
         if (!isLoopback(call.request.origin.remoteAddress)) {
             return@post call.respond(HttpStatusCode.Forbidden, Problem("Import można uruchomić tylko lokalnie."))
         }
         val params = call.request.queryParameters
-        if (params["source"] != "sejm") {
-            return@post call.respond(HttpStatusCode.BadRequest, Problem("Nieznane źródło: ${params["source"]}. Dostępne: sejm."))
-        }
+        val source = params["source"]?.let { v -> decodeEnum<ImportSourceDto>(v) }
+            ?: return@post call.respond(HttpStatusCode.BadRequest, Problem("Nieznane źródło: ${params["source"]}. Dostępne: sejm, eli, budget, all."))
         val term = params["term"]?.toIntOrNull() ?: DEFAULT_TERM
-        val year = params["year"]?.toIntOrNull() ?: LocalDate.now().year
-        val runId = withContext(Dispatchers.IO) { imports.startSejm(term, year) }
-            ?: return@post call.respond(HttpStatusCode.Conflict, Problem("Import Sejmu już trwa."))
+        val year = params["year"]?.toIntOrNull() ?: LocalDate.now(clock).year
+        val mode = if (params["rederive"] == "true") "rederive" else "manual"
+        val runId = withContext(Dispatchers.IO) { imports.start(ImportSource.valueOf(source.name), term, year, mode) }
+            ?: return@post call.respond(HttpStatusCode.Conflict, Problem("Inny import już trwa."))
         call.respond(HttpStatusCode.Accepted, withContext(Dispatchers.IO) { runs.get(runId)!!.toDto() })
     }
 }
@@ -164,6 +174,34 @@ private val EXAMPLE_DETAIL = ProcessDetail(
             listOf(StageDto("2026-10-22", "Voting", "Głosowanie", null, null, VotingDto(377, 59, 1), emptyList()))),
         StageDto("2026-11-18", "PresidentSignature", "Prezydent podpisał ustawę", null, null, null, emptyList()),
         StageDto(null, "End", "Uchwalono", null, null, null, emptyList()),
+    ),
+    publication = LegalActDto(
+        "DU/2026/1540",
+        "Ustawa z dnia 22 października 2026 r. o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+        "Dz.U. 2026 poz. 1540", "obowiązujący", "2026-11-23", "2027-01-01", 0, 0,
+        "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20260001540",
+    ),
+    lawLabel = LawLabelDto.AWAITING_ENTRY_INTO_FORCE,
+    amendedActs = listOf(
+        AmendedActDto(
+            LegalActDto(
+                "DU/2009/11", "Ustawa z dnia 6 grudnia 2008 r. o podatku akcyzowym", "Dz.U. 2009 nr 3 poz. 11",
+                "akt posiada tekst jednolity", "2009-01-12", "2009-03-01", 374, 1,
+                "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20090030011",
+            ),
+            "2027-01-01",
+        ),
+    ),
+    citedActs = emptyList(),
+    osr = OsrDto(
+        status = OsrStatusDto.AVAILABLE,
+        years = (2027..2036).toList(),
+        rows = listOf(
+            OsrRowDto(OsrSectionDto.INCOME, "Dochody ogółem", List(10) { 1800.0 }, 18000.0),
+            OsrRowDto(OsrSectionDto.INCOME, "budżet państwa", List(10) { 400.0 }, 4000.0),
+            OsrRowDto(OsrSectionDto.BALANCE, "Saldo ogółem", List(10) { 1800.0 }, 18000.0),
+        ),
+        rawText = "6. Wpływ na sektor finansów publicznych\n…\nŹródła finansowania  Środki w szacunkowej wysokości 1,4 mld zł…",
     ),
 )
 

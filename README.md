@@ -7,6 +7,7 @@ Serwis, który tłumaczy na ludzki język, co dzieje się w państwie od strony 
 - Docker (z Compose)
 - JDK 25 lub nowszy do uruchomienia Gradle; toolchain Java 25 Gradle znajduje sam (np. z SDKMAN)
 - Node.js 22+ z corepack; raz: `corepack enable pnpm`
+- `pdftotext` z poppler-utils (np. `apt install poppler-utils`): import i testy czytają nim OSR z PDF druków
 - Do testów backendu działający Docker (Testcontainers uruchamia `postgres:19`)
 
 ## Uruchomienie lokalne
@@ -23,14 +24,17 @@ db/up.sh                                    # baza PostgreSQL 19
 
 ### Import danych
 
-Import uruchamia się ręcznie, tylko z `localhost`, i działa w tle:
+Harmonogram w aplikacji uruchamia pełny import przyrostowo co noc o 3:00. Przy starcie aplikacji nic się nie importuje: pierwszy import uruchom ręcznie (tylko z `localhost`, działa w tle):
 
 ```bash
-curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # ok. 530 zapytań, 2–3 min
+curl -X POST 'localhost:8080/api/import-runs?source=all&term=10&year=2026'    # Sejm, ELI i budżet po kolei; pierwszy raz kilkadziesiąt minut (limit Trezora)
+curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # jedno źródło: sejm, eli albo budget
+curl -X POST 'localhost:8080/api/import-runs?source=all&rederive=true'        # przeliczenie z zapisanych surowych odpowiedzi, bez zapytań do źródeł
 curl localhost:8080/api/import-runs                                           # stan, liczba rekordów, błędy
 curl 'localhost:8080/api/processes?q=akcyz'                                    # lista procesów
 curl 'localhost:8080/api/processes?kind=project&status=vetoed'                 # projekty ustaw po statusie
-curl localhost:8080/api/processes/10/3136                                      # etapy i głosowanie nad całością
+curl localhost:8080/api/processes/10/3136                                      # etapy, głosowanie, ogłoszenie (ELI), akty zmieniane
+curl localhost:8080/api/processes/10/3245                                      # projekt bez ELI: akty przywołane w tekście (niepotwierdzone)
 ```
 
 ## Testy

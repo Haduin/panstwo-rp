@@ -184,7 +184,7 @@
                 "tags": [
                     "processes"
                 ],
-                "summary": "Szczegóły procesu: drzewo etapów i wynik głosowania nad całością",
+                "summary": "Szczegóły procesu: drzewo etapów, wynik głosowania nad całością, ogłoszenie ustawy, akty zmieniane i OSR",
                 "operationId": "getProcess",
                 "parameters": [
                     {
@@ -305,7 +305,105 @@
                                                     "printNumber": null,
                                                     "children": []
                                                 }
-                                            ]
+                                            ],
+                                            "publication": {
+                                                "eli": "DU/2026/1540",
+                                                "title": "Ustawa z dnia 22 października 2026 r. o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych",
+                                                "publishedIn": "Dz.U. 2026 poz. 1540",
+                                                "status": "obowiązujący",
+                                                "promulgatedOn": "2026-11-23",
+                                                "entryIntoForce": "2027-01-01",
+                                                "executiveActs": 0,
+                                                "tribunalRulings": 0,
+                                                "isapUrl": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20260001540"
+                                            },
+                                            "lawLabel": "awaiting_entry_into_force",
+                                            "amendedActs": [
+                                                {
+                                                    "act": {
+                                                        "eli": "DU/2009/11",
+                                                        "title": "Ustawa z dnia 6 grudnia 2008 r. o podatku akcyzowym",
+                                                        "publishedIn": "Dz.U. 2009 nr 3 poz. 11",
+                                                        "status": "akt posiada tekst jednolity",
+                                                        "promulgatedOn": "2009-01-12",
+                                                        "entryIntoForce": "2009-03-01",
+                                                        "executiveActs": 374,
+                                                        "tribunalRulings": 1,
+                                                        "isapUrl": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20090030011"
+                                                    },
+                                                    "entryIntoForce": "2027-01-01"
+                                                }
+                                            ],
+                                            "citedActs": [],
+                                            "osr": {
+                                                "status": "available",
+                                                "years": [
+                                                    2027,
+                                                    2028,
+                                                    2029,
+                                                    2030,
+                                                    2031,
+                                                    2032,
+                                                    2033,
+                                                    2034,
+                                                    2035,
+                                                    2036
+                                                ],
+                                                "rows": [
+                                                    {
+                                                        "section": "income",
+                                                        "label": "Dochody ogółem",
+                                                        "amounts": [
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0
+                                                        ],
+                                                        "total": 18000.0
+                                                    },
+                                                    {
+                                                        "section": "income",
+                                                        "label": "budżet państwa",
+                                                        "amounts": [
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0,
+                                                            400.0
+                                                        ],
+                                                        "total": 4000.0
+                                                    },
+                                                    {
+                                                        "section": "balance",
+                                                        "label": "Saldo ogółem",
+                                                        "amounts": [
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0,
+                                                            1800.0
+                                                        ],
+                                                        "total": 18000.0
+                                                    }
+                                                ],
+                                                "rawText": "6. Wpływ na sektor finansów publicznych\n…\nŹródła finansowania  Środki w szacunkowej wysokości 1,4 mld zł…"
+                                            }
                                         }
                                     }
                                 }
@@ -314,6 +412,116 @@
                     },
                     "404": {
                         "description": "Nie ma takiego procesu.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/budget/{year}": {
+            "get": {
+                "tags": [
+                    "budget"
+                ],
+                "summary": "Budżet państwa w roku: plan po zmianach i wykonanie narastająco (Trezor MF, Rb-27 i Rb-28)",
+                "description": "Kwoty w zł. Plan to plan po zmianach, a nie plan z ustawy budżetowej. Wykonanie jest częściowe: do końca miesiąca `latestMonth`, najnowszego z oboma sprawozdaniami. Deficyt = dochody − wydatki (ujemny przy deficycie).",
+                "operationId": "getStateBudget",
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "path",
+                        "description": "Rok budżetowy, np. 2026",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Podsumowanie, przebieg miesięczny, dochody według źródeł i wydatki według działów.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StateBudget"
+                                },
+                                "examples": {
+                                    "2026, styczeń": {
+                                        "value": {
+                                            "year": 2026,
+                                            "latestMonth": 9,
+                                            "summary": {
+                                                "month": 9,
+                                                "revenue": {
+                                                    "planAfterChanges": 6.472E11,
+                                                    "executed": 4.3881883623E11
+                                                },
+                                                "expenditure": {
+                                                    "planAfterChanges": 9.1894E11,
+                                                    "executed": 6.1102755579E11
+                                                },
+                                                "deficit": {
+                                                    "planAfterChanges": -2.7174E11,
+                                                    "executed": -1.7220871956E11
+                                                }
+                                            },
+                                            "months": [
+                                                {
+                                                    "month": 9,
+                                                    "revenue": {
+                                                        "planAfterChanges": 6.472E11,
+                                                        "executed": 4.3881883623E11
+                                                    },
+                                                    "expenditure": {
+                                                        "planAfterChanges": 9.1894E11,
+                                                        "executed": 6.1102755579E11
+                                                    },
+                                                    "deficit": {
+                                                        "planAfterChanges": -2.7174E11,
+                                                        "executed": -1.7220871956E11
+                                                    }
+                                                }
+                                            ],
+                                            "revenueBySource": [
+                                                {
+                                                    "code": "vat",
+                                                    "name": "Podatek od towarów i usług (VAT)",
+                                                    "amounts": {
+                                                        "planAfterChanges": 3.415E11,
+                                                        "executed": 2.4408645672E11
+                                                    }
+                                                }
+                                            ],
+                                            "expenditureByDivision": [
+                                                {
+                                                    "code": "753",
+                                                    "name": "Obowiązkowe ubezpieczenia społeczne",
+                                                    "amounts": {
+                                                        "planAfterChanges": 1.90971660176E11,
+                                                        "executed": 1.3187345293741E11
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Brak zaimportowanych danych za ten rok.",
                         "headers": {},
                         "content": {
                             "application/json": {
@@ -378,25 +586,24 @@
                 "tags": [
                     "import"
                 ],
-                "summary": "Uruchamia import źródła w tle (tylko z localhost)",
+                "summary": "Uruchamia import w tle (tylko z localhost): jedno źródło albo pełny, przyrostowo; albo samo przeliczenie z surowych kopii",
                 "operationId": "startImport",
                 "parameters": [
                     {
                         "name": "source",
                         "in": "query",
-                        "description": "Źródło: sejm",
+                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)",
                         "required": true,
                         "deprecated": false,
                         "explode": false,
                         "schema": {
-                            "title": "String",
-                            "type": "string"
+                            "$ref": "#/components/schemas/ImportSourceDto"
                         }
                     },
                     {
                         "name": "term",
                         "in": "query",
-                        "description": "Kadencja Sejmu (domyślnie 10)",
+                        "description": "Kadencja Sejmu (domyślnie 10; sejm, eli, all)",
                         "required": false,
                         "deprecated": false,
                         "explode": false,
@@ -409,7 +616,7 @@
                     {
                         "name": "year",
                         "in": "query",
-                        "description": "Rok aktywności procesu (domyślnie bieżący)",
+                        "description": "Rok aktywności procesu albo rok budżetu (domyślnie bieżący)",
                         "required": false,
                         "deprecated": false,
                         "explode": false,
@@ -417,6 +624,18 @@
                             "title": "Int",
                             "type": "integer",
                             "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "rederive",
+                        "in": "query",
+                        "description": "true: bez zapytań do źródeł, tylko ponowne wyprowadzenie danych z zapisanych surowych odpowiedzi (tryb przebiegu `rederive`)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Boolean",
+                            "type": "boolean"
                         }
                     }
                 ],
@@ -468,7 +687,7 @@
                         }
                     },
                     "409": {
-                        "description": "Import tego źródła już trwa.",
+                        "description": "Inny import już trwa.",
                         "headers": {},
                         "content": {
                             "application/json": {
@@ -723,9 +942,179 @@
                     }
                 }
             },
+            "LegalActDto": {
+                "title": "LegalActDto",
+                "required": [
+                    "eli",
+                    "executiveActs",
+                    "title",
+                    "tribunalRulings"
+                ],
+                "type": "object",
+                "properties": {
+                    "eli": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "title": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "publishedIn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "status": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "promulgatedOn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "entryIntoForce": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "executiveActs": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "tribunalRulings": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "isapUrl": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "LawLabelDto": {
+                "title": "LawLabelDto",
+                "type": "string",
+                "enum": [
+                    "in_force",
+                    "awaiting_entry_into_force"
+                ]
+            },
+            "AmendedActDto": {
+                "title": "AmendedActDto",
+                "required": [
+                    "act"
+                ],
+                "type": "object",
+                "properties": {
+                    "act": {
+                        "$ref": "#/components/schemas/LegalActDto"
+                    },
+                    "entryIntoForce": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "OsrDto": {
+                "title": "OsrDto",
+                "required": [
+                    "rows",
+                    "status",
+                    "years"
+                ],
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/OsrStatusDto"
+                    },
+                    "years": {
+                        "title": "ArrayList<Int>",
+                        "type": "array",
+                        "items": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    "rows": {
+                        "title": "ArrayList<OsrRowDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OsrRowDto"
+                        }
+                    },
+                    "rawText": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "OsrStatusDto": {
+                "title": "OsrStatusDto",
+                "type": "string",
+                "enum": [
+                    "available",
+                    "not_government",
+                    "no_osr",
+                    "no_table"
+                ]
+            },
+            "OsrRowDto": {
+                "title": "OsrRowDto",
+                "required": [
+                    "amounts",
+                    "label",
+                    "section",
+                    "total"
+                ],
+                "type": "object",
+                "properties": {
+                    "section": {
+                        "$ref": "#/components/schemas/OsrSectionDto"
+                    },
+                    "label": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "amounts": {
+                        "title": "ArrayList<Double>",
+                        "type": "array",
+                        "items": {
+                            "title": "Double",
+                            "type": "number",
+                            "format": "double"
+                        }
+                    },
+                    "total": {
+                        "title": "Double",
+                        "type": "number",
+                        "format": "double"
+                    }
+                }
+            },
+            "OsrSectionDto": {
+                "title": "OsrSectionDto",
+                "type": "string",
+                "enum": [
+                    "income",
+                    "expenditure",
+                    "balance"
+                ]
+            },
             "ProcessDetail": {
                 "title": "ProcessDetail",
                 "required": [
+                    "amendedActs",
+                    "citedActs",
+                    "osr",
                     "process",
                     "stages"
                 ],
@@ -742,6 +1131,145 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/StageDto"
+                        }
+                    },
+                    "publication": {
+                        "$ref": "#/components/schemas/LegalActDto"
+                    },
+                    "lawLabel": {
+                        "$ref": "#/components/schemas/LawLabelDto"
+                    },
+                    "amendedActs": {
+                        "title": "ArrayList<AmendedActDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AmendedActDto"
+                        }
+                    },
+                    "citedActs": {
+                        "title": "ArrayList<LegalActDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LegalActDto"
+                        }
+                    },
+                    "osr": {
+                        "$ref": "#/components/schemas/OsrDto"
+                    }
+                }
+            },
+            "BudgetMonth": {
+                "title": "BudgetMonth",
+                "required": [
+                    "deficit",
+                    "expenditure",
+                    "month",
+                    "revenue"
+                ],
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "revenue": {
+                        "$ref": "#/components/schemas/BudgetAmounts"
+                    },
+                    "expenditure": {
+                        "$ref": "#/components/schemas/BudgetAmounts"
+                    },
+                    "deficit": {
+                        "$ref": "#/components/schemas/BudgetAmounts"
+                    }
+                }
+            },
+            "BudgetAmounts": {
+                "title": "BudgetAmounts",
+                "required": [
+                    "executed",
+                    "planAfterChanges"
+                ],
+                "type": "object",
+                "properties": {
+                    "planAfterChanges": {
+                        "title": "Double",
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "executed": {
+                        "title": "Double",
+                        "type": "number",
+                        "format": "double"
+                    }
+                }
+            },
+            "BudgetLine": {
+                "title": "BudgetLine",
+                "required": [
+                    "amounts",
+                    "code",
+                    "name"
+                ],
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "amounts": {
+                        "$ref": "#/components/schemas/BudgetAmounts"
+                    }
+                }
+            },
+            "StateBudget": {
+                "title": "StateBudget",
+                "required": [
+                    "expenditureByDivision",
+                    "latestMonth",
+                    "months",
+                    "revenueBySource",
+                    "summary",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "year": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "latestMonth": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "summary": {
+                        "$ref": "#/components/schemas/BudgetMonth"
+                    },
+                    "months": {
+                        "title": "ArrayList<BudgetMonth>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetMonth"
+                        }
+                    },
+                    "revenueBySource": {
+                        "title": "ArrayList<BudgetLine>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetLine"
+                        }
+                    },
+                    "expenditureByDivision": {
+                        "title": "ArrayList<BudgetLine>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetLine"
                         }
                     }
                 }
@@ -811,6 +1339,16 @@
                         "type": "string"
                     }
                 }
+            },
+            "ImportSourceDto": {
+                "title": "ImportSourceDto",
+                "type": "string",
+                "enum": [
+                    "sejm",
+                    "eli",
+                    "budget",
+                    "all"
+                ]
             }
         },
         "examples": {}

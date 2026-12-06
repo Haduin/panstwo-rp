@@ -87,7 +87,7 @@ fun Application.module(
             single { Processes(get()) }
             single { RawFetcher(sourceClient, get()) }
             single { SejmImport(get(), get(), get(), get()) }
-            single { EliImport(get(), get(), get(), get()) }
+            single { EliImport(get(), get(), get(), get(), clock = clock) }
             single { Budget(get()) }
             single { TrezorImport(get(), get(), get(), get()) }
             single { ImportService(get(), get(), get(), get(), app) }

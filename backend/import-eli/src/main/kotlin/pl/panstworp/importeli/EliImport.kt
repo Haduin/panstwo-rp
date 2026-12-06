@@ -31,15 +31,20 @@ class EliImport(
     private val runs: ImportRuns,
     private val baseUrl: String = "https://api.sejm.gov.pl",
 ) {
-    /** Pobiera ustawę, akty przez nią zmieniane i, dla obwieszczenia z tekstem jednolitym, akt bazowy. */
+    /**
+     * Pobiera ustawę, akty przez nią zmieniane i, dla obwieszczenia z tekstem jednolitym, akt bazowy. Akty już zapisane
+     * bierze z surowych kopii, więc kolejny przebieg pyta ELI tylko o ustawy z nowym adresem ELI i nowe akty przywołane.
+     */
     suspend fun fetch(runId: Long, term: Int) {
-        val fetched = mutableMapOf<String, JsonObject>()
+        // shortcut: zapisany akt nie jest pobierany ponownie (status i liczba aktów wykonawczych się starzeją); odświeżać okresowo, gdy UI pokaże je jako bieżące.
+        val fetched = raw.latestJson(ELI, "act/").associateTo(mutableMapOf()) {
+            it.resource.removePrefix("act/") to Json.parseToJsonElement(it.body).jsonObject
+        }
         suspend fun act(eli: String): JsonObject = fetched.getOrPut(eli) {
             val response = fetcher.fetch(runId, ELI, actResource(eli), "$baseUrl/eli/acts/$eli")
             if (!response.json) throw SourceException("odpowiedź ELI nie jest JSON-em: ${response.body.decodeToString().take(80)}")
             Json.parseToJsonElement(response.body.decodeToString()).jsonObject
         }
-        // shortcut: każdy przebieg pobiera ELI wszystkich ustaw od nowa (ok. 100 ustaw w roku); przyrostowo w zgłoszeniu 08 (harmonogram)
         for ((number, eli) in processes.eliAddresses(term)) {
             try {
                 for (ref in act(eli).refs(AMENDED)) {

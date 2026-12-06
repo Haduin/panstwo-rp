@@ -24,6 +24,7 @@ import java.time.Clock
 import java.time.ZoneId
 import java.time.Duration
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -86,8 +87,11 @@ fun Application.module(
             single { TrezorImport(get(), get(), get(), get()) }
             single { ImportService(get(), get(), get(), get(), app) }
             single { clock }
+            single { NightlyImport(get(), clock, DEFAULT_TERM) }
         })
     }
+    val nightly by inject<NightlyImport>()
+    launch { nightly.run() }
     install(ContentNegotiation) { json() }
     install(OpenApi) {
         // 3.0: wersja, którą obsługują walidator kontraktu w testach i openapi-generator

@@ -34,7 +34,7 @@ class BudgetImportApiTest {
             koin = getKoin()
         }
 
-        val started = client.post("/api/import-runs?source=trezor&year=2026")
+        val started = client.post("/api/import-runs?source=budget&year=2026")
         assertEquals(HttpStatusCode.Accepted, started.status)
         Contract.assertResponseMatches(client, "POST", "/api/import-runs", started)
 
@@ -82,7 +82,7 @@ class BudgetImportApiTest {
 
         // The next import asks only for the dictionaries and the still unpublished October.
         source.requested.clear()
-        client.post("/api/import-runs?source=trezor&year=2026")
+        client.post("/api/import-runs?source=budget&year=2026")
         assertEquals(0, awaitFinishedRun(client).recordCount)
         val reports = source.requested.filter { "sprawozdania" in it }
         assertEquals(2, reports.size)

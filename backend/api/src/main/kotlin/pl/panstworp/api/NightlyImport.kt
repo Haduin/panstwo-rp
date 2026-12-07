@@ -5,6 +5,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.LocalTime
 import java.time.ZoneId
+import org.slf4j.LoggerFactory
 
 /**
  * Harmonogram w procesie `api`: pełny import raz na dobę o [at] czasu warszawskiego; nic nie rusza przy starcie aplikacji.
@@ -22,6 +23,7 @@ class NightlyImport(
         while (true) {
             val now = clock.instant().atZone(WARSAW)
             val next = now.with(at).let { if (it.isAfter(now)) it else it.plusDays(1) }
+            log.info("Następny import nocny: {}", next)
             sleep(Duration.between(now, next))
             // przebieg nocny pomija się, gdy trwa import ręczny
             imports.start(ImportSource.ALL, term, year, "nightly")
@@ -29,6 +31,7 @@ class NightlyImport(
     }
 
     private companion object {
+        val log = LoggerFactory.getLogger(NightlyImport::class.java)
         val WARSAW: ZoneId = ZoneId.of("Europe/Warsaw")
     }
 }

@@ -2,5 +2,6 @@
 dependencies {
     api(project(":persistence"))
     api(libs.kotlinx.coroutines.core)
+    api(libs.slf4j.api)
     implementation(libs.kotlinx.serialization.json)
 }

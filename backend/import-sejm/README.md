@@ -62,8 +62,6 @@ Limity: kod nie zna limitu API Sejmu. Obowiązuje domyślny odstęp 200 ms z `Jd
 ## Ograniczenia i znane problemy
 
 - Przyrostowość ma dwa progi. Proces z `changeDate` sprzed roku `year` nie jest pobierany, a `derive` zapisuje tylko procesy z etapem w roku `year`. Tabela `legislative_process` nie obejmuje całej kadencji.
-- Lista procesów jest parsowana bez `requireJson` ([SejmImport.kt:60](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L60)). Strona HTML z kodem 200 zamiast listy przerywa cały krok błędem parsowania JSON, a nie czytelnym `SourceException`.
-- `derive` szuka kopii po prefiksie zapisanym literalnie (`"process/term$term/"`, [SejmImport.kt:124](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L124)), a nie przez `processResource`. Działa, ale odbiega od standardu „zasoby nazywane jedną funkcją”.
 - PDF druku i DOCX nie są pobierane ponownie, gdy już są. Zmiana pliku po stronie Sejmu nie zostanie zauważona.
 - OSR tylko dla projektów rządowych (po tytule). Projekty bez `-ustawa.docx` (część poselskich) nie mają tekstu ani aktów przywołanych.
 - `OsrParser`: kwota z separatorem tysięcy spacją („1 800”) jest czytana jako dwie liczby ([OsrParser.kt:32](src/main/kotlin/pl/panstworp/importsejm/OsrParser.kt#L32)); samokontrola sum to wykaże. Pierwsza linia „7.” w tekście kończy sekcję, nawet gdy to nie nagłówek pkt 7.

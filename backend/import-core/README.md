@@ -18,7 +18,7 @@ Wspólna infrastruktura modułów `import-*`. Sam niczego nie importuje.
 Moduł nie zna adresów źródeł. Zasady ruchu sieciowego dotyczą wszystkich modułów importu:
 
 - `User-Agent`: `panstwo-rp/0.1 (+https://github.com/Haduin/panstwo-rp)` ([SourceClient.kt:21](src/main/kotlin/pl/panstworp/importcore/SourceClient.kt#L21)).
-- Odstęp między zapytaniami: domyślnie 200 ms ([SourceClient.kt:28](src/main/kotlin/pl/panstworp/importcore/SourceClient.kt#L28)), dla wybranych hostów dłuższy (`hostIntervals`). Aplikacja ustawia 750 ms dla `trezor-api.mf.gov.pl` ([Main.kt:82](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L82)).
+- Odstęp między zapytaniami: domyślnie 200 ms ([SourceClient.kt:28](src/main/kotlin/pl/panstworp/importcore/SourceClient.kt#L28)), dla wybranych hostów dłuższy (`hostIntervals`). Aplikacja ustawia 750 ms dla `trezor-api.mf.gov.pl` ([Main.kt:84](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L84)).
 - Timeout połączenia 20 s, timeout zapytania 3 min ([SourceClient.kt:33](src/main/kotlin/pl/panstworp/importcore/SourceClient.kt#L33), [SourceClient.kt:48](src/main/kotlin/pl/panstworp/importcore/SourceClient.kt#L48)).
 - Odpowiedź jest „JSON-em” tylko przy statusie 200 i `Content-Type` zawierającym `json` ([RawFetcher.kt:27](src/main/kotlin/pl/panstworp/importcore/RawFetcher.kt#L27)). Wtedy trafia do `body_json`, wszystko inne (PDF, DOCX, HTML, błędy) do `body_bytes`.
 - Status inny niż 200 i 204 kończy się `SourceException` po zapisie kopii ([RawFetcher.kt:42](src/main/kotlin/pl/panstworp/importcore/RawFetcher.kt#L42)). 204 przechodzi dalej; o jego znaczeniu decyduje moduł źródła (Trezor: „brak danych”).
@@ -35,7 +35,7 @@ Krok wyprowadzania czyta kopie przez `RawResponses.latestJson` / `latestFiles` /
 
 ## Jak uruchomić
 
-Nie uruchamia się samodzielnie. Aplikacja składa `RawFetcher(sourceClient, RawResponses)` w Koin i przekazuje go do `SejmImport`, `EliImport` i `TrezorImport` ([Main.kt:97](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L97)).
+Nie uruchamia się samodzielnie. Aplikacja składa `RawFetcher(sourceClient, RawResponses)` w Koin i przekazuje go do `SejmImport`, `EliImport` i `TrezorImport` ([Main.kt:99](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L99)).
 
 Testy: moduł nie ma własnych testów. Jest sprawdzany pośrednio testami API w `backend/api` (`ProcessImportApiTest`, `ScheduledImportApiTest`, `BudgetImportApiTest`) z `RecordedSourceClient`, który odpowiada nagraniami z `api/src/test/resources/recordings/`, a na brak nagrania zwraca HTTP 500 ([RecordedSourceClient.kt:12](../api/src/test/kotlin/pl/panstworp/api/RecordedSourceClient.kt#L12)).
 

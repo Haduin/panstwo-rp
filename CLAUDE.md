@@ -42,7 +42,7 @@ Do sprawdzenia (brak pewnego API, prawdopodobnie scraping lub pliki):
 
 Zasady pracy ze źródłami:
 - Zapisuj surowe odpowiedzi (z datą pobrania i URL), a analizy licz na tej kopii. Źródło może się zmienić, a analiza musi dać się odtworzyć.
-- Synchronizacja przyrostowa przez pole `changeDate` (jest w API Sejmu i ELI), bez pobierania wszystkiego od nowa.
+- Synchronizacja przyrostowa, bez pobierania wszystkiego od nowa. Sejm: przez pole `changeDate`. ELI: pobierane są tylko akty, których brak w bazie, a własny akt ustawy do czasu wejścia w życie (świadomy skrót, `shortcut:` w `EliImport.fetch`).
 - Kadencja Sejmu (`term10`) ma być parametrem, nie stałą: porównania sięgają wcześniejszych kadencji.
 - Nie obciążaj API: limity zapytań, cache, `User-Agent` z nazwą projektu.
 
@@ -93,8 +93,7 @@ Prototyp: `prototypes/ustawy/ustawy.py` (wynik w `ustawy.json` i `ustawy.html`).
 - [ ] Wpływ na prawo na poziomie przepisów: które artykuły zmienianych ustaw się zmieniają (tekst projektu: „w art. X …”), a nie tylko które ustawy.
 - [ ] Projekty bez `-ustawa.docx` (część poselskich) to tylko PDF; brak listy zmienianych aktów.
 - [ ] Przypadki z prawdziwych danych dla statusu: weto, skierowanie do TK, ustawa ponownie uchwalona po wecie (reguły w `STATUS_RULES` mają `shortcut`).
-- [ ] Przywołania Dz. U. w projekcie obejmują też akty tylko wspomniane, nie zmieniane (limit 15).
-- [ ] Przechowywanie rekordów i przyrostowe odświeżanie po `changeDate` (teraz każde uruchomienie pobiera wszystko od nowa).
+- [ ] Przywołania Dz. U. w projekcie obejmują też akty tylko wspomniane, nie zmieniane.
 
 ## Koncepcja na później: „Aktualne prawo” jak historia gita
 

@@ -1,0 +1,59 @@
+# import-budget
+
+Import budżetu państwa (dochody i wydatki, plan i wykonanie) z Trezor API Ministerstwa Finansów.
+
+## Co robi
+
+`TrezorImport` ([TrezorImport.kt:29](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L29)) działa w dwóch krokach (ADR 0001):
+
+1. `fetch(runId, year)` ([TrezorImport.kt:40](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L40)):
+   - Przy każdym przebiegu pobiera wszystkie strony słowników działów i dysponentów ([TrezorImport.kt:41](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L41)).
+   - Dla Rb-27, potem Rb-28, idzie po miesiącach 1–12. Miesiąc, który ma już pozycje w `budget_item`, pomija ([TrezorImport.kt:47](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L47)).
+   - Odpowiedź 204 oznacza „miesiąc jeszcze nieopublikowany” i kończy pętlę dla danego sprawozdania ([TrezorImport.kt:55](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L55)). Błąd też kończy pętlę: dalsze miesiące by nie przeszły (np. limit zapytań), a następny przebieg zacznie od tego miesiąca ([TrezorImport.kt:60](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L60)).
+   - Strony pobiera do momentu, gdy `links[0].next` jest pusty ([TrezorImport.kt:99](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L99), [TrezorImport.kt:142](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L142)).
+   - Zwraca listę pobranych okresów (sprawozdanie, miesiąc).
+2. `derive(runId, year, periods)` ([TrezorImport.kt:70](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L70)): bez zapytań. Dla każdego okresu sprawdza komplet stron (numery 1..n, każda poza ostatnią wskazuje następną, [TrezorImport.kt:81](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L81)), parsuje wiersze na `BudgetItem` i zastępuje miesiąc w jednej transakcji. Domyślnie (`rederive`) przelicza wszystkie 24 okresy roku ([TrezorImport.kt:152](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L152)).
+
+Pozycja ma pełną klasyfikację: dysponent, część, dział, rozdział, paragraf, `plan` i `executed` ([TrezorImport.kt:124](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L124); klasa [BudgetItem.kt](../domain/src/main/kotlin/pl/panstworp/domain/BudgetItem.kt)). Wykonanie to pole `dochody_wykonane` dla Rb-27 i `wykonanie` dla Rb-28 ([TrezorImport.kt:137](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L137)). `aggregate = true` ma pozycja dysponenta nadrzędnego (takiego, który w słowniku dysponentów jest czyimś `id_dysp_nadrz` i jest aktywny w roku, [TrezorImport.kt:117](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L117)). Jego sprawozdanie zbiorcze powtarza kwoty podległych, więc widoki je pomijają.
+
+## Źródło
+
+Trezor API MF, `https://trezor-api.mf.gov.pl/api/v1` (parametr `baseUrl`, [TrezorImport.kt:34](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L34)). REST/JSON, bez klucza.
+
+| Zapytanie | Zasób w `raw_response` (`source = trezor`) |
+|---|---|
+| `/slownik/dzialy?limit=500&page={p}` | `dictionary/divisions/{p}` |
+| `/slownik/dysponenci?limit=500&page={p}` | `dictionary/disposers/{p}` |
+| `/sprawozdania-RB27?rok={r}&miesiac={m}&limit=500&page={p}` | `rb27/{r}/{mm}/{p}` |
+| `/sprawozdania-RB28?rok={r}&miesiac={m}&limit=500&page={p}` | `rb28/{r}/{mm}/{p}` |
+
+Adresy: [TrezorImport.kt:52](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L52), [TrezorImport.kt:102](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L102); nazwa zasobu: [TrezorImport.kt:153](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L153).
+
+- Parametry `rok`, `miesiac`, `limit`, `page`. `limit` jest wymagany, od 1 do 500 ([specyfikacja Trezor API](https://trezor-api.mf.gov.pl/dev/index.html)); kod używa maksimum ([TrezorImport.kt:151](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L151)).
+- Kwoty w zł, narastająco od początku roku; `plan` to plan po zmianach ([V7__budget.sql:2](../persistence/src/main/resources/db/migration/V7__budget.sql#L2), [BudgetItem.kt:10](../domain/src/main/kotlin/pl/panstworp/domain/BudgetItem.kt#L10)).
+- Limit zapytań: 200 na minutę i 5000 na godzinę na adres IP ([specyfikacja Trezor API](https://trezor-api.mf.gov.pl/dev/index.html); nagłówki `x-rate-limit-*` pokazują okno godzinne). Aplikacja ustawia odstęp 750 ms dla tego hosta, czyli 80 na minutę i 4800 na godzinę ([Main.kt:82](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L82)).
+- Wolumen: kod go nie mierzy. Według komentarza w [api.http:29](../http/api.http#L29) pierwszy pełny import roku trwa ok. 35 min przez limit zapytań.
+
+## Co zapisuje
+
+- `raw_response`: strony słowników i sprawozdań.
+- `budget_item` przez `Budget.replaceMonth` ([Budget.kt:31](../persistence/src/main/kotlin/pl/panstworp/persistence/Budget.kt#L31); tabela [Tables.kt:123](../persistence/src/main/kotlin/pl/panstworp/persistence/Tables.kt#L123), migracja [V7__budget.sql:4](../persistence/src/main/resources/db/migration/V7__budget.sql#L4)). Każda pozycja wskazuje stronę, z której pochodzi (`raw_response_id`).
+- `import_error`: klucz okresu, np. `Rb-27 09/2026` ([TrezorImport.kt:156](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L156)).
+
+Z `budget_item` i kopii słownika działów liczą się widoki SQL czytane przez API (`/api/budget/{year}`): `budget_monthly_total` (miesiąc tylko z oboma sprawozdaniami), `budget_revenue_by_source`, `budget_division_name` (nazwy działów z najnowszej strony 1 słownika w `raw_response`), `budget_expenditure_by_division` ([V7__budget.sql:23](../persistence/src/main/resources/db/migration/V7__budget.sql#L23), [V7__budget.sql:46](../persistence/src/main/resources/db/migration/V7__budget.sql#L46), [V7__budget.sql:69](../persistence/src/main/resources/db/migration/V7__budget.sql#L69), [V7__budget.sql:81](../persistence/src/main/resources/db/migration/V7__budget.sql#L81)).
+
+## Jak uruchomić
+
+- Ręcznie, tylko z localhost: `POST /api/import-runs?source=budget&year=2026` ([api.http:30](../http/api.http#L30)). `ImportService` wykonuje `fetch`, potem `derive` tylko dla pobranych okresów ([ImportService.kt:91](../api/src/main/kotlin/pl/panstworp/api/ImportService.kt#L91)).
+- `&rederive=true`: `derive` dla wszystkich 24 okresów roku z zapisanych kopii.
+- Co noc o 3:00 jako trzeci krok `source=all`, po Sejmie i ELI. Rok z `IMPORT_YEAR`, domyślnie 2026, a nie z zegara ([Main.kt:63](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L63)).
+- Testy: moduł nie ma własnych testów. `BudgetImportApiTest` w `backend/api` importuje nagrany rok 2026 do 204 w październiku (`api/src/test/resources/recordings/trezor/`).
+
+## Ograniczenia i znane problemy
+
+- Zapisany miesiąc nie jest pobierany ponownie, więc korekty MF w opublikowanym miesiącu przepadają ([TrezorImport.kt:46](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L46)).
+- Miesiąc pobrany, ale niewyprowadzony (błąd w `derive`), nie ma pozycji w `budget_item`, więc następny przebieg pobierze go ponownie.
+- Przerwany w połowie miesiąc zostawia w `raw_response` część stron. Kontrola kompletu w `derive` zgłosi wtedy błąd „brak strony sprawozdania” albo „niepełne stronicowanie”.
+- Słowniki są pobierane w całości przy każdym przebiegu.
+- Widok nazw działów zakłada, że słownik działów mieści się na jednej stronie ([V7__budget.sql:76](../persistence/src/main/resources/db/migration/V7__budget.sql#L76)).
+- Tylko budżet państwa (Rb-27, Rb-28). Bez samorządów, funduszy i pierwotnego planu z ustawy budżetowej.

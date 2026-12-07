@@ -6,6 +6,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import pl.panstworp.domain.LegalAct
 import pl.panstworp.importcore.RawFetcher
+import pl.panstworp.importcore.addError
+import pl.panstworp.importcore.progress
 import pl.panstworp.importcore.str
 import pl.panstworp.importsejm.SEJM
 import pl.panstworp.importsejm.SejmImport
@@ -16,6 +18,7 @@ import pl.panstworp.persistence.RawResponses
 import pl.panstworp.persistence.StoredJson
 import java.time.Clock
 import java.time.LocalDate
+import org.slf4j.LoggerFactory
 
 const val ELI = "eli"
 
@@ -47,7 +50,10 @@ class EliImport(
             fetcher.fetch(runId, ELI, actResource(eli), "$baseUrl/eli/acts/$eli").requireJson("odpowiedź ELI").jsonObject
         }
         val today = LocalDate.now(clock)
-        for ((number, eli) in processes.eliAddresses(term)) {
+        val laws = processes.eliAddresses(term)
+        for ((i, entry) in laws.entries.withIndex()) {
+            val (number, eli) = entry
+            log.progress("Ustawy z adresem ELI", i + 1, laws.size)
             try {
                 fetched[eli]?.let { stored ->
                     val inForce = stored.str("entryIntoForce")?.let(LocalDate::parse)?.let { it <= today } == true
@@ -57,16 +63,19 @@ class EliImport(
                     act(ref.id).refs(CONSOLIDATED_FOR).firstOrNull()?.let { act(it.id) }
                 }
             } catch (e: Exception) {
-                runs.addError(runId, "druk $number", "ELI: ${e.message ?: e}")
+                runs.addError(log, runId, "druk $number", e, prefix = "ELI: ")
             }
         }
-        for ((number, text) in billTexts(term)) {
+        val texts = billTexts(term)
+        for ((i, entry) in texts.entries.withIndex()) {
+            val (number, text) = entry
+            log.progress("Akty przywołane w projektach", i + 1, texts.size)
             try {
                 for (address in citedAddresses(text)) {
                     act(address).refs(CONSOLIDATED_FOR).firstOrNull()?.let { act(it.id) }
                 }
             } catch (e: Exception) {
-                runs.addError(runId, "druk $number", "ELI (akty przywołane): ${e.message ?: e}")
+                runs.addError(log, runId, "druk $number", e, prefix = "ELI (akty przywołane): ")
             }
         }
     }
@@ -85,14 +94,14 @@ class EliImport(
                 processes.saveLaw(term, number, law.toSource(), amended)
                 count++
             } catch (e: Exception) {
-                if (runId != null) runs.addError(runId, "druk $number", "wyprowadzenie ELI: ${e.message ?: e}")
+                runs.addError(log, runId, "druk $number", e, prefix = "wyprowadzenie ELI: ")
             }
         }
         for ((number, text) in billTexts(term)) {
             try {
                 processes.saveCitations(term, number, resolveCited(citedAddresses(text), acts).map { it.toSource() })
             } catch (e: Exception) {
-                if (runId != null) runs.addError(runId, "druk $number", "wyprowadzenie aktów przywołanych: ${e.message ?: e}")
+                runs.addError(log, runId, "druk $number", e, prefix = "wyprowadzenie aktów przywołanych: ")
             }
         }
         return count
@@ -126,6 +135,7 @@ class EliImport(
     }
 
     companion object {
+        private val log = LoggerFactory.getLogger(EliImport::class.java)
         private const val AMENDED = "Akty zmienione"
         private const val CONSOLIDATED_FOR = "Tekst jednolity dla aktu"
         private const val EXECUTIVE_ACTS = "Akty wykonawcze"

@@ -9,11 +9,13 @@ import kotlinx.serialization.json.jsonObject
 import pl.panstworp.domain.BudgetItem
 import pl.panstworp.domain.BudgetReport
 import pl.panstworp.importcore.RawFetcher
+import pl.panstworp.importcore.addError
 import pl.panstworp.importcore.str
 import pl.panstworp.persistence.Budget
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.RawResponses
 import java.math.BigDecimal
+import org.slf4j.LoggerFactory
 
 const val TREZOR = "trezor"
 
@@ -44,11 +46,19 @@ class TrezorImport(
                 // shortcut: zapisany miesiąc nie jest pobierany ponownie (korekty MF przepadają); gdy MF zacznie je publikować, odświeżać ostatni miesiąc.
                 if (budget.hasMonth(report, year, month)) continue
                 try {
-                    if (!fetchPages(runId, reportResource(report, year, month), "$baseUrl/sprawozdania-${report.name}?rok=$year&miesiac=$month&")) break
+                    if (!fetchPages(
+                            runId,
+                            reportResource(report, year, month),
+                            "$baseUrl/sprawozdania-${report.name}?rok=$year&miesiac=$month&"
+                        )
+                    ) {
+                        log.info("{}: jeszcze nieopublikowane", periodKey(report, year, month))
+                        break
+                    }
                     fetched += report to month
                 } catch (e: Exception) {
                     // Dalsze miesiące też by nie przeszły (np. limit zapytań); następny przebieg zacznie od tego.
-                    runs.addError(runId, periodKey(report, year, month), e.message ?: e.toString())
+                    runs.addError(log, runId, periodKey(report, year, month), e)
                     break
                 }
             }
@@ -68,15 +78,18 @@ class TrezorImport(
                 check(parents.isNotEmpty()) { "brak słownika dysponentów" }
                 val parsed = pages.map { Json.parseToJsonElement(it.body).jsonObject }
                 // Komplet stron: 1..n, każda poza ostatnią wskazuje następną (stara nadmiarowa strona też to psuje).
-                check(pages.map { it.resource.substringAfterLast('/').toInt() } == (1..pages.size).toList()) { "brak strony sprawozdania" }
+                check(pages.map {
+                    it.resource.substringAfterLast('/').toInt()
+                } == (1..pages.size).toList()) { "brak strony sprawozdania" }
                 check(parsed.map { it.hasNext() } == List(pages.size - 1) { true } + false) { "niepełne stronicowanie" }
                 val items = pages.zip(parsed).flatMap { (page, json) ->
                     json.data().map { row -> parseItem(row, report, year, month, parents) to page.id }
                 }
                 budget.replaceMonth(report, year, month, items)
+                log.info("{}: {} pozycji z {} stron", periodKey(report, year, month), items.size, pages.size)
                 count += items.size
             } catch (e: Exception) {
-                if (runId != null) runs.addError(runId, periodKey(report, year, month), "wyprowadzenie: ${e.message ?: e}")
+                runs.addError(log, runId, periodKey(report, year, month), e, prefix = "wyprowadzenie: ")
             }
         }
         return count
@@ -88,7 +101,14 @@ class TrezorImport(
         while (true) {
             val fetched = fetcher.fetch(runId, TREZOR, "$resource/$page", "${url}limit=$PAGE_SIZE&page=$page")
             if (fetched.status == 204) return false
-            if (!fetched.requireJson().jsonObject.hasNext()) return true
+            if (!fetched.requireJson().jsonObject.hasNext()) return true.also {
+                log.info(
+                    "{}: pobrano {} stron",
+                    resource,
+                    page
+                )
+            }
+            if (page % 20 == 0) log.info("{}: strona {}", resource, page)
             page++
         }
     }
@@ -119,15 +139,23 @@ class TrezorImport(
     }
 
     private fun JsonObject.data() = getValue("data").jsonArray.map { it.jsonObject }
-    private fun JsonObject.hasNext() = (this["links"]?.jsonArray?.firstOrNull()?.jsonObject?.get("next") ?: JsonNull) != JsonNull
+    private fun JsonObject.hasNext() =
+        (this["links"]?.jsonArray?.firstOrNull()?.jsonObject?.get("next") ?: JsonNull) != JsonNull
+
     private fun JsonObject.num(key: String): BigDecimal =
-        (this[key] as? JsonPrimitive)?.takeIf { !it.isString && it != JsonNull }?.content?.let(::BigDecimal) ?: error("brak liczby w polu $key")
+        (this[key] as? JsonPrimitive)?.takeIf { !it.isString && it != JsonNull }?.content?.let(::BigDecimal)
+            ?: error("brak liczby w polu $key")
 
     companion object {
+        private val log = LoggerFactory.getLogger(TrezorImport::class.java)
         private const val PAGE_SIZE = 500 // maksimum Trezora
         private val ALL_PERIODS = BudgetReport.entries.flatMap { r -> (1..12).map { r to it } }
-        fun reportResource(report: BudgetReport, year: Int, month: Int) = "${report.name.lowercase()}/$year/${"%02d".format(month)}"
-        private fun periodKey(report: BudgetReport, year: Int, month: Int) = "${report.label} ${"%02d".format(month)}/$year"
+        fun reportResource(report: BudgetReport, year: Int, month: Int) =
+            "${report.name.lowercase()}/$year/${"%02d".format(month)}"
+
+        private fun periodKey(report: BudgetReport, year: Int, month: Int) =
+            "${report.label} ${"%02d".format(month)}/$year"
+
         private val BudgetReport.label get() = if (this == BudgetReport.RB27) "Rb-27" else "Rb-28"
     }
 }

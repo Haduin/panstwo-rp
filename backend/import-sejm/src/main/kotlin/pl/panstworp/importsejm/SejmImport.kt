@@ -19,6 +19,8 @@ import pl.panstworp.domain.totalMismatches
 import pl.panstworp.importcore.PdfText
 import pl.panstworp.importcore.PdftotextLayout
 import pl.panstworp.importcore.RawFetcher
+import pl.panstworp.importcore.addError
+import pl.panstworp.importcore.progress
 import pl.panstworp.importcore.isPdf
 import pl.panstworp.importcore.SourceException
 import pl.panstworp.importcore.str
@@ -29,6 +31,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.zip.ZipInputStream
+import org.slf4j.LoggerFactory
 
 const val SEJM = "sejm"
 
@@ -54,25 +57,30 @@ class SejmImport(
         }
         val list = fetcher.fetch(runId, SEJM, "processes/term$term", "$baseUrl/sejm/term$term/processes?documentType=projekt%20ustawy&limit=5000")
         // Proces z etapem w roku ma changeDate co najmniej z tego roku; reszty nie pobieramy.
-        val candidates = Json.parseToJsonElement(list.body.decodeToString()).jsonArray
+        val listed = Json.parseToJsonElement(list.body.decodeToString()).jsonArray
+        val candidates = listed
             .map { it.jsonObject }
             .filter { (it.str("changeDate") ?: "") >= "$year-01-01" }
             .filter { stored[it.str("number")] != it.str("changeDate") }
             .mapNotNull { it.str("number") }
-        for (number in candidates) {
+        log.info("Procesy na liście: {}, do pobrania (zmienione): {}", listed.size, candidates.size)
+        for ((i, number) in candidates.withIndex()) {
+            log.progress("Procesy Sejmu", i + 1, candidates.size)
             try {
                 fetcher.fetch(runId, SEJM, processResource(term, number), "$baseUrl/sejm/term$term/processes/$number").requireJson()
             } catch (e: Exception) {
-                runs.addError(runId, "druk $number", e.message ?: e.toString())
+                runs.addError(log, runId, "druk $number", e)
             }
         }
         // O pobraniu PDF decyduje jego własna kopia, a nie zmiana procesu: nieudane pobranie ponawia kolejny przebieg.
-        for (stored in raw.latestJson(SEJM, processResource(term, ""))) {
+        val all = raw.latestJson(SEJM, processResource(term, ""))
+        for ((i, stored) in all.withIndex()) {
+            log.progress("PDF-y z OSR (sprawdzone procesy)", i + 1, all.size, every = 200)
             val number = stored.resource.substringAfterLast('/')
             try {
                 fetchOsrPdf(runId, term, year, number, Json.parseToJsonElement(stored.body).jsonObject)
             } catch (e: Exception) {
-                runs.addError(runId, "druk $number", e.message ?: e.toString())
+                runs.addError(log, runId, "druk $number", e)
             }
         }
     }
@@ -84,7 +92,9 @@ class SejmImport(
      */
     suspend fun fetchBillTexts(runId: Long, term: Int) {
         val stored = raw.latestJson(SEJM, printResource(term, "")).associate { it.resource.substringAfterLast('/') to it.body }
-        for (number in processes.numbersWithoutEli(term)) {
+        val numbers = processes.numbersWithoutEli(term)
+        for ((i, number) in numbers.withIndex()) {
+            log.progress("Teksty projektów (sprawdzone druki)", i + 1, numbers.size)
             try {
                 if (raw.latestBytes(SEJM, billTextResource(term, number))?.body?.isZip() == true) continue
                 val print = stored[number]?.let(Json::parseToJsonElement)
@@ -93,7 +103,7 @@ class SejmImport(
                 val docx = attachments.orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }.firstOrNull { it.endsWith("-ustawa.docx") } ?: continue
                 fetcher.fetch(runId, SEJM, billTextResource(term, number), "$baseUrl/sejm/term$term/prints/$number/$docx")
             } catch (e: Exception) {
-                runs.addError(runId, "druk $number", "tekst projektu: ${e.message ?: e}")
+                runs.addError(log, runId, "druk $number", e, prefix = "tekst projektu: ")
             }
         }
     }
@@ -111,7 +121,9 @@ class SejmImport(
     /** Wyprowadza procesy z aktywnością w [year] z najnowszych zapisanych odpowiedzi; zwraca ich liczbę. */
     fun derive(runId: Long?, term: Int, year: Int): Int {
         var count = 0
-        for (stored in raw.latestJson(SEJM, "process/term$term/")) {
+        val all = raw.latestJson(SEJM, "process/term$term/")
+        for ((i, stored) in all.withIndex()) {
+            log.progress("Wyprowadzanie procesów", i + 1, all.size, every = 200)
             val number = stored.resource.substringAfterLast('/')
             try {
                 val json = Json.parseToJsonElement(stored.body).jsonObject
@@ -136,7 +148,7 @@ class SejmImport(
                 if (Proposer.fromTitle(title) == Proposer.GOVERNMENT) deriveOsr(runId, term, number)
                 count++
             } catch (e: Exception) {
-                if (runId != null) runs.addError(runId, "druk $number", "wyprowadzenie: ${e.message ?: e}")
+                runs.addError(log, runId, "druk $number", e, prefix = "wyprowadzenie: ")
             }
         }
         return count
@@ -148,11 +160,11 @@ class SejmImport(
         val osr = pdf?.let { parseOsr(pdfText.extract(it)) }
         processes.saveOsr(term, number, osr)
         if (runId == null) return
-        for (row in osr?.totalMismatches().orEmpty()) {
-            runs.addError(runId, "druk $number", "ostrzeżenie OSR: wiersz „${row.label}” – suma lat ${row.amounts.sumOf { it }} ≠ Łącznie ${row.total}")
-        }
-        for (row in osr?.balanceMismatches().orEmpty()) {
-            runs.addError(runId, "druk $number", "ostrzeżenie OSR: saldo „${row.label}” ≠ dochody − wydatki w którymś roku")
+        val warnings = osr?.totalMismatches().orEmpty().map { "wiersz „${it.label}” – suma lat ${it.amounts.sumOf { a -> a }} ≠ Łącznie ${it.total}" } +
+            osr?.balanceMismatches().orEmpty().map { "saldo „${it.label}” ≠ dochody − wydatki w którymś roku" }
+        for (warning in warnings) {
+            log.warn("druk {}: ostrzeżenie OSR: {}", number, warning)
+            runs.addError(runId, "druk $number", "ostrzeżenie OSR: $warning")
         }
     }
 
@@ -174,6 +186,7 @@ class SejmImport(
     private fun ByteArray.isZip() = size > 1 && this[0] == 'P'.code.toByte() && this[1] == 'K'.code.toByte()
 
     companion object {
+        private val log = LoggerFactory.getLogger(SejmImport::class.java)
         private val WARSAW = ZoneId.of("Europe/Warsaw")
         fun processResource(term: Int, number: String) = "process/term$term/$number"
 

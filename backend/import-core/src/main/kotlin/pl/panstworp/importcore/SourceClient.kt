@@ -9,6 +9,7 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import org.slf4j.LoggerFactory
 
 class SourceResponse(val url: String, val status: Int, val contentType: String?, val body: ByteArray)
 
@@ -33,6 +34,7 @@ class JdkSourceClient(
         .build()
     private val gate = Mutex()
     private var lastRequest = 0L
+    private val log = LoggerFactory.getLogger(JdkSourceClient::class.java)
 
     override suspend fun get(url: String): SourceResponse {
         val interval = hostIntervals[URI(url).host] ?: minInterval
@@ -46,7 +48,9 @@ class JdkSourceClient(
             .timeout(Duration.ofMinutes(3))
             .GET()
             .build()
+        val started = System.nanoTime()
         val response = http.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray()).await()
+        log.debug("GET {} -> {} w {} ms, {} B", url, response.statusCode(), (System.nanoTime() - started) / 1_000_000, response.body().size)
         return SourceResponse(url, response.statusCode(), response.headers().firstValue("Content-Type").orElse(null), response.body())
     }
 }

@@ -1,10 +1,13 @@
 <configuration>
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <!-- runId i source z MDC: wszystkie linie jednego importu da się odfiltrować (grep "run=12") -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %replace([run=%X{runId} %X{source}] ){'\[run= \] ', ''}%logger{20} - %msg%n</pattern>
         </encoder>
     </appender>
-    <root level="INFO">
+    <!-- poziomy bez rekompilacji: LOG_LEVEL (kod projektu, np. DEBUG dla zapytań HTTP) i LOG_LEVEL_ROOT (biblioteki) -->
+    <logger name="pl.panstworp" level="${LOG_LEVEL:-INFO}"/>
+    <root level="${LOG_LEVEL_ROOT:-INFO}">
         <appender-ref ref="STDOUT"/>
     </root>
 </configuration>

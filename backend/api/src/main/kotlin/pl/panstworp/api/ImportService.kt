@@ -3,6 +3,9 @@ package pl.panstworp.api
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.slf4j.MDCContext
+import kotlinx.coroutines.withContext
+import org.slf4j.LoggerFactory
 import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.importeli.EliImport
 import pl.panstworp.importsejm.SejmImport
@@ -30,34 +33,46 @@ class ImportService(
 
     /** Zwraca id przebiegu albo null, gdy inny import już trwa. [mode]: `manual`, `nightly` albo `rederive`. */
     fun start(source: ImportSource, term: Int, year: Int, mode: String = "manual"): Long? {
-        if (!running.compareAndSet(false, true)) return null
+        if (!running.compareAndSet(false, true)) {
+            log.info("Import {} ({}) pominięty: trwa inny import", source.key, mode)
+            return null
+        }
         val runId = try {
             runs.start(source.key, mode)
         } catch (e: Exception) {
             running.set(false)
             throw e
         }
-        scope.launch(Dispatchers.IO) {
+        // MDC przechodzi z korutyną między wątkami; każda linia przebiegu ma runId, source i mode
+        val mdc = mapOf("runId" to runId.toString(), "source" to source.key, "mode" to mode)
+        scope.launch(Dispatchers.IO + MDCContext(mdc)) {
+            val started = System.nanoTime()
+            log.info("Import start: kadencja {}, rok {}", term, year)
             var count: Int? = null
             try {
                 count = if (source == ImportSource.ALL) {
                     // błąd jednego źródła nie zatrzymuje pozostałych
                     listOf(ImportSource.SEJM, ImportSource.ELI, ImportSource.BUDGET).sumOf { step ->
-                        try {
-                            run(step, runId, term, year, mode == "rederive")
-                        } catch (e: Exception) {
-                            runCatching { runs.addError(runId, "import ${step.key}", e.message ?: e.toString()) }
-                            0
+                        withContext(MDCContext(mdc + ("source" to step.key))) {
+                            try {
+                                run(step, runId, term, year, mode == "rederive")
+                            } catch (e: Exception) {
+                                log.error("Import {} przerwany", step.key, e)
+                                runCatching { runs.addError(runId, "import ${step.key}", e.message ?: e.toString()) }
+                                0
+                            }
                         }
                     }
                 } else {
                     run(source, runId, term, year, mode == "rederive")
                 }
             } catch (e: Exception) {
+                log.error("Import przerwany", e)
                 runCatching { runs.addError(runId, "import", e.message ?: e.toString()) }
             } finally {
-                runCatching { runs.finish(runId, count) }
+                runCatching { runs.finish(runId, count) }.onFailure { log.error("Nie zapisano końca przebiegu", it) }
                 running.set(false)
+                log.info("Import koniec po {}: rekordów {}", elapsed(started), count ?: "brak")
             }
         }
         return runId
@@ -65,14 +80,31 @@ class ImportService(
 
     private suspend fun run(source: ImportSource, runId: Long, term: Int, year: Int, rederive: Boolean): Int = when (source) {
         ImportSource.SEJM -> {
-            if (!rederive) sejm.fetch(runId, term, year)
-            sejm.derive(runId, term, year).also { if (!rederive) sejm.fetchBillTexts(runId, term) }
+            if (!rederive) stage("pobieranie") { sejm.fetch(runId, term, year) }
+            stage("wyprowadzanie") { sejm.derive(runId, term, year) }
+                .also { if (!rederive) stage("teksty projektów") { sejm.fetchBillTexts(runId, term) } }
         }
         ImportSource.ELI -> {
-            if (!rederive) eli.fetch(runId, term)
-            eli.derive(runId, term)
+            if (!rederive) stage("pobieranie") { eli.fetch(runId, term) }
+            stage("wyprowadzanie") { eli.derive(runId, term) }
         }
-        ImportSource.BUDGET -> if (rederive) trezor.derive(runId, year) else trezor.derive(runId, year, trezor.fetch(runId, year))
+        ImportSource.BUDGET -> {
+            val periods = if (rederive) null else stage("pobieranie") { trezor.fetch(runId, year) }
+            stage("wyprowadzanie") { if (periods == null) trezor.derive(runId, year) else trezor.derive(runId, year, periods) }
+        }
         ImportSource.ALL -> error("ALL to nie pojedyncze źródło")
+    }
+
+    /** Etap z logiem startu i końca; wynik liczbowy to liczba rekordów etapu. */
+    private suspend fun <T> stage(name: String, block: suspend () -> T): T {
+        val started = System.nanoTime()
+        log.info("Etap {}: start", name)
+        return block().also { log.info("Etap {}: koniec po {}{}", name, elapsed(started), if (it is Int) ", rekordów $it" else "") }
+    }
+
+    private fun elapsed(startedNanos: Long): String = "%.1f s".format((System.nanoTime() - startedNanos) / 1e9)
+
+    private companion object {
+        val log = LoggerFactory.getLogger(ImportService::class.java)
     }
 }

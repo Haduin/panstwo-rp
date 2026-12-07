@@ -15,6 +15,13 @@ import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.install
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
+import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.calllogging.CallLogging
+import io.ktor.server.plugins.calllogging.processingTimeMillis
+import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.request.httpMethod
+import io.ktor.server.request.path
+import io.ktor.server.request.uri
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.response.respond
 import io.ktor.server.routing.route
@@ -30,6 +37,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.koin.dsl.module
+import org.slf4j.LoggerFactory
+import org.slf4j.event.Level
 import org.koin.ktor.ext.inject
 import org.koin.ktor.plugin.Koin
 import pl.panstworp.importcore.JdkSourceClient
@@ -98,6 +107,22 @@ fun Application.module(
     val nightly by inject<NightlyImport>()
     launch { nightly.run() }
     install(ContentNegotiation) { json() }
+    val http = LoggerFactory.getLogger("pl.panstworp.api.Http")
+    install(CallLogging) {
+        logger = http
+        level = Level.INFO
+        // health check odpytywany cyklicznie zaśmiecałby log; treści żądań i odpowiedzi nie logujemy
+        filter { it.request.path().startsWith("/api") && it.request.path() != "/api/health" }
+        format { "${it.request.httpMethod.value} ${it.request.uri} -> ${it.response.status()?.value} w ${it.processingTimeMillis()} ms" }
+    }
+    install(StatusPages) {
+        // bez tego handler Throwable zamieniałby 400 Ktora (np. zły parametr) na 500
+        exception<BadRequestException> { call, cause -> call.respond(HttpStatusCode.BadRequest, Problem(cause.message ?: "Błędne żądanie.")) }
+        exception<Throwable> { call, cause ->
+            http.error("{} {}: nieobsłużony wyjątek", call.request.httpMethod.value, call.request.uri, cause)
+            call.respond(HttpStatusCode.InternalServerError, Problem("Błąd serwera."))
+        }
+    }
     install(OpenApi) {
         // 3.0: wersja, którą obsługują walidator kontraktu w testach i openapi-generator
         openApiVersion = OpenApiVersion.V3_0

@@ -5,6 +5,7 @@ import com.zaxxer.hikari.HikariDataSource
 import org.flywaydb.core.Flyway
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.slf4j.LoggerFactory
 
 data class DbConfig(val url: String, val user: String, val password: String) {
     companion object {
@@ -27,7 +28,9 @@ fun DbConfig.migratedDataSource(): HikariDataSource {
         it.schema = SCHEMA
         it.connectionTimeout = 5_000 // health check ma odpowiedzieć 503 szybko, nie po domyślnych 30 s
     })
-    Flyway.configure().dataSource(dataSource).schemas(SCHEMA).load().migrate()
+    val result = Flyway.configure().dataSource(dataSource).schemas(SCHEMA).load().migrate()
+    LoggerFactory.getLogger("pl.panstworp.persistence.Db")
+        .info("Migracje bazy: zastosowane {}, wersja schematu {}", result.migrationsExecuted, result.targetSchemaVersion ?: result.initialSchemaVersion)
     return dataSource
 }
 

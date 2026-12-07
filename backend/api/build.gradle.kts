@@ -16,11 +16,14 @@ dependencies {
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.content.negotiation)
     implementation(libs.ktor.serialization.json)
+    implementation(libs.ktor.server.call.logging)
+    implementation(libs.ktor.server.status.pages)
     implementation(libs.koin.ktor)
     implementation(libs.ktor.openapi)
     // typy z sygnatury SchemaGenerator.kotlinx(); ktor-openapi trzyma je tylko w runtime
     implementation(libs.schema.kenerator.core)
     implementation(libs.schema.kenerator.swagger)
+    implementation(libs.kotlinx.coroutines.slf4j)
     runtimeOnly(libs.logback)
 
     testImplementation(libs.ktor.server.test.host)

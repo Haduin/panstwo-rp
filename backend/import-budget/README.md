@@ -29,9 +29,9 @@ Trezor API MF, `https://trezor-api.mf.gov.pl/api/v1` (parametr `baseUrl`, [Trezo
 
 Adresy: [TrezorImport.kt:52](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L52), [TrezorImport.kt:102](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L102); nazwa zasobu: [TrezorImport.kt:153](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L153).
 
-- Parametry `rok`, `miesiac`, `limit`, `page`. `limit = 500` to według komentarza maksimum Trezora ([TrezorImport.kt:151](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L151)).
+- Parametry `rok`, `miesiac`, `limit`, `page`. `limit` jest wymagany, od 1 do 500 ([specyfikacja Trezor API](https://trezor-api.mf.gov.pl/dev/index.html)); kod używa maksimum ([TrezorImport.kt:151](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L151)).
 - Kwoty w zł, narastająco od początku roku; `plan` to plan po zmianach ([V7__budget.sql:2](../persistence/src/main/resources/db/migration/V7__budget.sql#L2), [BudgetItem.kt:10](../domain/src/main/kotlin/pl/panstworp/domain/BudgetItem.kt#L10)).
-- Limit zapytań: 200 na minutę i 5000 na godzinę. Aplikacja ustawia odstęp 750 ms dla tego hosta, czyli 80 na minutę i 4800 na godzinę ([Main.kt:82](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L82)).
+- Limit zapytań: 200 na minutę i 5000 na godzinę na adres IP ([specyfikacja Trezor API](https://trezor-api.mf.gov.pl/dev/index.html); nagłówki `x-rate-limit-*` pokazują okno godzinne). Aplikacja ustawia odstęp 750 ms dla tego hosta, czyli 80 na minutę i 4800 na godzinę ([Main.kt:82](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L82)).
 - Wolumen: kod go nie mierzy. Według komentarza w [api.http:29](../http/api.http#L29) pierwszy pełny import roku trwa ok. 35 min przez limit zapytań.
 
 ## Co zapisuje

@@ -20,6 +20,7 @@ export function ThemeToggle({ isDark, onChange }: ThemeToggleProps) {
   return (
     <ToggleButton
       label="Tryb ciemny"
+      tooltip="Tryb ciemny"
       isIconOnly
       isPressed={isDark}
       onPressedChange={onChange}

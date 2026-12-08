@@ -1,0 +1,99 @@
+/* zakładki jak w makiecie: wybrana to karta z ramką, druga to podkreślony link na szarym tle */
+.kind-tabs .astryx-tab-strip {
+  gap: var(--spacing-1);
+}
+
+.kind-tabs [role='tab'] {
+  min-height: calc(var(--size-element-lg) + var(--spacing-4));
+  padding-inline: var(--spacing-6);
+  border: var(--border-width) solid transparent;
+  border-block-end: 0;
+  font-size: var(--font-size-base);
+  letter-spacing: normal;
+}
+
+.kind-tabs [role='tab'][aria-selected='true'] {
+  border-color: var(--color-border);
+  background: var(--color-background-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+.kind-tabs [role='tab'][aria-selected='false'] {
+  background: var(--color-background-surface);
+  color: var(--color-text-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.kind-tabs .astryx-tab-indicator {
+  display: none;
+}
+
+.list-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-8);
+  margin-block-start: var(--spacing-6);
+}
+
+@media (min-width: 56rem) {
+  .list-layout {
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+  }
+}
+
+.list-filters {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-6);
+}
+
+.title-search {
+  display: flex;
+  min-width: 0;
+  align-items: end;
+  gap: var(--spacing-2);
+}
+
+.title-search > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.title-search .astryx-text-input,
+.title-search .astryx-button {
+  min-height: var(--size-element-lg);
+}
+
+/* na wąskim ekranie statusy obok siebie, żeby lista wyników nie uciekała pod ekran */
+@media (max-width: 55.99rem) {
+  .list-filters .astryx-radio-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: var(--spacing-4);
+  }
+  /* cele dotykowe 44 px na telefonie */
+  .list-filters .astryx-radio-list-item,
+  .list-results .astryx-pagination :is(a, button) {
+    min-height: 44px;
+  }
+  .list-results .astryx-pagination :is(a, button) {
+    min-width: 44px;
+  }
+}
+
+/* odstęp sekcji (spacing-3) plus margines daje spacing-6 jak w makiecie */
+.list-results .astryx-pagination {
+  margin-block-start: var(--spacing-3);
+}
+
+.records {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.list-source {
+  margin-block-start: var(--spacing-3);
+}

@@ -1,0 +1,15 @@
+.chart-tooltip {
+  padding: var(--spacing-3);
+  border: 2px solid var(--color-text-primary);
+  background: var(--color-background-popover);
+  color: var(--color-text-primary);
+  font-size: var(--text-supporting-size);
+}
+
+.chart-tooltip ul {
+  display: grid;
+  gap: var(--spacing-2);
+  margin: var(--spacing-2) 0 0;
+  padding: 0;
+  list-style: none;
+}

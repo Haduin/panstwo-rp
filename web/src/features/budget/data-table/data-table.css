@@ -1,0 +1,11 @@
+.data-table {
+  max-width: 60rem;
+}
+
+/* przełącznik tabeli jak w makiecie: granatowy tekst z ikoną obok, cel dotykowy 44 px */
+.data-table [aria-expanded] {
+  width: fit-content;
+  min-height: var(--size-element-lg);
+  gap: var(--spacing-2);
+  color: var(--color-text-accent);
+}

@@ -1,0 +1,76 @@
+.detail-facts {
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-6);
+}
+
+.detail-links a,
+.detail-toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* spis „Na tej stronie”: na telefonie nad treścią, od 64rem w prawej kolumnie i przyklejony */
+.detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-8);
+}
+
+.detail-toc {
+  padding-block-start: var(--spacing-3);
+  border-block-start: 4px solid var(--color-accent);
+}
+
+.detail-toc p {
+  margin: 0 0 var(--spacing-1);
+  font-weight: var(--font-weight-bold);
+}
+
+.detail-toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--spacing-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 64rem) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    gap: var(--spacing-10);
+  }
+  .detail-toc {
+    position: sticky;
+    inset-block-start: var(--spacing-6);
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+  .detail-toc ul {
+    flex-direction: column;
+  }
+}
+
+.detail-sections {
+  display: grid;
+  gap: var(--spacing-12);
+  min-width: 0;
+}
+
+.cited {
+  margin: 0;
+  padding-inline-start: var(--spacing-6);
+  list-style: circle;
+}
+
+.detail-fetched {
+  padding-block-start: var(--spacing-4);
+  border-block-start: var(--border-width) solid var(--color-border);
+}

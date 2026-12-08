@@ -1,0 +1,129 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
+import { routeTree } from '../../../app/routes';
+// odpowiedzi GET /api/processes/10/{nr} z testu backendu na nagraniach API Sejmu i ELI
+import law3136 from '../fixtures/process-3136.json';
+import project3245 from '../fixtures/process-3245.json';
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+function stubApi(respond: (url: URL) => Response | Promise<Response>) {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) => respond(new URL(String(input), 'http://localhost')));
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+function renderAt(path: string) {
+  const history = createMemoryHistory({ initialEntries: [path] });
+  const router = createRouter({ routeTree, history });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+}
+
+const section = (name: string) => within(screen.getByRole('region', { name }));
+
+test('a published law shows its course, final vote, amended acts, OSR forecast and links', async () => {
+  const fetchMock = stubApi(() => Response.json(law3136));
+  renderAt('/ustawy/3136');
+
+  expect(
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Ustawa z dnia 22 października 2026 r. o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych',
+    }),
+  ).toBeTruthy();
+  expect(String(fetchMock.mock.calls[0][0])).toContain('/api/processes/10/3136');
+  expect(screen.getByText(/Czeka na wejście w życie: od 01\.01\.2027/)).toBeTruthy();
+  expect(screen.getByText('Dz.U. 2026 poz. 1540, 23.11.2026')).toBeTruthy();
+  expect(screen.getByRole('link', { name: /Strona druku w Sejmie/ }).getAttribute('href')).toBe(
+    'https://www.sejm.gov.pl/Sejm10.nsf/PrzebiegProc.xsp?nr=3136',
+  );
+  expect(screen.getByRole('link', { name: /Tekst w ISAP/ }).getAttribute('href')).toBe(
+    'https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20260001540',
+  );
+
+  // przebieg: lista etapów z datami, powrót do komisji, ogłoszenie jako obecny etap, wejście w życie przed nami
+  const course = section('Przebieg prac');
+  const steps = course.getAllByRole('listitem');
+  expect(steps[0].textContent).toContain('24.09.2026');
+  expect(steps[0].textContent).toContain('Projekt wpłynął do Sejmu');
+  expect(course.getByText(/powrót do komisji/)).toBeTruthy();
+  expect(course.getByText('Senat')).toBeTruthy();
+  expect(course.getByText('Prezydent')).toBeTruthy();
+  const now = course.getByText('TU JEST TERAZ').closest('li')!;
+  expect(now.textContent).toContain('Ogłoszono: Dz.U. 2026 poz. 1540');
+  expect(steps.at(-1)!.textContent).toMatch(/01\.01\.2027.*Wejście w życie.*przed nami/);
+
+  const vote = section('Głosowanie nad całością');
+  expect(vote.getByText('377')).toBeTruthy();
+  expect(vote.getByText('59')).toBeTruthy();
+  expect(vote.getByText(/głosowało 437 posłów/)).toBeTruthy();
+
+  const amended = section('Na co wpływa: zmieniane ustawy');
+  const excise = amended.getByRole('link', { name: /Ustawa z dnia 6 grudnia 2008 r\. o podatku akcyzowym/ });
+  const exciseItem = within(excise.closest('li')!);
+  expect(exciseItem.getByText('01.01.2027')).toBeTruthy();
+  expect(exciseItem.getByText(/374 akty wykonawcze · 1 orzeczenie TK/)).toBeTruthy();
+  expect(screen.queryByRole('region', { name: 'Akty przywołane' })).toBeNull();
+
+  const osr = section('Wpływ na budżet według rządu (OSR)');
+  expect(osr.getByText(/Prognoza rządu z projektu ustawy, nie wykonanie/)).toBeTruthy();
+  const income = osr.getByRole('row', { name: /Dochody ogółem/ });
+  expect(within(income).getAllByRole('cell').at(-1)!.textContent).toMatch(/^\+18\s000$/);
+
+  expect(section('Co ta ustawa znaczy w praktyce').getByText(/Analiza AI · wkrótce/i)).toBeTruthy();
+  expect(screen.getByText(/Dane pobrane: 05\.12\.2026/)).toBeTruthy();
+});
+
+test('a project without ELI shows its status, where it is now and the cited acts as unconfirmed', async () => {
+  stubApi(() => Response.json(project3245));
+  renderAt('/ustawy/3245');
+
+  expect(await screen.findByRole('heading', { level: 1, name: project3245.process.title })).toBeTruthy();
+  expect(screen.getByText(/Status: u Prezydenta/)).toBeTruthy();
+  expect(screen.queryByRole('link', { name: /Tekst w ISAP/ })).toBeNull();
+
+  const course = section('Przebieg prac');
+  const now = course.getByText('TU JEST TERAZ').closest('li')!;
+  expect(now.textContent).toContain('Ustawę przekazano Prezydentowi do podpisu');
+  expect(course.getAllByRole('listitem').at(-1)).toBe(now);
+
+  expect(section('Głosowanie nad całością').getByText('437')).toBeTruthy();
+
+  expect(screen.queryByRole('region', { name: 'Na co wpływa: zmieniane ustawy' })).toBeNull();
+  const cited = section('Akty przywołane');
+  expect(cited.getByText(/Niepotwierdzone/)).toBeTruthy();
+  expect(cited.getByText(/Ustawa z dnia 11 marca 2004 r\. o podatku od towarów i usług/)).toBeTruthy();
+
+  expect(section('Co ten projekt znaczy w praktyce')).toBeTruthy();
+});
+
+test.each([
+  ['not_government', /projekt nierządowy/],
+  ['no_osr', /nie znaleźliśmy oceny skutków regulacji/],
+  ['no_table', /bez tabeli kwot/],
+])('OSR %s says why there is no table', async (status, reason) => {
+  stubApi(() => Response.json({ ...project3245, osr: { status, years: [], rows: [], rawText: null } }));
+  renderAt('/ustawy/3245');
+
+  const osr = within(await screen.findByRole('region', { name: 'Wpływ na budżet według rządu (OSR)' }));
+  expect(osr.getByText(/OSR niedostępny/).closest('p')!.textContent).toMatch(reason);
+  expect(osr.queryByRole('table')).toBeNull();
+});
+
+test('an unknown print says it does not exist and leads back to the list', async () => {
+  stubApi(() => Response.json({ message: 'Nie ma procesu nr 1 w kadencji 10.' }, { status: 404 }));
+  renderAt('/ustawy/1');
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Nie ma druku 1' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Wróć do listy ustaw' })).toBeTruthy();
+});

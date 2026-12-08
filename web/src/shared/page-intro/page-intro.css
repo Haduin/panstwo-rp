@@ -1,0 +1,6 @@
+.page-intro {
+  display: grid;
+  gap: var(--spacing-2);
+  max-width: 45rem;
+  margin-block: var(--spacing-4) var(--spacing-8);
+}

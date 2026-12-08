@@ -1,0 +1,27 @@
+.budget {
+  display: grid;
+  gap: var(--spacing-10);
+}
+
+.budget p {
+  text-wrap: pretty;
+}
+
+.budget-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--spacing-5);
+}
+
+.budget-breakdowns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--spacing-10) var(--spacing-8);
+  align-items: start;
+}
+
+.budget-soon {
+  margin: 0;
+  padding: var(--spacing-4) var(--spacing-5);
+  border: 2px dashed var(--color-border);
+}

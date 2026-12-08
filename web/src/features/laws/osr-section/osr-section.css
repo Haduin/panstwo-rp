@@ -1,0 +1,15 @@
+.osr-raw button {
+  min-height: 44px;
+  color: var(--color-text-accent);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+}
+
+.osr-raw pre {
+  max-height: 24rem;
+  overflow: auto;
+  margin: var(--spacing-2) 0 0;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+}

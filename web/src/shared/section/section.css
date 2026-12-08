@@ -1,0 +1,51 @@
+/* Sekcja treści: nagłówek h2 i odstępy z propozycji A. */
+.section {
+  display: grid;
+  gap: var(--spacing-3);
+  min-width: 0;
+  scroll-margin-block-start: var(--spacing-6);
+}
+
+/* reset przez :where(): zerowa specyficzność, więc style komponentów w sekcji wygrywają niezależnie od kolejności importów CSS */
+/* min-width 0: szeroka treść (tabela) przewija się we własnym obszarze, zamiast rozpychać kolumnę siatki poza ekran */
+:where(.section > *) {
+  min-width: 0;
+  margin: 0;
+}
+
+/* warstwy treści: niepotwierdzone (przerywana szara), prognoza (przerywana, ciepłe tło), AI (kropkowana, fiolet) */
+.section[data-layer] {
+  padding: var(--spacing-6);
+  border: 2px dashed var(--color-text-secondary);
+}
+
+.section[data-layer='forecast'] {
+  border-color: var(--prp-forecast);
+  background: var(--prp-forecast-bg);
+}
+
+.section[data-layer='ai'] {
+  border: 2px dotted var(--prp-ai);
+  background: var(--prp-ai-bg);
+}
+
+.section__tag {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  justify-self: start;
+  font-size: var(--prp-font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.section__tag[data-layer='forecast'] {
+  padding: 2px var(--spacing-2);
+  background: var(--prp-forecast);
+  color: var(--color-on-warning);
+}
+
+.section__tag[data-layer='ai'] {
+  color: var(--prp-ai);
+}

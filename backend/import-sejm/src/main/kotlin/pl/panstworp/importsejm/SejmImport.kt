@@ -57,7 +57,7 @@ class SejmImport(
         }
         val list = fetcher.fetch(runId, SEJM, "processes/term$term", "$baseUrl/sejm/term$term/processes?documentType=projekt%20ustawy&limit=5000")
         // Proces z etapem w roku ma changeDate co najmniej z tego roku; reszty nie pobieramy.
-        val listed = Json.parseToJsonElement(list.body.decodeToString()).jsonArray
+        val listed = list.requireJson("lista procesów").jsonArray
         val candidates = listed
             .map { it.jsonObject }
             .filter { (it.str("changeDate") ?: "") >= "$year-01-01" }
@@ -121,7 +121,7 @@ class SejmImport(
     /** Wyprowadza procesy z aktywnością w [year] z najnowszych zapisanych odpowiedzi; zwraca ich liczbę. */
     fun derive(runId: Long?, term: Int, year: Int): Int {
         var count = 0
-        val all = raw.latestJson(SEJM, "process/term$term/")
+        val all = raw.latestJson(SEJM, processResource(term, ""))
         for ((i, stored) in all.withIndex()) {
             log.progress("Wyprowadzanie procesów", i + 1, all.size, every = 200)
             val number = stored.resource.substringAfterLast('/')

@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ktor = "3.6.2"
 exposed = "1.6.1"
 koin = "4.2.2"
@@ -18,16 +18,16 @@ ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref 
 exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "exposed" }
 exposed-json = { module = "org.jetbrains.exposed:exposed-json", version.ref = "exposed" }
 exposed-java-time = { module = "org.jetbrains.exposed:exposed-java-time", version.ref = "exposed" }
-kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.11.0" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.13.0" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version = "1.11.0" }
 schema-kenerator-core = { module = "io.github.smiley4:schema-kenerator-core", version = "2.7.2" }
 schema-kenerator-swagger = { module = "io.github.smiley4:schema-kenerator-swagger", version = "2.7.2" }
 ktor-openapi = { module = "io.github.smiley4:ktor-openapi", version.ref = "ktor-openapi" }
 koin-ktor = { module = "io.insert-koin:koin-ktor", version.ref = "koin" }
 flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
-postgresql = { module = "org.postgresql:postgresql", version = "42.7.14" }
+postgresql = { module = "org.postgresql:postgresql", version = "42.7.15" }
 hikari = { module = "com.zaxxer:HikariCP", version = "7.1.0" }
-logback = { module = "ch.qos.logback:logback-classic", version = "1.5.32" }
+logback = { module = "ch.qos.logback:logback-classic", version = "1.6.8" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version = "2.0.20" }
 kotlinx-coroutines-slf4j = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-slf4j", version = "1.11.0" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }

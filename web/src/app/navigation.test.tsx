@@ -29,7 +29,7 @@ function renderAt(path: string) {
   );
 }
 
-const listHeading = () => screen.findByRole('heading', { level: 1, name: 'Ustawy i projekty ustaw 2026' });
+const listHeading = () => screen.findByRole('heading', { level: 1, name: 'Ustawy i projekty ustaw 10. kadencji Sejmu' });
 const mainNav = () => within(screen.getByRole('navigation', { name: 'Główna' }));
 
 test('main navigation switches between the list, the budget and the sources screen', async () => {

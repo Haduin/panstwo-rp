@@ -9,7 +9,6 @@ import type { ProjectStatusDto } from '../../../api/generated';
 import { ErrorPanel } from '../../../shared/error-panel/error-panel';
 import { Section } from '../../../shared/section/section';
 import { PageIntro } from '../../../shared/page-intro/page-intro';
-import { POC_YEAR } from '../../../shared/poc-year';
 import { SourceInfo } from '../../../shared/source-info/source-info';
 import { STATUS_LABEL, TERM } from '../laws.utils';
 import { ListLoading } from '../list-loading/list-loading';
@@ -25,7 +24,7 @@ export function ListScreen() {
   return (
     <>
       <PageIntro
-        title={`Ustawy i projekty ustaw ${POC_YEAR}`}
+        title={`Ustawy i projekty ustaw ${TERM}. kadencji Sejmu`}
         description="Co jest w toku w Sejmie, co podpisał Prezydent i od kiedy obowiązuje. Kliknij rekord, żeby zobaczyć przebieg prac, zmieniane ustawy i skutki dla budżetu."
       />
 

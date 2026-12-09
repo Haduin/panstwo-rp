@@ -4,9 +4,9 @@ import { Link } from '@astryxdesign/core/Link';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { Text } from '@astryxdesign/core/Text';
 import { ErrorPanel } from '../../../shared/error-panel/error-panel';
-import { POC_YEAR } from '../../../shared/poc-year';
 import { CrumbLink } from '../crumb-link/crumb-link';
 import { ProcessRecord } from '../process-record/process-record';
+import { TERM } from '../laws.utils';
 import { useDetailScreen } from './detail-screen.hook';
 import './detail-screen.css';
 
@@ -42,7 +42,7 @@ export function DetailScreen() {
           }
         >
           {notFound
-            ? `Nie znaleźliśmy tego druku wśród procesów z ${POC_YEAR} roku. Sprawdź numer albo wróć do listy.`
+            ? `Nie znaleźliśmy tego druku wśród procesów ${TERM}. kadencji Sejmu. Sprawdź numer albo wróć do listy.`
             : 'Nie udało się wczytać szczegółów druku. Spróbuj ponownie za chwilę.'}
         </ErrorPanel>
       ) : (

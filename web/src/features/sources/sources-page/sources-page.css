@@ -1,0 +1,35 @@
+.sources {
+  display: grid;
+  gap: var(--spacing-6);
+  max-width: 72ch;
+}
+
+:where(.sources > *) {
+  margin: 0;
+}
+
+/* bez pojedynczych słów w ostatniej linii akapitu */
+.sources p {
+  text-wrap: pretty;
+}
+
+.sources__dataset {
+  display: grid;
+  gap: var(--spacing-2);
+  scroll-margin-block-start: var(--spacing-6);
+}
+
+:where(.sources__dataset > *) {
+  margin: 0;
+}
+
+.sources__endpoints {
+  margin: 0;
+  padding-inline-start: var(--spacing-4);
+}
+
+/* długie adresy łamią się zamiast rozpychać stronę na 360 px */
+.sources__endpoints code {
+  overflow-wrap: anywhere;
+  font-size: var(--prp-font-size-caption);
+}

@@ -54,6 +54,20 @@ _Avoid_: finanse publiczne (to szersze pojęcie)
 Cały sektor instytucji rządowych i samorządowych: budżet państwa, samorządy, fundusze (FUS, NFZ, fundusze BGK) i dług publiczny.
 _Avoid_: budżet (gdy chodzi o cały sektor)
 
+**Tytuł dochodu**:
+Rodzaj dochodu budżetu wyróżniony w sprawozdaniu, np. VAT, akcyza, CIT, PIT.
+_Avoid_: źródło, źródło dochodu (słowo „źródło” jest zarezerwowane dla źródła danych)
+
 **Dochody**:
 Wpływy budżetu z podatków, opłat i innych tytułów, niebędące zaciąganiem długu.
 _Avoid_: przychody (w nomenklaturze MF przychody to finansowanie, głównie dług)
+
+## Dane
+
+**Źródło danych**:
+Instytucja i jej system publikujący dane, z których korzystamy, np. API Sejmu, ELI, Trezor MF.
+_Avoid_: źródło dochodu, dostawca
+
+**Zbiór**:
+Konkretny zestaw danych pobierany z jednego źródła danych, z własnym adresem i sposobem liczenia, np. sprawozdanie Rb-28 (wydatki według działów) albo OSR z PDF druku. Opis zbioru mówi czytelnikowi, skąd pochodzą dane sekcji i gdzie sam je znajdzie.
+_Avoid_: dataset, tabela, źródło (gdy chodzi o jeden zestaw danych)

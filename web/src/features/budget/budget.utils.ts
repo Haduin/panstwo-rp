@@ -21,4 +21,3 @@ export const MONTHS_SHORT = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 's
 /** Plan po zmianach w podanym formacie albo „brak planu w danych”. */
 export const plan = (a: BudgetAmounts, format: (zl: number) => string) => (hasPlan(a.planAfterChanges) ? format(a.planAfterChanges) : NO_PLAN);
 
-export const SOURCE = 'Źródło: Ministerstwo Finansów, Trezor (sprawozdania Rb-27 i Rb-28).';

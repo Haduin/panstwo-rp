@@ -1,7 +1,9 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { Text } from '@astryxdesign/core/Text';
+import { trezorUrl } from '../../../shared/data-sources';
 import { ErrorPanel } from '../../../shared/error-panel/error-panel';
 import { Section } from '../../../shared/section/section';
+import { SourceInfo } from '../../../shared/source-info/source-info';
 import { Breakdown } from '../breakdown/breakdown';
 import { BudgetTile } from '../budget-tile/budget-tile';
 import { millions, MONTHS, MONTHS_GENITIVE, plan } from '../budget.utils';
@@ -15,6 +17,13 @@ export function BudgetReport({ budget, transfers, transfersFailed }: BudgetRepor
   const untilMonth = `dane do końca ${MONTHS_GENITIVE[budget.latestMonth - 1]}`;
   const until = `${untilMonth} ${budget.year}`;
   const { revenue, expenditure, deficit } = budget.summary;
+  const { year, latestMonth: month } = budget;
+  const report = (name: 'RB27' | 'RB28', m: number) => ({
+    label: `Trezor, ${name === 'RB27' ? 'Rb-27' : 'Rb-28'} za ${MONTHS[m - 1]} ${year}`,
+    href: trezorUrl(name, year, m),
+  });
+  const rb27 = report('RB27', month);
+  const rb28 = report('RB28', month);
 
   return (
     <div className="budget">
@@ -29,6 +38,7 @@ export function BudgetReport({ budget, transfers, transfersFailed }: BudgetRepor
         <BudgetTile label="Wydatki" amounts={expenditure} until={untilMonth} />
         <BudgetTile label={deficit.executed > 0 ? 'Nadwyżka' : 'Deficyt'} amounts={deficit} until={untilMonth} />
       </div>
+      <SourceInfo dataset="budgetTotals" links={[rb27, rb28]} />
 
       <Section id="budget-monthly" title="Wykonanie narastająco, miesiąc po miesiącu">
         <MonthlyChart months={budget.months} latestMonth={budget.latestMonth} />
@@ -50,16 +60,18 @@ export function BudgetReport({ budget, transfers, transfersFailed }: BudgetRepor
             { key: 'expenditurePlan', header: 'Wydatki: plan po zmianach', align: 'end' },
           ]}
         />
+        <SourceInfo dataset="budgetTotals" links={[rb27, rb28]} />
       </Section>
 
       <div className="budget-breakdowns">
         <Breakdown
           id="budget-revenue"
-          title="Dochody według źródeł"
+          title="Dochody według tytułów"
           note={`mld zł, wykonanie z planu po zmianach, ${untilMonth}`}
           lines={sortSources(budget.revenueBySource)}
-          tableLabel={`Dochody według źródeł, mln zł, ${until}`}
+          tableLabel={`Dochody według tytułów, mln zł, ${until}`}
           withCode={false}
+          source={<SourceInfo dataset="revenue" links={[rb27]} />}
         />
         <Breakdown
           id="budget-expenditure"
@@ -69,6 +81,7 @@ export function BudgetReport({ budget, transfers, transfersFailed }: BudgetRepor
           tableLines={budget.expenditureByDivision}
           tableLabel={`Wydatki według działów, mln zł, ${until}`}
           withCode
+          source={<SourceInfo dataset="divisions" links={[rb28]} />}
         />
         {transfers && (
           <Breakdown
@@ -79,6 +92,7 @@ export function BudgetReport({ budget, transfers, transfersFailed }: BudgetRepor
             tableLabel={`Transfery z budżetu państwa, mln zł, ${until}`}
             withCode={false}
             nameHeader="Odbiorca"
+            source={<SourceInfo dataset="transfers" links={[report('RB28', transfers.month)]} />}
           />
         )}
         {transfersFailed && (

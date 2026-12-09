@@ -1,6 +1,5 @@
 import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { Link } from '@astryxdesign/core/Link';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
@@ -11,12 +10,13 @@ import { ErrorPanel } from '../../../shared/error-panel/error-panel';
 import { Section } from '../../../shared/section/section';
 import { PageIntro } from '../../../shared/page-intro/page-intro';
 import { POC_YEAR } from '../../../shared/poc-year';
-import { STATUS_LABEL } from '../laws.utils';
+import { SourceInfo } from '../../../shared/source-info/source-info';
+import { STATUS_LABEL, TERM } from '../laws.utils';
 import { ListLoading } from '../list-loading/list-loading';
 import { ProcessRow } from '../process-row/process-row';
 import { isEmpty } from '../../../shared/type-guards/type-guards';
 import { useListScreen } from './list-screen.hook';
-import { PAGE_SIZE } from './list-screen.utils';
+import { PAGE_SIZE, processesApiUrl } from './list-screen.utils';
 import './list-screen.css';
 
 export function ListScreen() {
@@ -124,10 +124,10 @@ export function ListScreen() {
                   onChange={(next) => go({ ...search, page: next })}
                 />
               )}
-              <Text as="p" type="supporting" color="secondary" className="list-source">
-                Źródło:{' '}
-                <Link href="https://api.sejm.gov.pl/sejm/term10/processes">API Sejmu, procesy legislacyjne</Link>
-              </Text>
+              <SourceInfo
+                dataset="processes"
+                links={[{ label: `API Sejmu, procesy kadencji ${TERM}`, href: processesApiUrl }]}
+              />
             </>
           )}
         </Section>

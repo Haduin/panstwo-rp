@@ -32,7 +32,7 @@ function renderAt(path: string) {
 const listHeading = () => screen.findByRole('heading', { level: 1, name: 'Ustawy i projekty ustaw 2026' });
 const mainNav = () => within(screen.getByRole('navigation', { name: 'Główna' }));
 
-test('main navigation switches between the list and the budget screen', async () => {
+test('main navigation switches between the list, the budget and the sources screen', async () => {
   renderAt('/');
   expect(await listHeading()).toBeTruthy();
   expect(mainNav().getByRole('link', { name: 'Ustawy' }).getAttribute('aria-current')).toBe('page');
@@ -40,6 +40,10 @@ test('main navigation switches between the list and the budget screen', async ()
   fireEvent.click(mainNav().getByRole('link', { name: 'Budżet 2026' }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Budżet państwa 2026' })).toBeTruthy();
   expect(mainNav().getByRole('link', { name: 'Budżet 2026' }).getAttribute('aria-current')).toBe('page');
+
+  fireEvent.click(mainNav().getByRole('link', { name: 'Skąd dane' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Skąd dane' })).toBeTruthy();
+  expect(mainNav().getByRole('link', { name: 'Skąd dane' }).getAttribute('aria-current')).toBe('page');
 
   fireEvent.click(mainNav().getByRole('link', { name: 'Ustawy' }));
   expect(await listHeading()).toBeTruthy();

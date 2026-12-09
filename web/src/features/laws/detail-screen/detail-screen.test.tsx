@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { routeTree } from '../../../app/routes';
@@ -81,7 +81,17 @@ test('a published law shows its course, final vote, amended acts, OSR forecast a
   expect(within(income).getAllByRole('cell').at(-1)!.textContent).toMatch(/^\+18\s000$/);
 
   expect(section('Co ta ustawa znaczy w praktyce').getByText(/Analiza AI · wkrótce/i)).toBeTruthy();
-  expect(screen.getByText(/Dane pobrane: 05\.12\.2026/)).toBeTruthy();
+
+  // źródło przebiegu: link do procesu w API Sejmu i data pobrania rekordu, bez zapytania o /api/sources
+  const name = 'Źródło danych: Procesy legislacyjne';
+  fireEvent.click(section('Przebieg prac').getByRole('button', { name }));
+  const source = within(await screen.findByRole('dialog', { name }));
+  expect(source.getByText(/Rekord pobrany: 05\.12\.2026/)).toBeTruthy();
+  expect(source.getByRole('link', { name: /API Sejmu, proces 3136/ }).getAttribute('href')).toBe(
+    'https://api.sejm.gov.pl/sejm/term10/processes/3136',
+  );
+  expect(source.getByRole('link', { name: 'Wszystkie źródła danych' }).getAttribute('href')).toBe('/zrodla#procesy');
+  expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/api/sources'))).toBe(false);
 });
 
 test('a project without ELI shows its status, where it is now and the cited acts as unconfirmed', async () => {

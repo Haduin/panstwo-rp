@@ -1,0 +1,121 @@
+/** Źródło danych: instytucja i jej system (klucz jak w `GET /api/sources`). */
+export type SourceKey = 'sejm' | 'eli' | 'trezor';
+
+export interface DataSource {
+  name: string;
+  institution: string;
+  /** strona główna API */
+  home: string;
+  /** jak często pobieramy */
+  schedule: string;
+  /** zasada liczenia wspólna dla wszystkich zbiorów źródła */
+  method?: string;
+}
+
+/** Zbiór: zestaw danych z jednego źródła z własnym adresem i sposobem liczenia. */
+export interface Dataset {
+  /** kotwica na stronie „Skąd dane” */
+  id: string;
+  source: SourceKey;
+  title: string;
+  /** adresy zasobów; parametry w nawiasach klamrowych */
+  endpoints: string[];
+  /** co bierzemy i jak liczymy, prostym językiem */
+  method: string;
+}
+
+const NIGHTLY = 'Codziennie ok. 3:00, tylko to, co zmieniło się od ostatniego pobrania.';
+
+export const SOURCES: Record<SourceKey, DataSource> = {
+  sejm: { name: 'API Sejmu', institution: 'Kancelaria Sejmu', home: 'https://api.sejm.gov.pl/', schedule: NIGHTLY },
+  eli: {
+    name: 'API ELI',
+    institution: 'Kancelaria Sejmu (Dziennik Ustaw i Monitor Polski)',
+    home: 'https://api.sejm.gov.pl/eli/',
+    schedule: NIGHTLY,
+  },
+  trezor: {
+    name: 'Trezor API',
+    institution: 'Ministerstwo Finansów',
+    home: 'https://trezor-api.mf.gov.pl/',
+    schedule: 'Codziennie ok. 3:00; nowy miesiąc pojawia się po publikacji sprawozdania przez MF.',
+    method:
+      'Kwoty narastająco od początku roku, kasowo. Plan to plan po zmianach, a nie kwota z pierwotnej ustawy budżetowej. Pomijamy sprawozdania zbiorcze, żeby kwoty się nie dublowały.',
+  },
+};
+
+export const DATASETS = {
+  processes: {
+    id: 'procesy',
+    source: 'sejm',
+    title: 'Procesy legislacyjne',
+    endpoints: [
+      'https://api.sejm.gov.pl/sejm/term{kadencja}/processes',
+      'https://api.sejm.gov.pl/sejm/term{kadencja}/processes/{nr druku}',
+    ],
+    method:
+      'Lista projektów ustaw kadencji i przebieg każdego z nich: etapy, głosowania, podpis Prezydenta. Status projektu wyliczamy z ostatniego etapu.',
+  },
+  osr: {
+    id: 'osr',
+    source: 'sejm',
+    title: 'Ocena skutków regulacji (OSR)',
+    endpoints: ['https://api.sejm.gov.pl/sejm/term{kadencja}/prints/{nr druku}/{nr druku}.pdf'],
+    method:
+      'Tabelę z pkt 6 „Wpływ na sektor finansów publicznych” odczytujemy z PDF druku rządowego projektu. Kwoty w mln zł, przepisane bez przeliczeń. To prognoza rządu, nie wykonanie.',
+  },
+  acts: {
+    id: 'akty',
+    source: 'eli',
+    title: 'Akty prawne i akty zmienione',
+    endpoints: ['https://api.sejm.gov.pl/eli/acts/DU/{rok}/{pozycja}'],
+    method:
+      'Ogłoszona ustawa i akty, które zmienia (odesłanie „Akty zmienione”), z datami wejścia w życie. Zasięg zmiany to liczba aktów wykonawczych i orzeczeń TK przy zmienianym akcie.',
+  },
+  budgetTotals: {
+    id: 'budzet-ogolem',
+    source: 'trezor',
+    title: 'Dochody, wydatki i deficyt',
+    endpoints: [
+      'https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?rok={rok}&miesiac={miesiąc}',
+      'https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?rok={rok}&miesiac={miesiąc}',
+    ],
+    method: 'Dochody ze sprawozdania Rb-27, wydatki z Rb-28, deficyt to dochody minus wydatki.',
+  },
+  revenue: {
+    id: 'dochody',
+    source: 'trezor',
+    title: 'Dochody według tytułów',
+    endpoints: ['https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?rok={rok}&miesiac={miesiąc}'],
+    method: 'Wiersze Rb-27 łączymy w tytuły dochodu (VAT, akcyza, CIT, PIT, pozostałe) według rozdziałów i paragrafów klasyfikacji budżetowej.',
+  },
+  divisions: {
+    id: 'dzialy',
+    source: 'trezor',
+    title: 'Wydatki według działów',
+    endpoints: ['https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?rok={rok}&miesiac={miesiąc}'],
+    method: 'Wiersze Rb-28 sumujemy według działu klasyfikacji budżetowej; nazwy działów ze słownika Trezora.',
+  },
+  transfers: {
+    id: 'transfery',
+    source: 'trezor',
+    title: 'Transfery z budżetu państwa',
+    endpoints: ['https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?rok={rok}&miesiac={miesiąc}'],
+    method: 'Wybrane rozdziały i paragrafy Rb-28: dotacje do FUS i funduszy rolników, NFZ, świadczenia zlecone, subwencje i dotacje celowe dla samorządów. To pieniądze z budżetu państwa, a nie całe przychody odbiorców.',
+  },
+} satisfies Record<string, Dataset>;
+
+export type DatasetKey = keyof typeof DATASETS;
+
+/** Adres sprawozdania Trezora za miesiąc; bez `rok` i `miesiac` API nie odpowiada. */
+export const trezorUrl = (report: 'RB27' | 'RB28', year: number, month: number) =>
+  `https://trezor-api.mf.gov.pl/api/v1/sprawozdania-${report}?rok=${year}&miesiac=${month}&limit=100&page=1`;
+
+export const fetchedAtFormat = new Intl.DateTimeFormat('pl-PL', {
+  timeZone: 'Europe/Warsaw',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});

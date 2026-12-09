@@ -341,6 +341,11 @@ export const panstwoRpTheme = {
         "color": "var(--color-text-primary)"
       }
     },
+    "popover": {
+      "base": {
+        "border": "2px solid var(--color-text-primary)"
+      }
+    },
     "empty-state-title": {
       "base": {
         "alignSelf": "flex-start",

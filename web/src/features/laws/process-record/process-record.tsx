@@ -11,16 +11,23 @@ import { courseSteps } from '../course/course.utils';
 import { FinalVoting } from '../final-voting/final-voting';
 import { formatDate, PROPOSER_LABEL } from '../laws.utils';
 import { OsrSection } from '../osr-section/osr-section';
-import { SourceNote } from '../source-note/source-note';
 import { StatusBadge } from '../status-badge/status-badge';
+import { SourceInfo } from '../../../shared/source-info/source-info';
 import { isNotEmpty } from '../../../shared/type-guards/type-guards';
-import { fetchedAt, processApiUrl, sejmUrl, toc } from './process-record.utils';
+import { processApiUrl, sejmUrl, toc } from './process-record.utils';
 import type { ProcessRecordProps } from './process-record.props';
 import './process-record.css';
 
 export function ProcessRecord({ detail }: ProcessRecordProps) {
   const { process, publication } = detail;
   const isLaw = process.kind === 'law';
+  const processSource = (
+    <SourceInfo
+      dataset="processes"
+      links={[{ label: `API Sejmu, proces ${process.number}`, href: processApiUrl(process.number) }]}
+      fetchedAt={process.fetchedAt}
+    />
+  );
   
   return (
     <>
@@ -71,16 +78,12 @@ export function ProcessRecord({ detail }: ProcessRecordProps) {
               wcześniejszego etapu.
             </Text>
             <Course steps={courseSteps(detail)} />
-            <SourceNote>
-              <Link href={processApiUrl(process.number)}>Sejm, proces {process.number}</Link>
-            </SourceNote>
+            {processSource}
           </Section>
 
           <Section id="glosowanie" title="Głosowanie nad całością">
             <FinalVoting detail={detail} />
-            <SourceNote>
-              <Link href={processApiUrl(process.number)}>Sejm, proces {process.number}</Link>
-            </SourceNote>
+            {processSource}
           </Section>
 
           {publication ? (
@@ -89,9 +92,10 @@ export function ProcessRecord({ detail }: ProcessRecordProps) {
                 Zasięg pokazuje, ile aktów wykonawczych i orzeczeń TK wisi na zmienianej ustawie.
               </Text>
               <AmendedActs detail={detail} />
-              <SourceNote>
-                <Link href={`https://api.sejm.gov.pl/eli/acts/${publication.eli}`}>ELI, {publication.publishedIn}</Link>
-              </SourceNote>
+              <SourceInfo
+                dataset="acts"
+                links={[{ label: `ELI, ${publication.publishedIn}`, href: `https://api.sejm.gov.pl/eli/acts/${publication.eli}` }]}
+              />
             </Section>
           ) : (
             <Section id="przywolane" title="Akty przywołane" layer="unconfirmed">
@@ -117,17 +121,6 @@ export function ProcessRecord({ detail }: ProcessRecordProps) {
 
           <OsrSection detail={detail} />
           <AiSoon isLaw={isLaw} />
-
-          <Text as="p" type="supporting" color="secondary" className="detail-fetched">
-            Dane pobrane: {fetchedAt.format(new Date(process.fetchedAt))} · Źródła:{' '}
-            <Link href="https://api.sejm.gov.pl">API Sejmu</Link>
-            {publication && (
-              <>
-                , <Link href="https://api.sejm.gov.pl/eli">ELI</Link>
-              </>
-            )}
-            {detail.osr.status === 'available' && <>, OSR z druku {process.number}</>}
-          </Text>
         </div>
       </div>
     </>

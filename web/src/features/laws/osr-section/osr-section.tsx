@@ -1,9 +1,8 @@
 import { Collapsible } from '@astryxdesign/core/Collapsible';
-import { Link } from '@astryxdesign/core/Link';
 import { Text } from '@astryxdesign/core/Text';
 import { Section } from '../../../shared/section/section';
 import { OsrTable } from '../osr-table/osr-table';
-import { SourceNote } from '../source-note/source-note';
+import { SourceInfo } from '../../../shared/source-info/source-info';
 import { OSR_MISSING, printPdfUrl } from './osr-section.utils';
 import type { OsrSectionProps } from './osr-section.props';
 import './osr-section.css';
@@ -31,9 +30,10 @@ export function OsrSection({ detail }: OsrSectionProps) {
         </Collapsible>
       )}
       {detail.process.proposer === 'government' && (
-        <SourceNote>
-          <Link href={printPdfUrl(detail.process.number)}>druk {detail.process.number}, OSR pkt 6</Link>
-        </SourceNote>
+        <SourceInfo
+          dataset="osr"
+          links={[{ label: `PDF druku ${detail.process.number}, OSR pkt 6`, href: printPdfUrl(detail.process.number) }]}
+        />
       )}
     </Section>
   );

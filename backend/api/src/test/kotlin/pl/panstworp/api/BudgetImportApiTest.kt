@@ -78,6 +78,10 @@ class BudgetImportApiTest {
         assertAmounts(35_014_455.88, 20_866_671.80, budget.expenditureByDivision[4].amounts)
         assertAmounts(5_000.00, 0.0, budget.expenditureByDivision[5].amounts)
 
+        val sources = client.get("/api/sources")
+        Contract.assertResponseMatches(client, "GET", "/api/sources", sources)
+        assertEquals(listOf("trezor"), Json.decodeFromString<List<SourceFetch>>(sources.bodyAsText()).map { it.source })
+
         // Deriving again from stored raw responses gives the same budget without any source request.
         val requestsBefore = source.requested.size
         assertEquals(RECORDED_ROWS, koin.get<TrezorImport>().derive(null, 2026))

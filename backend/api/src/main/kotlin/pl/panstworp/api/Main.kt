@@ -167,6 +167,7 @@ fun Application.module(
         processRoutes()
         budgetRoutes()
         importRoutes()
+        sourceRoutes()
     }
 }
 

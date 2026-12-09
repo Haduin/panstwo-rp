@@ -60,7 +60,7 @@ test('every chart has a data table and months without a plan say so instead of s
   const april = within(monthly.getByRole('row', { name: /kwiecień/ }));
   expect(april.getByText('647 200,0')).toBeTruthy();
 
-  const sources = within(screen.getByRole('table', { name: /dochody według źródeł/i }));
+  const sources = within(screen.getByRole('table', { name: /dochody według tytułów/i }));
   expect(sources.getByRole('row', { name: named('Podatek od towarów i usług (VAT) 244 086,5 341 500,0') })).toBeTruthy();
   expect(sources.getByRole('row', { name: named('Pozostałe dochody 399,3 brak planu w danych') })).toBeTruthy();
 

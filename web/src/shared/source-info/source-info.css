@@ -1,0 +1,23 @@
+.source-info__body {
+  display: grid;
+  gap: var(--spacing-2);
+}
+
+.source-info__body p {
+  text-wrap: pretty;
+}
+
+:where(.source-info__body > *),
+:where(.source-info__links) {
+  margin: 0;
+}
+
+.source-info__links {
+  padding: 0;
+  list-style: none;
+}
+
+/* przycisk „ghost” nie ma tła, więc jego wewnętrzny odstęp (spacing-3) przesuwa ikonę poza krawędź tekstu sekcji */
+.source-info {
+  margin-inline-start: calc(-1 * var(--spacing-3));
+}

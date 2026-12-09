@@ -9,7 +9,7 @@ Etap testowy: prompt i schemat odpowiedzi sprawdzamy ręcznie, zanim powstanie k
 - `przyklady/3136.prompt.txt`: wypełniony prompt dla druku 3136 (akcyza na alkohol i dotacja dla NFZ, `DU/2026/1540`). Ten druk wybraliśmy, bo jego OSR został sprawdzony ręcznie.
 - `przyklady/3136.bielik.json` i `przyklady/3136.ocena.md`: pierwsza odpowiedź (Bielik, czat w przeglądarce) i jej ręczna ocena wraz z wnioskami do wersji 2 promptu.
 - `przyklady/3136.v2.*`: prompt v2, odpowiedzi Bielika w czacie i modeli lokalnych (Bielik 11B v3.2, Qwen3.5-9B; w każdym pliku surowa odpowiedź, liczba tokenów i czas) i ich porównanie w `3136.v2.ocena.md`.
-- `przyklady/2178.v3.*`: prompt v3 (z sekcją PRZEPISY) dla druku 2178, odpowiedzi Claude Opus, Claude Sonnet i Bielika oraz ocena według klucza spisanego przed odpowiedziami.
+- `przyklady/2178.v3.*`: prompt v3 (z sekcją PRZEPISY) dla druku 2178, odpowiedzi Claude Opus, Sonnet, Haiku i Bielika oraz ocena według klucza spisanego przed odpowiedziami.
 - `narzedzia/run_lmstudio.py`: uruchamia prompt na modelu w LM Studio z odpowiedzią wymuszoną schematem.
 
 ## Zasady wejścia

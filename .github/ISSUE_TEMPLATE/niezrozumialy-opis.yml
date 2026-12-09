@@ -1,0 +1,26 @@
+name: Niezrozumiały opis
+description: Coś jest napisane zbyt urzędowo, trudno albo myląco.
+title: "Niejasne: "
+labels: [needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: Chcemy, żeby wszystko dało się zrozumieć bez studiów prawniczych. Każda taka uwaga pomaga.
+  - type: input
+    id: gdzie
+    attributes:
+      label: Gdzie to jest?
+      placeholder: np. strona ustawy 3136, sekcja „Skutki dla budżetu”
+    validations:
+      required: true
+  - type: textarea
+    id: co
+    attributes:
+      label: Czego nie rozumiesz?
+      description: Wklej fragment tekstu albo opisz element.
+    validations:
+      required: true
+  - type: textarea
+    id: propozycja
+    attributes:
+      label: Jak można by to powiedzieć prościej? (opcjonalnie)

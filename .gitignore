@@ -23,3 +23,6 @@ web/*.tsbuildinfo
 # lokalne dane Postgresa
 db/data/
 .claude/worktrees/
+
+# wyniki narzędzi przeglądarki (Playwright MCP)
+.playwright-mcp/

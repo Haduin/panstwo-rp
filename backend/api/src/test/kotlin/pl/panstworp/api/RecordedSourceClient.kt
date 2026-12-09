@@ -52,13 +52,16 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
         /**
          * Próbka styczeń–wrzesień 2026 (Rb-27: część 77, rozdziały 75690 i 75652, oraz część 23; Rb-28: część 23),
          * wrzesień Rb-27 na dwóch stronach; słownik dysponentów przycięty do występujących. Październik: 204.
+         * Słowniki paragrafów i rozdziałów pełne, pobrane 2026-12-09 (z kodami nowej klasyfikacji od 2027).
          */
         fun trezor2026() = RecordedSourceClient(
             mapOf(
                 "$TREZOR/slownik/dzialy?limit=500&page=1" to "trezor/slownik-dzialy.json",
                 "$TREZOR/slownik/dysponenci?limit=500&page=1" to "trezor/slownik-dysponenci.json",
                 "$TREZOR/sprawozdania-RB27?rok=2026&miesiac=9&limit=500&page=2" to "trezor/rb27-2026-09-p2.json",
-            ) + listOf("RB27", "RB28").flatMap { report ->
+            ) + (1..3).associate { "$TREZOR/slownik/paragrafy?limit=500&page=$it" to "trezor/slownik-paragrafy-p$it.json" } +
+                (1..2).associate { "$TREZOR/slownik/rozdzialy?limit=500&page=$it" to "trezor/slownik-rozdzialy-p$it.json" } +
+                listOf("RB27", "RB28").flatMap { report ->
                 (1..9).map { month ->
                     "$TREZOR/sprawozdania-$report?rok=2026&miesiac=$month&limit=500&page=1" to
                         "trezor/${report.lowercase()}-2026-${"%02d".format(month)}-p1.json"

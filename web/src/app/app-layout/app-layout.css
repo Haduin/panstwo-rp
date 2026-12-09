@@ -1,0 +1,17 @@
+/* na wąskim ekranie TopNav zawija akcje do trzeciego wiersza; przełącznik motywu zostaje w prawym górnym rogu, w wierszu z nazwą serwisu */
+@media (max-width: 47.99rem) {
+  header:has(.theme-toggle) {
+    position: relative;
+  }
+
+  header nav > div:has(> .theme-toggle) {
+    position: absolute;
+    inset-block-start: var(--spacing-3);
+    inset-inline-end: var(--prp-page-inset);
+  }
+
+  /* miejsce na przypięty przełącznik: przy powiększonym tekście nazwa się skraca, zamiast wchodzić pod przycisk */
+  header:has(.theme-toggle) .astryx-top-nav-heading {
+    margin-inline-end: calc(var(--size-element-lg) + var(--spacing-3));
+  }
+}

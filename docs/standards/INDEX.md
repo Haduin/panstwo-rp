@@ -9,4 +9,5 @@ Przeczytaj plik, zanim zaczniesz pracę w danym obszarze. Reguła ma nagłówek 
 | [backend/persistence.md](backend/persistence.md) | tabele Exposed, repozytoria, migracje Flyway                     |
 | [backend/api.md](backend/api.md)                 | trasy Ktor, DTO, kontrakt OpenAPI                                |
 | [testing.md](testing.md)                         | każdy test backendu i frontu                                     |
-| [frontend/react.md](frontend/react.md)           | komponenty, dane z API, wygląd (propozycja A)                    |
+| [frontend/react.md](frontend/react.md)           | dane z API, komponenty astryx, wygląd (propozycja A)             |
+| [frontend/components.md](frontend/components.md) | nowy komponent lub plik w `web/src`: nazwy, foldery, podział     |

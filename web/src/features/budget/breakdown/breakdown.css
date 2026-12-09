@@ -1,0 +1,57 @@
+.swatch {
+  display: inline-block;
+  width: 1.25rem;
+  height: 0.75rem;
+  border: 1px solid var(--prp-chart-1);
+}
+
+.swatch--executed {
+  background: var(--prp-chart-1);
+}
+
+.swatch--plan {
+  background: var(--prp-chart-1-plan);
+}
+
+.bars {
+  display: grid;
+  gap: var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-1) var(--spacing-3);
+}
+
+.bars__value {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* plan: jasne wypełnienie z obrysem; wykonanie: pełny kolor na wierzchu */
+.bars__track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 0.875rem;
+}
+
+.bars__plan,
+.bars__executed {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+}
+
+.bars__plan {
+  background: var(--prp-chart-1-plan);
+  border: 1px solid var(--prp-chart-1);
+}
+
+.bars__executed {
+  background: var(--prp-chart-1);
+}

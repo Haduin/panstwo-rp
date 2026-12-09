@@ -1,0 +1,13 @@
+/* przycisk na granatowym pasku nagłówka: biała ikona i ramka w obu trybach, cel dotykowy 44 px */
+.theme-toggle.theme-toggle {
+  min-width: var(--size-element-lg);
+  min-height: var(--size-element-lg);
+  border: 2px solid var(--color-on-dark);
+  background: transparent;
+  color: var(--color-on-dark);
+}
+
+.theme-toggle.theme-toggle[aria-pressed='true'] {
+  background: var(--color-on-dark);
+  color: var(--prp-accent-strong);
+}

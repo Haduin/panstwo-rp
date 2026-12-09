@@ -62,7 +62,7 @@ export const panstwoRpTheme = defineTheme({
     '--color-on-error': on,
     '--color-text-error': error,
 
-    // żółty tylko do fokusu; ciemny pierścień dokłada src/app.css
+    // żółty tylko do fokusu; ciemny pierścień dokłada src/app/app.css
     '--focus-outline-color': '#f2b705',
     '--focus-outline-width': '3px',
     '--focus-outline-offset': '0px',

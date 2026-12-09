@@ -1,0 +1,6 @@
+.budget-status {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0;
+}

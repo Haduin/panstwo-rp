@@ -1,0 +1,10 @@
+.table-hint {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* astryx łamie komórki w dowolnym miejscu (word-break: break-word) i rozbija kwoty; łamiemy tylko między słowami, a szeroka tabela przewija się w bok */
+.table-frame :is(td, th) {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+  word-break: normal;
+}

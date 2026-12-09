@@ -1,0 +1,152 @@
+/* graf przebiegu: pionowa oś na liście <ol>; kropki i linia to dekoracja, stan mówi tekst */
+.course {
+  margin: var(--spacing-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-step {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--spacing-1);
+  margin-inline-start: calc(var(--spacing-5) / 2); /* połowa kropki: kropka nie wystaje poza listę */
+  padding: 0 0 var(--spacing-5) calc(var(--spacing-8) + var(--spacing-1));
+  border-inline-start: 4px solid var(--color-accent);
+}
+
+.course-step:last-child {
+  border-inline-start-color: transparent;
+}
+
+.course-step:has(+ [data-state='next']) {
+  border-inline-start-style: dashed;
+  border-inline-start-color: var(--color-border);
+}
+
+.course-step > p {
+  margin: 0;
+}
+
+.course-group {
+  padding-block-start: var(--spacing-3);
+  color: var(--color-text-secondary);
+  font-size: var(--prp-font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.course-dot {
+  position: absolute;
+  inset-inline-start: -12px;
+  inset-block-start: 6px;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--color-background-body);
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* kropka na wysokości wiersza z datą, pod nagłówkiem instytucji lub opisem powrotu */
+.course-group + .course-dot,
+.course-return + .course-dot {
+  inset-block-start: calc(var(--spacing-3) + 1.45 * var(--prp-font-size-caption) + 10px);
+}
+
+.course-return + .course-dot {
+  inset-block-start: calc(var(--spacing-2) + 1.45 * var(--prp-font-size-caption) + 10px);
+}
+
+.course-group + .course-return + .course-dot {
+  inset-block-start: calc(var(--spacing-3) + 2.9 * var(--prp-font-size-caption) + 14px);
+}
+
+[data-state='current'] > .course-dot {
+  inset-inline-start: -16px;
+  width: 28px;
+  height: 28px;
+  margin-block-start: -4px;
+  border: 7px solid var(--color-accent);
+  background: var(--color-background-body);
+  outline: 3px solid var(--focus-outline-color);
+}
+
+[data-state='next'] > .course-dot {
+  border: 3px dashed var(--color-text-secondary);
+  background: var(--color-background-body);
+}
+
+/* powrót do wcześniejszego etapu: wcięcie na tle powierzchni */
+.course-step[data-returned] {
+  padding-block-start: var(--spacing-2);
+  padding-inline-start: calc(var(--spacing-8) + var(--spacing-10));
+}
+
+.course-step[data-returned]::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 var(--spacing-3) calc(var(--spacing-8) - var(--spacing-2));
+  background: var(--color-background-muted);
+  content: '';
+}
+
+.course-return {
+  color: var(--color-text-accent);
+  font-size: var(--prp-font-size-caption);
+  font-weight: var(--font-weight-bold);
+}
+
+.course-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--spacing-4);
+}
+
+.course-line time {
+  min-width: 6.5rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.course-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+[data-state='current'] .course-name {
+  font-weight: var(--font-weight-bold);
+}
+
+[data-state='next'] .course-name {
+  color: var(--color-text-secondary);
+}
+
+.course-now {
+  padding: 1px var(--spacing-2);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--prp-font-size-caption);
+}
+
+.course-note {
+  display: grid;
+  gap: var(--spacing-1);
+  max-width: 30rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 39.99rem) {
+  .course-line time {
+    flex-basis: 100%;
+  }
+}
+
+@media (min-width: 40rem) {
+  .course-step > .course-note {
+    margin-inline-start: calc(6.5rem + var(--spacing-4));
+  }
+}

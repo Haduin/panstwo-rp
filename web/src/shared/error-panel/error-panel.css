@@ -1,0 +1,7 @@
+.error-panel {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-3);
+  padding: var(--spacing-6);
+  border: 3px solid var(--color-border-error);
+}

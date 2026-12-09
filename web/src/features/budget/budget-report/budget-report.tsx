@@ -1,0 +1,80 @@
+import { Banner } from '@astryxdesign/core/Banner';
+import { Text } from '@astryxdesign/core/Text';
+import { Section } from '../../../shared/section/section';
+import { Breakdown } from '../breakdown/breakdown';
+import { BudgetTile } from '../budget-tile/budget-tile';
+import { millions, MONTHS, MONTHS_GENITIVE, plan } from '../budget.utils';
+import { DataTable } from '../data-table/data-table';
+import { MonthlyChart } from '../monthly-chart/monthly-chart';
+import { foldTail, sortSources, TOP_DIVISIONS } from './budget-report.utils';
+import type { BudgetReportProps } from './budget-report.props';
+import './budget-report.css';
+
+export function BudgetReport({ budget }: BudgetReportProps) {
+  const untilMonth = `dane do końca ${MONTHS_GENITIVE[budget.latestMonth - 1]}`;
+  const until = `${untilMonth} ${budget.year}`;
+  const { revenue, expenditure, deficit } = budget.summary;
+
+  return (
+    <div className="budget">
+      <Banner
+        status="info"
+        title={`Wykonanie częściowe: ${until}.`}
+        description="Plan to plan po zmianach, czyli z uwzględnieniem zmian w trakcie roku, a nie kwoty z pierwotnej ustawy budżetowej. Kolejny miesiąc pojawi się po publikacji sprawozdania MF."
+      />
+
+      <div className="budget-tiles">
+        <BudgetTile label="Dochody" amounts={revenue} until={untilMonth} />
+        <BudgetTile label="Wydatki" amounts={expenditure} until={untilMonth} />
+        <BudgetTile label={deficit.executed > 0 ? 'Nadwyżka' : 'Deficyt'} amounts={deficit} until={untilMonth} />
+      </div>
+
+      <Section id="budget-monthly" title="Wykonanie narastająco, miesiąc po miesiącu">
+        <MonthlyChart months={budget.months} latestMonth={budget.latestMonth} />
+        <DataTable
+          label={`Wykonanie narastająco i plan po zmianach, mln zł, ${until}`}
+          rows={budget.months.map((m) => ({
+            id: String(m.month),
+            month: MONTHS[m.month - 1],
+            revenue: millions(m.revenue.executed),
+            revenuePlan: plan(m.revenue, millions),
+            expenditure: millions(m.expenditure.executed),
+            expenditurePlan: plan(m.expenditure, millions),
+          }))}
+          columns={[
+            { key: 'month', header: 'Miesiąc' },
+            { key: 'revenue', header: 'Dochody: wykonanie', align: 'end' },
+            { key: 'revenuePlan', header: 'Dochody: plan po zmianach', align: 'end' },
+            { key: 'expenditure', header: 'Wydatki: wykonanie', align: 'end' },
+            { key: 'expenditurePlan', header: 'Wydatki: plan po zmianach', align: 'end' },
+          ]}
+        />
+      </Section>
+
+      <div className="budget-breakdowns">
+        <Breakdown
+          id="budget-revenue"
+          title="Dochody według źródeł"
+          note={`mld zł, wykonanie z planu po zmianach, ${untilMonth}`}
+          lines={sortSources(budget.revenueBySource)}
+          tableLabel={`Dochody według źródeł, mln zł, ${until}`}
+          withCode={false}
+        />
+        <Breakdown
+          id="budget-expenditure"
+          title="Wydatki według działów"
+          note={`${TOP_DIVISIONS} największych działów i pozostałe, mld zł, ${untilMonth}`}
+          lines={foldTail(budget.expenditureByDivision)}
+          tableLines={budget.expenditureByDivision}
+          tableLabel={`Wydatki według działów, mln zł, ${until}`}
+          withCode
+        />
+      </div>
+
+      <p className="budget-soon">
+        <Text weight="bold">Dane historyczne: wkrótce.</Text>{' '}
+        <Text>Porównanie z latami 2015–2025 pojawi się w kolejnej wersji.</Text>
+      </p>
+    </div>
+  );
+}

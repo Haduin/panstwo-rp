@@ -1,0 +1,5 @@
+.status-badge {
+  padding: var(--spacing-1) var(--spacing-3);
+  border: 2px solid var(--color-text-secondary);
+  font-weight: var(--font-weight-bold);
+}

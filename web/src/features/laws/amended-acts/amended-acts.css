@@ -1,0 +1,49 @@
+/* akty zmieniane i przywołane */
+.acts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.act {
+  display: grid;
+  gap: var(--spacing-1);
+  padding-block: var(--spacing-4);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.act-title,
+.act-title a {
+  font-size: var(--prp-font-size-title-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+/* tytuł aktu to samodzielny link: cel dotykowy 44 px */
+.act-title a {
+  display: inline-block;
+  padding-block: var(--spacing-2);
+}
+
+.act-reach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1) var(--spacing-3);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.reach-bar {
+  box-sizing: border-box;
+  width: 11rem;
+  height: 10px;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-background-muted);
+}
+
+.reach-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+}

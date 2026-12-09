@@ -1,0 +1,32 @@
+/* głosowanie: za pełne, przeciw kreskowane (nie tylko kolor), wstrzymało się jasne; 2 px przerwy między segmentami */
+.vote-bar {
+  display: flex;
+  gap: calc(var(--spacing-1) / 2);
+  max-width: 45rem;
+  height: 36px;
+  border: 2px solid var(--color-text-primary);
+  background: var(--color-background-body);
+}
+
+.vote-bar[data-size='sm'] {
+  max-width: 26rem;
+  height: 12px;
+  border-width: 1px;
+}
+
+.vote-bar > span {
+  flex-basis: 0;
+}
+
+/* granat z motywu: w trybie ciemnym jaśnieje, żeby pasek był widoczny na ciemnym tle */
+[data-vote='yes'] {
+  background: var(--color-accent);
+}
+
+[data-vote='no'] {
+  background: repeating-linear-gradient(45deg, var(--prp-vote-against) 0 4px, var(--color-background-body) 4px 7px);
+}
+
+[data-vote='abstain'] {
+  background: var(--prp-vote-abstain);
+}

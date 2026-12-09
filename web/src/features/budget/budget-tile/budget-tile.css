@@ -1,0 +1,29 @@
+/* kafel: ramka 2 px i pas 8 px u góry */
+.budget-tile {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-3);
+  padding: var(--spacing-5);
+  border: 2px solid var(--color-text-primary);
+  border-block-start: 8px solid var(--color-accent);
+}
+
+.budget-tile p {
+  margin: 0;
+}
+
+/* nazwa kafla wielkości nagłówka 3. stopnia, choć w strukturze to h2 */
+.budget-tile__label {
+  font-size: var(--text-heading-3-size);
+}
+
+.budget-tile__value {
+  font-weight: var(--font-weight-semibold);
+}
+
+.budget-tile__number {
+  font-size: var(--text-display-1-size);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}

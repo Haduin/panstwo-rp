@@ -40,6 +40,9 @@ class TrezorImport(
     suspend fun fetch(runId: Long, year: Int): List<BudgetPeriod> {
         fetchPages(runId, "dictionary/divisions", "$baseUrl/slownik/dzialy?")
         fetchPages(runId, "dictionary/disposers", "$baseUrl/slownik/dysponenci?")
+        // Okres obowiązywania kodów (`aktywny_od`/`aktywny_do`) dla mapowania źródeł dochodów i nazw (od 2027 nowa klasyfikacja).
+        fetchPages(runId, "dictionary/paragraphs", "$baseUrl/slownik/paragrafy?")
+        fetchPages(runId, "dictionary/chapters", "$baseUrl/slownik/rozdzialy?")
         val fetched = mutableListOf<BudgetPeriod>()
         for (report in BudgetReport.entries) {
             for (month in 1..12) {

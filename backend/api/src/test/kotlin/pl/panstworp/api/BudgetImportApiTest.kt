@@ -13,6 +13,8 @@ import org.koin.ktor.ext.getKoin
 import org.testcontainers.postgresql.PostgreSQLContainer
 import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.persistence.DbConfig
+import pl.panstworp.persistence.SCHEMA
+import java.sql.DriverManager
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -87,6 +89,44 @@ class BudgetImportApiTest {
         val reports = source.requested.filter { "sprawozdania" in it }
         assertEquals(2, reports.size)
         assertTrue(reports.all { "miesiac=10" in it })
+    }
+
+    @Test
+    fun `every revenue source code is in the recorded Trezor dictionary for each year it is mapped, including the 2027 classification`() = testApplication {
+        application { module(dbConfig, RecordedSourceClient.trezor2026()) }
+        client.post("/api/import-runs?source=budget&year=2026")
+        assertEquals(emptyList(), awaitFinishedRun(client).errors)
+
+        // No HTTP route exposes the map, so it is checked against the stored dictionaries in SQL.
+        DriverManager.getConnection(postgres.jdbcUrl, postgres.username, postgres.password).use { db ->
+            db.schema = SCHEMA
+            fun query(sql: String) = db.createStatement().executeQuery(sql).use { r ->
+                buildList { while (r.next()) add((1..r.metaData.columnCount).joinToString(" ") { r.getString(it) }) }
+            }
+            val unmatched = query(
+                """
+                SELECT m.source, coalesce(m.chapter, m.paragraph), y
+                FROM budget_revenue_source_map m, generate_series(m.year_from, coalesce(m.year_to, 2027)) y
+                WHERE NOT EXISTS (SELECT 1
+                                  FROM budget_classification c
+                                  WHERE c.kind = CASE WHEN m.chapter IS NULL THEN 'paragraphs' ELSE 'chapters' END
+                                    AND c.code = coalesce(m.chapter, m.paragraph)
+                                    AND c.valid_from <= make_date(y, 1, 1)
+                                    AND (c.valid_to IS NULL OR c.valid_to >= make_date(y, 12, 31))
+                                    AND c.name ILIKE CASE m.source
+                                                         WHEN 'vat' THEN '%towarów i usług%'
+                                                         WHEN 'excise' THEN '%akcyzow%'
+                                                         WHEN 'cit' THEN '%osób prawnych%'
+                                                         ELSE '%osób fizycznych%' END)
+                ORDER BY 1, 2, 3
+                """
+            )
+            assertEquals(emptyList(), unmatched, "kod źródła dochodu bez pasującego wpisu w słowniku w danym roku")
+            assertEquals(
+                listOf("cit", "excise", "pit", "vat"),
+                query("SELECT DISTINCT source FROM budget_revenue_source_map WHERE paragraph IS NOT NULL AND year_from >= 2027 ORDER BY 1"),
+            )
+        }
     }
 
     @Test

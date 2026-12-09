@@ -1,0 +1,34 @@
+name: Błąd w danych lub analizie
+description: Zły status ustawy, kwota, data, akt zmieniany albo nieprawdziwa teza w opisie.
+title: "Dane: "
+labels: [needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: Dziękujemy. Najbardziej pomaga link do źródła, które pokazuje poprawną wartość.
+  - type: input
+    id: gdzie
+    attributes:
+      label: Której ustawy, druku lub części budżetu dotyczy?
+      placeholder: np. druk 3136 albo /ustawy/3136
+    validations:
+      required: true
+  - type: textarea
+    id: jest
+    attributes:
+      label: Co jest pokazane?
+    validations:
+      required: true
+  - type: textarea
+    id: powinno
+    attributes:
+      label: Co powinno być?
+    validations:
+      required: true
+  - type: input
+    id: zrodlo
+    attributes:
+      label: Źródło (link)
+      description: np. strona druku w Sejmie, ISAP, Dziennik Ustaw, sprawozdanie MF.
+    validations:
+      required: true

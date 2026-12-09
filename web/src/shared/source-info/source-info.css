@@ -1,0 +1,14 @@
+.source-info__body {
+  display: grid;
+  gap: var(--spacing-2);
+}
+
+:where(.source-info__body > *),
+:where(.source-info__links) {
+  margin: 0;
+}
+
+.source-info__links {
+  padding: 0;
+  list-style: none;
+}

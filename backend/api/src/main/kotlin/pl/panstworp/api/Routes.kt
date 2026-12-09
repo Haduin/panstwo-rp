@@ -14,6 +14,7 @@ import org.koin.ktor.ext.inject
 import pl.panstworp.domain.ProjectStatus
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.Processes
+import pl.panstworp.persistence.RawResponses
 import java.net.InetAddress
 import java.time.Clock
 import java.time.LocalDate
@@ -85,6 +86,26 @@ fun Route.processRoutes() {
 /** Wartość parametru w zapisie z kontraktu (`@SerialName`) albo null. */
 private inline fun <reified E : Enum<E>> decodeEnum(value: String): E? =
     runCatching { Json.decodeFromString<E>(JsonPrimitive(value).toString()) }.getOrNull()
+
+fun Route.sourceRoutes() {
+    val raw by inject<RawResponses>()
+
+    get("/api/sources", {
+        operationId = "listSourceFetches"
+        tags = listOf("sources")
+        summary = "Kiedy ostatnio pobraliśmy dane z każdego źródła"
+        description = "Czas ostatniej udanej odpowiedzi (HTTP 200) zapisanej w surowych kopiach; źródło bez żadnej nie pojawia się na liście."
+        response {
+            code(HttpStatusCode.OK) {
+                description = "Źródła i czasy ostatniego pobrania, w kolejności alfabetycznej."
+                body<List<SourceFetch>> { example("sejm") { value = listOf(SourceFetch("sejm", "2026-12-05T03:12:00Z")) } }
+            }
+        }
+    }) {
+        val fetched = withContext(Dispatchers.IO) { raw.lastFetched() }
+        call.respond(fetched.toSortedMap().map { (source, at) -> SourceFetch(source, at.toString()) })
+    }
+}
 
 fun Route.importRoutes() {
     val runs by inject<ImportRuns>()

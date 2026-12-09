@@ -1,13 +1,13 @@
 import { Text } from '@astryxdesign/core/Text';
 import { Section } from '../../../shared/section/section';
-import { billions, hasPlan, millions, NO_PLAN, plan, SOURCE } from '../budget.utils';
+import { billions, hasPlan, millions, NO_PLAN, plan } from '../budget.utils';
 import { ChartLegend } from '../chart-legend/chart-legend';
 import { DataTable } from '../data-table/data-table';
 import type { BreakdownProps } from './breakdown.props';
 import './breakdown.css';
 
 export function Breakdown(props: BreakdownProps) {
-  const { id, title, note, lines, tableLines = lines, tableLabel, withCode, nameHeader = withCode ? 'Nazwa' : 'Źródło' } = props;
+  const { id, title, note, lines, tableLines = lines, tableLabel, withCode, nameHeader = withCode ? 'Nazwa' : 'Tytuł dochodu', source } = props;
   const max = Math.max(...lines.map((l) => Math.max(l.amounts.planAfterChanges, l.amounts.executed)));
   const width = (zl: number) => `${(Math.max(zl, 0) / max) * 100}%`;
 
@@ -53,9 +53,7 @@ export function Breakdown(props: BreakdownProps) {
           { key: 'plan', header: 'Plan po zmianach', align: 'end' },
         ]}
       />
-      <Text as="p" type="supporting" color="secondary">
-        {SOURCE}
-      </Text>
+      {source}
     </Section>
   );
 }

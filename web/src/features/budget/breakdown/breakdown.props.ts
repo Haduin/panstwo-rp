@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { BudgetLine } from '../../../api/generated';
 
 export interface BreakdownProps {
@@ -8,6 +9,8 @@ export interface BreakdownProps {
   tableLines?: BudgetLine[];
   tableLabel: string;
   withCode: boolean;
-  /** nagłówek kolumny z nazwą; domyślnie „Nazwa” przy kodzie działu, „Źródło” bez niego */
+  /** nagłówek kolumny z nazwą; domyślnie „Nazwa” przy kodzie działu, „Tytuł dochodu” bez niego */
   nameHeader?: string;
+  /** `SourceInfo` zbioru, z którego pochodzą wiersze */
+  source: ReactNode;
 }

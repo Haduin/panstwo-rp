@@ -778,6 +778,45 @@
                 },
                 "deprecated": false
             }
+        },
+        "/api/sources": {
+            "get": {
+                "tags": [
+                    "sources"
+                ],
+                "summary": "Kiedy ostatnio pobraliśmy dane z każdego źródła",
+                "description": "Czas ostatniej udanej odpowiedzi (HTTP 200) zapisanej w surowych kopiach; źródło bez żadnej nie pojawia się na liście.",
+                "operationId": "listSourceFetches",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Źródła i czasy ostatniego pobrania, w kolejności alfabetycznej.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "title": "ArrayList<SourceFetch>",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SourceFetch"
+                                    }
+                                },
+                                "examples": {
+                                    "sejm": {
+                                        "value": [
+                                            {
+                                                "source": "sejm",
+                                                "lastFetchedAt": "2026-12-05T03:12:00Z"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
         }
     },
     "components": {
@@ -1458,6 +1497,24 @@
                     "budget",
                     "all"
                 ]
+            },
+            "SourceFetch": {
+                "title": "SourceFetch",
+                "required": [
+                    "lastFetchedAt",
+                    "source"
+                ],
+                "type": "object",
+                "properties": {
+                    "source": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "lastFetchedAt": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                }
             }
         },
         "examples": {}

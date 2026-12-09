@@ -70,7 +70,3 @@
   list-style: circle;
 }
 
-.detail-fetched {
-  padding-block-start: var(--spacing-4);
-  border-block-start: var(--border-width) solid var(--color-border);
-}

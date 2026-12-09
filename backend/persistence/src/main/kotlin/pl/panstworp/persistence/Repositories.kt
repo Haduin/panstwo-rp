@@ -147,6 +147,15 @@ class RawResponses(private val db: Database) {
         return t.selectAll().where { t.id inList ids }.orderBy(t.id).toList()
     }
 
+    /** Czas ostatniej udanej odpowiedzi każdego źródła (sejm, eli, trezor): kiedy ostatnio pobraliśmy z niego dane. */
+    fun lastFetched(): Map<String, Instant> = transaction(db) {
+        val t = RawResponseTable
+        val last = t.fetchedAt.max()
+        // shortcut: pełny przegląd raw_response, wystarcza przy tysiącach wierszy; przy wolnym zapytaniu indeks (source, fetched_at)
+        t.select(t.sourceName, last).where { t.status eq 200 }.groupBy(t.sourceName)
+            .associate { it[t.sourceName] to it[last]!!.toInstant() }
+    }
+
     /** Najnowsza udana odpowiedź z plikiem (PDF, DOCX) dla zasobu [resource]. */
     fun latestBytes(source: String, resource: String): StoredBytes? = transaction(db) {
         val t = RawResponseTable

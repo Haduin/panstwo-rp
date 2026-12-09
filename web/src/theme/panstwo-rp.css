@@ -417,6 +417,10 @@
     color: var(--color-text-primary);
   }
 
+  .astryx-popover {
+    border: 2px solid var(--color-text-primary);
+  }
+
   .astryx-empty-state-title {
     align-self: flex-start;
     text-align: start;

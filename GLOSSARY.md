@@ -40,6 +40,10 @@ _Avoid_: akt powiązany, akt dotknięty
 Akt prawny wymieniony w tekście projektu ustawy; prawdopodobnie zmieniany, ale niepotwierdzony.
 _Avoid_: akt zmieniany (dopóki nie potwierdzi tego ELI)
 
+**Analiza AI**:
+Interpretacja procesu legislacyjnego wygenerowana przez model językowy na określonej wersji źródeł: co się zmienia, kogo dotyczy, jaki ma wpływ na finanse publiczne. Każda teza wskazuje przepis lub punkt OSR, na którym się opiera; kwoty pochodzą ze źródeł, nie od modelu.
+_Avoid_: opinia, ocena, streszczenie (streszczenie to tylko jedna jej część)
+
 ## Finanse
 
 **Budżet państwa**:

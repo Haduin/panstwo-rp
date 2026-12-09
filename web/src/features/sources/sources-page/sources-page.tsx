@@ -30,6 +30,7 @@ export function SourcesPage() {
               <Link href={s.home}>{s.home} ↗</Link>
             </MetadataListItem>
             <MetadataListItem label="Pobieranie">{s.schedule}</MetadataListItem>
+            {s.method && <MetadataListItem label="Zasada liczenia">{s.method}</MetadataListItem>}
             <MetadataListItem label="Ostatnie pobranie">{s.lastFetched}</MetadataListItem>
           </MetadataList>
           {s.datasets.map((d) => (

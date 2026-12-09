@@ -8,6 +8,11 @@
   margin: 0;
 }
 
+/* bez pojedynczych słów w ostatniej linii akapitu */
+.sources p {
+  text-wrap: pretty;
+}
+
 .sources__dataset {
   display: grid;
   gap: var(--spacing-2);

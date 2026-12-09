@@ -8,6 +8,8 @@ export interface DataSource {
   home: string;
   /** jak często pobieramy */
   schedule: string;
+  /** zasada liczenia wspólna dla wszystkich zbiorów źródła */
+  method?: string;
 }
 
 /** Zbiór: zestaw danych z jednego źródła z własnym adresem i sposobem liczenia. */
@@ -37,11 +39,10 @@ export const SOURCES: Record<SourceKey, DataSource> = {
     institution: 'Ministerstwo Finansów',
     home: 'https://trezor-api.mf.gov.pl/',
     schedule: 'Codziennie ok. 3:00; nowy miesiąc pojawia się po publikacji sprawozdania przez MF.',
+    method:
+      'Kwoty narastająco od początku roku, kasowo. Plan to plan po zmianach, a nie kwota z pierwotnej ustawy budżetowej. Pomijamy sprawozdania zbiorcze, żeby kwoty się nie dublowały.',
   },
 };
-
-const TREZOR_METHOD =
-  'Kwoty narastająco od początku roku, kasowo. Plan to plan po zmianach, a nie kwota z pierwotnej ustawy budżetowej. Pomijamy sprawozdania zbiorcze, żeby kwoty się nie dublowały.';
 
 export const DATASETS = {
   processes: {
@@ -79,28 +80,28 @@ export const DATASETS = {
       'https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?rok={rok}&miesiac={miesiąc}',
       'https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?rok={rok}&miesiac={miesiąc}',
     ],
-    method: `Dochody ze sprawozdania Rb-27, wydatki z Rb-28, deficyt to dochody minus wydatki. ${TREZOR_METHOD}`,
+    method: 'Dochody ze sprawozdania Rb-27, wydatki z Rb-28, deficyt to dochody minus wydatki.',
   },
   revenue: {
     id: 'dochody',
     source: 'trezor',
     title: 'Dochody według tytułów',
     endpoints: ['https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?rok={rok}&miesiac={miesiąc}'],
-    method: `Wiersze Rb-27 łączymy w tytuły dochodu (VAT, akcyza, CIT, PIT, pozostałe) według rozdziałów i paragrafów klasyfikacji budżetowej. ${TREZOR_METHOD}`,
+    method: 'Wiersze Rb-27 łączymy w tytuły dochodu (VAT, akcyza, CIT, PIT, pozostałe) według rozdziałów i paragrafów klasyfikacji budżetowej.',
   },
   divisions: {
     id: 'dzialy',
     source: 'trezor',
     title: 'Wydatki według działów',
     endpoints: ['https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?rok={rok}&miesiac={miesiąc}'],
-    method: `Wiersze Rb-28 sumujemy według działu klasyfikacji budżetowej; nazwy działów ze słownika Trezora. ${TREZOR_METHOD}`,
+    method: 'Wiersze Rb-28 sumujemy według działu klasyfikacji budżetowej; nazwy działów ze słownika Trezora.',
   },
   transfers: {
     id: 'transfery',
     source: 'trezor',
     title: 'Transfery z budżetu państwa',
     endpoints: ['https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?rok={rok}&miesiac={miesiąc}'],
-    method: `Wybrane rozdziały i paragrafy Rb-28: dotacje do FUS i funduszy rolników, NFZ, świadczenia zlecone, subwencje i dotacje celowe dla samorządów. To pieniądze z budżetu państwa, a nie całe przychody odbiorców. ${TREZOR_METHOD}`,
+    method: 'Wybrane rozdziały i paragrafy Rb-28: dotacje do FUS i funduszy rolników, NFZ, świadczenia zlecone, subwencje i dotacje celowe dla samorządów. To pieniądze z budżetu państwa, a nie całe przychody odbiorców.',
   },
 } satisfies Record<string, Dataset>;
 

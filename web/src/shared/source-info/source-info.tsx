@@ -28,7 +28,10 @@ export function SourceInfo({ dataset, links, fetchedAt }: SourceInfoProps) {
             <Text as="p" type="supporting" color="secondary">
               {source.institution}, {source.name}
             </Text>
-            <Text as="p">{set.method}</Text>
+            <Text as="p">
+              {set.method}
+              {source.method && ` ${source.method}`}
+            </Text>
             <ul className="source-info__links">
               {links.map((l) => (
                 <li key={l.href}>
@@ -46,7 +49,7 @@ export function SourceInfo({ dataset, links, fetchedAt }: SourceInfoProps) {
         <Button
           label="Źródło danych"
           variant="ghost"
-          size="sm"
+          size="lg"
           icon={<Icon icon="info" size="sm" />}
           aria-label={`Źródło danych: ${set.title}`} />
       </Popover>

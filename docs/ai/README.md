@@ -8,7 +8,7 @@ Etap testowy: prompt i schemat odpowiedzi sprawdzamy ręcznie, zanim powstanie k
 - `analiza-ustawy.schema.json`: schemat odpowiedzi (JSON Schema). Każda teza ma niepuste `basis`, czyli artykuł projektu, punkt OSR albo „uzasadnienie”. Teza bez podstawy nie przechodzi walidacji.
 - `przyklady/3136.prompt.txt`: wypełniony prompt dla druku 3136 (akcyza na alkohol i dotacja dla NFZ, `DU/2026/1540`). Ten druk wybraliśmy, bo jego OSR został sprawdzony ręcznie.
 - `przyklady/3136.bielik.json` i `przyklady/3136.ocena.md`: pierwsza odpowiedź (Bielik, czat w przeglądarce) i jej ręczna ocena wraz z wnioskami do wersji 2 promptu.
-- `przyklady/3136.v2.*`: prompt v2, odpowiedzi modeli lokalnych (Bielik 11B v3.2, Qwen3.5-9B; w każdym pliku surowa odpowiedź, liczba tokenów i czas) i ich porównanie w `3136.v2.ocena.md`.
+- `przyklady/3136.v2.*`: prompt v2, odpowiedzi Bielika w czacie i modeli lokalnych (Bielik 11B v3.2, Qwen3.5-9B; w każdym pliku surowa odpowiedź, liczba tokenów i czas) i ich porównanie w `3136.v2.ocena.md`.
 - `narzedzia/run_lmstudio.py`: uruchamia prompt na modelu w LM Studio z odpowiedzią wymuszoną schematem.
 
 ## Zasady wejścia

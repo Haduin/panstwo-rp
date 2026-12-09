@@ -50,7 +50,7 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
         }
 
         /**
-         * Próbka styczeń–wrzesień 2026 (Rb-27: część 77, rozdziały 75690 i 75652, oraz część 23; Rb-28: część 23),
+         * Próbka styczeń–wrzesień 2026 (Rb-27: część 77, rozdziały 75690 i 75652, oraz część 23; Rb-28: część 23, we wrześniu także transfery do FUS, KRUS, NFZ i JST, z NFZ powtórzonym w sprawozdaniu zbiorczym),
          * wrzesień Rb-27 na dwóch stronach; słownik dysponentów przycięty do występujących. Październik: 204.
          */
         fun trezor2026() = RecordedSourceClient(

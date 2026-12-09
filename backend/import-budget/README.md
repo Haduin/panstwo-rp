@@ -42,6 +42,8 @@ Adresy: [TrezorImport.kt:52](src/main/kotlin/pl/panstworp/importbudget/TrezorImp
 
 Z `budget_item` i kopii słownika działów liczą się widoki SQL czytane przez API (`/api/budget/{year}`): `budget_monthly_total` (miesiąc tylko z oboma sprawozdaniami), `budget_revenue_by_source`, `budget_division_name` (nazwy działów z najnowszej strony 1 słownika w `raw_response`), `budget_expenditure_by_division` ([V7__budget.sql:23](../persistence/src/main/resources/db/migration/V7__budget.sql#L23), [V7__budget.sql:46](../persistence/src/main/resources/db/migration/V7__budget.sql#L46), [V7__budget.sql:69](../persistence/src/main/resources/db/migration/V7__budget.sql#L69), [V7__budget.sql:81](../persistence/src/main/resources/db/migration/V7__budget.sql#L81)).
 
+Widok `budget_transfer` ([V8__budget_transfer.sql](../persistence/src/main/resources/db/migration/V8__budget_transfer.sql), trasa `/api/budget/{year}/transfers`) zbiera z Rb-28 transfery do FUS, FER (KRUS), FEP, NFZ, na świadczenia zlecone ZUS i KRUS oraz subwencję i dotacje celowe dla JST, bez sprawozdań zbiorczych. Kody są według klasyfikacji 2026; od 2027 trzeba je zmapować na nowe paragrafy (#27).
+
 ## Jak uruchomić
 
 - Ręcznie, tylko z localhost: `POST /api/import-runs?source=budget&year=2026` ([api.http:30](../http/api.http#L30)). `ImportService` wykonuje `fetch`, potem `derive` tylko dla pobranych okresów ([ImportService.kt:91](../api/src/main/kotlin/pl/panstworp/api/ImportService.kt#L91)).

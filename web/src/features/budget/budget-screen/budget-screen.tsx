@@ -9,7 +9,7 @@ import type { BudgetScreenProps } from './budget-screen.props';
 import './budget-screen.css';
 
 export function BudgetScreen({ year }: BudgetScreenProps) {
-  const budget = useBudgetScreen(year);
+  const { budget, transfers } = useBudgetScreen(year);
 
   return (
     <>
@@ -37,7 +37,9 @@ export function BudgetScreen({ year }: BudgetScreenProps) {
           description="Dane z Ministerstwa Finansów nie zostały jeszcze pobrane. Pojawią się po pierwszym imporcie."
         />
       )}
-      {budget.data && <BudgetReport budget={budget.data} />}
+      {budget.data && (
+        <BudgetReport budget={budget.data} transfers={transfers.data ?? undefined} transfersFailed={transfers.isError} />
+      )}
     </>
   );
 }

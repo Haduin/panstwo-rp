@@ -25,7 +25,7 @@ Jak uruchomić backend i testy: [README.md w katalogu głównym](../README.md). 
    - `ImportService` ([ImportService.kt:25](api/src/main/kotlin/pl/panstworp/api/ImportService.kt#L25)) zakłada przebieg w `import_run`, uruchamia import w tle i pozwala na jeden import naraz. Drugi dostaje 409, a nocny jest wtedy pomijany. `ALL` to Sejm, ELI i budżet po kolei; błąd jednego źródła nie zatrzymuje pozostałych ([ImportService.kt:53](api/src/main/kotlin/pl/panstworp/api/ImportService.kt#L53)).
 2. **Pobranie** (`fetch` w module `import-*`). Moduł buduje adres i nazwę zasobu, a `RawFetcher` z `import-core` pobiera przez `JdkSourceClient` i zapisuje odpowiedź w `raw_response`, także nieudaną ([ADR 0001](../docs/adr/0001-surowe-odpowiedzi-jako-zrodlo-prawdy.md)).
 3. **Wyprowadzenie** (`derive` w module `import-*`). Moduł czyta najnowsze udane kopie z `raw_response` i zapisuje dane domenowe przez repozytoria z `persistence`. Ten krok nie wysyła zapytań; `rederive=true` uruchamia tylko jego.
-4. **Odczyt** (`api`). Trasy `/api/processes`, `/api/processes/{term}/{number}` i `/api/budget/{year}` czytają tabele domenowe i widoki budżetu.
+4. **Odczyt** (`api`). Trasy `/api/processes`, `/api/processes/{term}/{number}`, `/api/budget/{year}` i `/api/budget/{year}/transfers` czytają tabele domenowe i widoki budżetu.
 
 | Moduł | Źródło | Zasoby w `raw_response` (`source`) | Tabele domenowe |
 |---|---|---|---|

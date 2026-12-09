@@ -244,9 +244,16 @@ data class BudgetAmounts(val planAfterChanges: Double, val executed: Double)
 @Serializable
 data class BudgetMonth(val month: Int, val revenue: BudgetAmounts, val expenditure: BudgetAmounts, val deficit: BudgetAmounts)
 
-/** Wiersz zestawienia: źródło dochodów (vat, excise, cit, pit, other) albo dział klasyfikacji budżetowej. */
+/** Wiersz zestawienia: źródło dochodów (vat, excise, cit, pit, other), dział klasyfikacji budżetowej albo odbiorca transferu. */
 @Serializable
 data class BudgetLine(val code: String, val name: String, val amounts: BudgetAmounts)
+
+/**
+ * Transfery z budżetu państwa do funduszy, NFZ i JST za miesiące 1–`month` (Rb-28, kasowo, narastająco).
+ * `code`: fus, fer, fep, commissioned_benefits, nfz, jst_subsidy, jst_grants.
+ */
+@Serializable
+data class BudgetTransfers(val year: Int, val month: Int, val transfers: List<BudgetLine>)
 
 /** Budżet państwa z Trezora: podsumowanie za najnowszy miesiąc, przebieg miesięczny i zestawienia za najnowszy miesiąc. */
 @Serializable
@@ -274,6 +281,18 @@ fun MonthlyTotal.toDto() = BudgetMonth(month, revenue.toDto(), expenditure.toDto
 fun StoredBudgetLine.toRevenueDto() = BudgetLine(code, REVENUE_SOURCE_NAMES[code] ?: code, amounts.toDto())
 
 fun StoredBudgetLine.toDivisionDto() = BudgetLine(code, name ?: "Dział $code", amounts.toDto())
+
+private val TRANSFER_RECIPIENT_NAMES = mapOf(
+    "fus" to "Fundusz Ubezpieczeń Społecznych (ZUS)",
+    "fer" to "Fundusz Emerytalno-Rentowy (KRUS)",
+    "fep" to "Fundusz Emerytur Pomostowych",
+    "commissioned_benefits" to "Świadczenia zlecone ZUS i KRUS",
+    "nfz" to "Narodowy Fundusz Zdrowia",
+    "jst_subsidy" to "Subwencja ogólna dla samorządów",
+    "jst_grants" to "Dotacje celowe dla samorządów",
+)
+
+fun StoredBudgetLine.toTransferDto() = BudgetLine(code, TRANSFER_RECIPIENT_NAMES[code] ?: code, amounts.toDto())
 
 fun ImportRunRecord.toDto() = ImportRun(
     id = id,

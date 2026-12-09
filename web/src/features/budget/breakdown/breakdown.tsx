@@ -7,7 +7,7 @@ import type { BreakdownProps } from './breakdown.props';
 import './breakdown.css';
 
 export function Breakdown(props: BreakdownProps) {
-  const { id, title, note, lines, tableLines = lines, tableLabel, withCode } = props;
+  const { id, title, note, lines, tableLines = lines, tableLabel, withCode, nameHeader = withCode ? 'Nazwa' : 'Źródło' } = props;
   const max = Math.max(...lines.map((l) => Math.max(l.amounts.planAfterChanges, l.amounts.executed)));
   const width = (zl: number) => `${(Math.max(zl, 0) / max) * 100}%`;
 
@@ -48,7 +48,7 @@ export function Breakdown(props: BreakdownProps) {
         }))}
         columns={[
           ...(withCode ? [{ key: 'code', header: 'Dział', width: { type: 'pixel' as const, value: 72 } }] : []),
-          { key: 'name', header: withCode ? 'Nazwa' : 'Źródło', width: { type: 'proportional', value: 3 } },
+          { key: 'name', header: nameHeader, width: { type: 'proportional', value: 3 } },
           { key: 'executed', header: 'Wykonanie', align: 'end' },
           { key: 'plan', header: 'Plan po zmianach', align: 'end' },
         ]}

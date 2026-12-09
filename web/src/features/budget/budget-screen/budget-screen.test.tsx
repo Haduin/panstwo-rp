@@ -4,14 +4,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BudgetScreen } from './budget-screen';
 // odpowiedź w kształcie z openapi/openapi.json: wrzesień z przykładu kontraktu, wcześniejsze miesiące dopisane
 import budget2026 from './fixtures/budget-2026.json';
+// transfery z Trezora za I–IX 2026 (część odbiorców)
+import transfers2026 from './fixtures/transfers-2026.json';
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-function renderScreen(response: Response) {
-  const fetchMock = vi.fn(async () => response);
+/** Odpowiedzi według adresu; domyślnie budżet i transfery z fixtures. */
+function renderScreen(budget: () => Response, transfers: () => Response = () => Response.json(transfers2026)) {
+  const fetchMock = vi.fn(async (url: unknown) => (String(url).endsWith('/transfers') ? transfers() : budget()));
   vi.stubGlobal('fetch', fetchMock);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -27,7 +30,7 @@ const tile = (name: string) => within(screen.getByRole('group', { name }));
 const named = (text: string) => (name: string) => name.replace(/\s/g, ' ').includes(text);
 
 test('shows revenue, expenditure and deficit with plan after changes and the latest data month', async () => {
-  const fetchMock = renderScreen(Response.json(budget2026));
+  const fetchMock = renderScreen(() => Response.json(budget2026));
 
   expect(await screen.findByText(/Wykonanie częściowe: dane do końca września 2026/)).toBeTruthy();
   expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toBe('/api/budget/2026');
@@ -44,10 +47,10 @@ test('shows revenue, expenditure and deficit with plan after changes and the lat
 });
 
 test('every chart has a data table and months without a plan say so instead of showing zero', async () => {
-  renderScreen(Response.json(budget2026));
+  renderScreen(() => Response.json(budget2026));
 
   const toggles = await screen.findAllByRole('button', { name: 'Pokaż dane w tabeli' });
-  expect(toggles).toHaveLength(3);
+  expect(toggles).toHaveLength(4);
   toggles.forEach((t) => fireEvent.click(t));
 
   const monthly = within(screen.getByRole('table', { name: /wykonanie narastająco/i }));
@@ -67,13 +70,34 @@ test('every chart has a data table and months without a plan say so instead of s
 });
 
 test('says there is no budget data yet when the API answers 404', async () => {
-  renderScreen(Response.json({ message: 'Brak danych budżetu państwa za rok 2026.' }, { status: 404 }));
+  renderScreen(() => Response.json({ message: 'Brak danych budżetu państwa za rok 2026.' }, { status: 404 }));
 
   expect(await screen.findByText('Brak danych budżetu za 2026')).toBeTruthy();
 });
 
 test('reports an error when the backend fails', async () => {
-  renderScreen(new Response('', { status: 500 }));
+  renderScreen(() => new Response('', { status: 500 }));
 
   expect(await screen.findByText('Nie udało się pobrać danych budżetu')).toBeTruthy();
+});
+
+test('lists what the state budget pays to funds, NFZ and local governments', async () => {
+  const fetchMock = renderScreen(() => Response.json(budget2026));
+
+  expect(await screen.findByRole('heading', { name: 'Komu budżet przekazuje pieniądze' })).toBeTruthy();
+  expect(fetchMock.mock.calls.map((c) => String((c as unknown[])[0]))).toContain('/api/budget/2026/transfers');
+  expect(screen.getByText(/kasowo, wykonanie narastająco z planu po zmianach, dane do końca września/)).toBeTruthy();
+
+  const section = within(screen.getByRole('region', { name: 'Komu budżet przekazuje pieniądze' }));
+  fireEvent.click(section.getByRole('button', { name: 'Pokaż dane w tabeli' }));
+  const transfers = within(screen.getByRole('table', { name: /transfery z budżetu państwa/i }));
+  expect(transfers.getByRole('columnheader', { name: 'Odbiorca' })).toBeTruthy();
+  expect(transfers.getByRole('row', { name: named('Narodowy Fundusz Zdrowia 27 600,0 33 600,0') })).toBeTruthy();
+});
+
+test('keeps the rest of the budget when only the transfers fail', async () => {
+  renderScreen(() => Response.json(budget2026), () => new Response('', { status: 500 }));
+
+  expect(await screen.findByText('Nie udało się pobrać transferów z budżetu')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Wydatki według działów' })).toBeTruthy();
 });

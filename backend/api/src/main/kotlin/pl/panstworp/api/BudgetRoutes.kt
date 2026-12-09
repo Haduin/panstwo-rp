@@ -46,7 +46,45 @@ fun Route.budgetRoutes() {
         } ?: return@get call.respond(HttpStatusCode.NotFound, Problem("Brak danych budżetu państwa za rok ${call.parameters["year"]}."))
         call.respond(result)
     }
+
+    get("/api/budget/{year}/transfers", {
+        operationId = "getBudgetTransfers"
+        tags = listOf("budget")
+        summary = "Komu budżet państwa przekazuje pieniądze: FUS, KRUS, NFZ, samorządy (Trezor MF, Rb-28)"
+        description = "Kwoty w zł, ujęcie kasowe, narastająco do końca miesiąca `month` (najnowszego z oboma sprawozdaniami). " +
+            "Plan to plan po zmianach. Bez sprawozdań zbiorczych, więc kwoty się nie dublują. " +
+            "To wypływ z budżetu, nie całe przychody odbiorców (np. NFZ żyje głównie ze składki zdrowotnej)."
+        request {
+            pathParameter<Int>("year") { description = "Rok budżetowy, np. 2026" }
+        }
+        response {
+            code(HttpStatusCode.OK) {
+                description = "Transfery według odbiorcy, od największego wykonania."
+                body<BudgetTransfers> { example("2026, styczeń–wrzesień") { value = EXAMPLE_TRANSFERS } }
+            }
+            code(HttpStatusCode.NotFound) { description = "Brak zaimportowanych danych za ten rok."; body<Problem>() }
+        }
+    }) {
+        val year = call.parameters["year"]?.toIntOrNull()
+        val result = year?.let {
+            withContext(Dispatchers.IO) {
+                val month = budget.monthlyTotals(it).lastOrNull()?.month ?: return@withContext null
+                BudgetTransfers(it, month, budget.transfers(it, month).map { l -> l.toTransferDto() })
+            }
+        } ?: return@get call.respond(HttpStatusCode.NotFound, Problem("Brak danych budżetu państwa za rok ${call.parameters["year"]}."))
+        call.respond(result)
+    }
 }
+
+// Trezor, Rb-28 za I–IX 2026 (pobrane 2026-12-09).
+private val EXAMPLE_TRANSFERS = BudgetTransfers(
+    year = 2026,
+    month = 9,
+    transfers = listOf(
+        BudgetLine("fus", "Fundusz Ubezpieczeń Społecznych (ZUS)", BudgetAmounts(85_752_553_000.0, 47_690_746_344.42)),
+        BudgetLine("nfz", "Narodowy Fundusz Zdrowia", BudgetAmounts(33_600_000_000.0, 27_600_000_000.0)),
+    ),
+)
 
 // Trezor, styczeń–wrzesień 2026 (pobrane 2026-12-05); sumy zgodne ze sprawozdaniem operatywnym MF za I–IX 2026.
 private val EXAMPLE_SEPTEMBER = BudgetMonth(

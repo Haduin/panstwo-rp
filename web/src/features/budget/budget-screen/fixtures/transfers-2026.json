@@ -1,0 +1,11 @@
+{
+  "year": 2026,
+  "month": 9,
+  "transfers": [
+    { "code": "fus", "name": "Fundusz Ubezpieczeń Społecznych (ZUS)", "amounts": { "planAfterChanges": 85752553000.0, "executed": 47690746344.42 } },
+    { "code": "jst_subsidy", "name": "Subwencja ogólna dla samorządów", "amounts": { "planAfterChanges": 50489397000.0, "executed": 41404613895.28 } },
+    { "code": "nfz", "name": "Narodowy Fundusz Zdrowia", "amounts": { "planAfterChanges": 33600000000.0, "executed": 27600000000.0 } },
+    { "code": "fer", "name": "Fundusz Emerytalno-Rentowy (KRUS)", "amounts": { "planAfterChanges": 27555271844.0, "executed": 20599276009.31 } },
+    { "code": "fep", "name": "Fundusz Emerytur Pomostowych", "amounts": { "planAfterChanges": 2373749000.0, "executed": 1626100000.0 } }
+  ]
+}

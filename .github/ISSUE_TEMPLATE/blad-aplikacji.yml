@@ -1,0 +1,35 @@
+name: Błąd w aplikacji
+description: Coś nie działa, wyświetla się źle albo się psuje.
+title: "Błąd: "
+labels: [bug, needs-triage]
+body:
+  - type: textarea
+    id: co
+    attributes:
+      label: Co się stało?
+      description: Opisz, co widzisz, i co powinno być zamiast tego.
+    validations:
+      required: true
+  - type: textarea
+    id: kroki
+    attributes:
+      label: Jak to odtworzyć?
+      placeholder: |
+        1. Wejdź na …
+        2. Kliknij …
+    validations:
+      required: true
+  - type: input
+    id: adres
+    attributes:
+      label: Adres strony
+      placeholder: np. /ustawy/3136
+  - type: input
+    id: przegladarka
+    attributes:
+      label: Przeglądarka i urządzenie
+      placeholder: np. Firefox 140, Android, telefon
+  - type: textarea
+    id: zrzut
+    attributes:
+      label: Zrzut ekranu lub log (opcjonalnie)

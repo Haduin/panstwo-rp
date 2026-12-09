@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Pomysł albo pytanie
+    url: https://github.com/Haduin/panstwo-rp/discussions
+    about: Pomysły, pytania i luźne rozmowy prowadzimy w Dyskusjach.
+  - name: Podatność bezpieczeństwa
+    url: https://github.com/Haduin/panstwo-rp/security/advisories/new
+    about: Zgłoś prywatnie, nie w publicznym zgłoszeniu.

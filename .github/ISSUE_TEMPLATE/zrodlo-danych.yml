@@ -1,0 +1,32 @@
+name: Nowe źródło danych
+description: Publiczne źródło, które warto podłączyć (API, zbiór, rejestr).
+title: "Źródło: "
+labels: [enhancement, needs-triage]
+body:
+  - type: input
+    id: nazwa
+    attributes:
+      label: Nazwa i adres źródła
+    validations:
+      required: true
+  - type: textarea
+    id: co
+    attributes:
+      label: Co z niego można wziąć?
+      description: Jakie dane i do czego by się przydały w projekcie.
+    validations:
+      required: true
+  - type: dropdown
+    id: dostep
+    attributes:
+      label: Jak udostępnia dane?
+      options:
+        - API (JSON/XML)
+        - Pliki do pobrania (CSV, XLS, ZIP)
+        - Tylko PDF
+        - Tylko strona WWW
+        - Nie wiem
+  - type: textarea
+    id: warunki
+    attributes:
+      label: Warunki korzystania, limity, klucz API (jeśli wiesz)

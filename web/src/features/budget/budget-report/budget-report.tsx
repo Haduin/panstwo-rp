@@ -1,5 +1,6 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { Text } from '@astryxdesign/core/Text';
+import { ErrorPanel } from '../../../shared/error-panel/error-panel';
 import { Section } from '../../../shared/section/section';
 import { Breakdown } from '../breakdown/breakdown';
 import { BudgetTile } from '../budget-tile/budget-tile';
@@ -10,7 +11,7 @@ import { foldTail, sortSources, TOP_DIVISIONS } from './budget-report.utils';
 import type { BudgetReportProps } from './budget-report.props';
 import './budget-report.css';
 
-export function BudgetReport({ budget }: BudgetReportProps) {
+export function BudgetReport({ budget, transfers, transfersFailed }: BudgetReportProps) {
   const untilMonth = `dane do końca ${MONTHS_GENITIVE[budget.latestMonth - 1]}`;
   const until = `${untilMonth} ${budget.year}`;
   const { revenue, expenditure, deficit } = budget.summary;
@@ -69,6 +70,22 @@ export function BudgetReport({ budget }: BudgetReportProps) {
           tableLabel={`Wydatki według działów, mln zł, ${until}`}
           withCode
         />
+        {transfers && (
+          <Breakdown
+            id="budget-transfers"
+            title="Komu budżet przekazuje pieniądze"
+            note={`mld zł, kasowo, wykonanie narastająco z planu po zmianach, ${untilMonth}. To dotacje z budżetu państwa, a nie całe przychody odbiorców: NFZ i ZUS żyją głównie ze składek.`}
+            lines={transfers.transfers}
+            tableLabel={`Transfery z budżetu państwa, mln zł, ${until}`}
+            withCode={false}
+            nameHeader="Odbiorca"
+          />
+        )}
+        {transfersFailed && (
+          <ErrorPanel title="Nie udało się pobrać transferów z budżetu" headingLevel={2}>
+            Pozostałe dane budżetu są aktualne. Spróbuj odświeżyć stronę za chwilę.
+          </ErrorPanel>
+        )}
       </div>
 
       <p className="budget-soon">

@@ -8,4 +8,6 @@ export interface BreakdownProps {
   tableLines?: BudgetLine[];
   tableLabel: string;
   withCode: boolean;
+  /** nagłówek kolumny z nazwą; domyślnie „Nazwa” przy kodzie działu, „Źródło” bez niego */
+  nameHeader?: string;
 }

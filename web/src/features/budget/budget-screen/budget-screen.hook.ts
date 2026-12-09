@@ -1,18 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
-import { BudgetApi, Configuration, ResponseError, type StateBudget } from '../../../api/generated';
+import { BudgetApi, Configuration, ResponseError, type BudgetTransfers, type StateBudget } from '../../../api/generated';
 
 const budgetApi = new BudgetApi(new Configuration({ basePath: '' }));
 
-async function fetchBudget(year: number): Promise<StateBudget | null> {
+// 404 z kontraktu: rok jeszcze nie zaimportowany
+async function nullIfNotFound<T>(request: Promise<T>): Promise<T | null> {
   try {
-    return await budgetApi.getStateBudget({ year });
+    return await request;
   } catch (e) {
-    // 404 z kontraktu: rok jeszcze nie zaimportowany
     if (e instanceof ResponseError && e.response.status === 404) return null;
     throw e;
   }
 }
 
+const fetchBudget = (year: number): Promise<StateBudget | null> => nullIfNotFound(budgetApi.getStateBudget({ year }));
+const fetchTransfers = (year: number): Promise<BudgetTransfers | null> => nullIfNotFound(budgetApi.getBudgetTransfers({ year }));
+
 export function useBudgetScreen(year: number) {
-  return useQuery({ queryKey: ['budget', year], queryFn: () => fetchBudget(year) });
+  return {
+    budget: useQuery({ queryKey: ['budget', year], queryFn: () => fetchBudget(year) }),
+    transfers: useQuery({ queryKey: ['budget', year, 'transfers'], queryFn: () => fetchTransfers(year) }),
+  };
 }

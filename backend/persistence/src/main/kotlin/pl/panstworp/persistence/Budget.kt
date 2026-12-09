@@ -62,6 +62,19 @@ class Budget(private val db: Database) {
         }
     }
 
+    /** Najnowszy miesiąc każdego roku z oboma sprawozdaniami (dla zamkniętego roku grudzień, czyli wykonanie roczne), od najstarszego. */
+    fun yearlyTotals(): List<Pair<Int, MonthlyTotal>> = transaction(db) {
+        val v = BudgetMonthlyTotalView
+        v.selectAll().orderBy(v.year to SortOrder.ASC, v.month to SortOrder.DESC).map {
+            it[v.year] to MonthlyTotal(
+                it[v.month],
+                PlanAndExecution(it[v.revenuePlan], it[v.revenueExecuted]),
+                PlanAndExecution(it[v.expenditurePlan], it[v.expenditureExecuted]),
+                PlanAndExecution(it[v.deficitPlan], it[v.deficitExecuted]),
+            )
+        }.distinctBy { it.first }
+    }
+
     fun revenueBySource(year: Int, month: Int): List<StoredBudgetLine> = transaction(db) {
         val v = BudgetRevenueBySourceView
         v.selectAll().where { (v.year eq year) and (v.month eq month) }.orderBy(v.executed, SortOrder.DESC).map {

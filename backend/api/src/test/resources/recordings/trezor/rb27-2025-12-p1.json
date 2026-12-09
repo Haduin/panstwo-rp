@@ -1,0 +1,103 @@
+{
+  "data": [
+    {
+      "rok": 2025,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2025",
+      "id_dysp": 39076,
+      "czesc": "85/14",
+      "symbol": "14",
+      "dzial": "851",
+      "rozdzial": "85132",
+      "paragraf": "0570",
+      "plan": 0,
+      "naleznosci": 89845.64,
+      "potracenia": 0,
+      "dochody_wykonane": 0,
+      "dochody_przekazane": 0,
+      "naleznosci_do_zaplaty": 89845.64,
+      "zaleglosci": 89845.64,
+      "nadplaty": 0,
+      "uwagi": ""
+    },
+    {
+      "rok": 2025,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2025",
+      "id_dysp": 39076,
+      "czesc": "85/14",
+      "symbol": "14",
+      "dzial": "851",
+      "rozdzial": "85132",
+      "paragraf": "0640",
+      "plan": 0,
+      "naleznosci": 144,
+      "potracenia": 0,
+      "dochody_wykonane": 144,
+      "dochody_przekazane": 0,
+      "naleznosci_do_zaplaty": 0,
+      "zaleglosci": 0,
+      "nadplaty": 0,
+      "uwagi": ""
+    },
+    {
+      "rok": 2025,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2025",
+      "id_dysp": 39076,
+      "czesc": "85/14",
+      "symbol": "14",
+      "dzial": "851",
+      "rozdzial": "85132",
+      "paragraf": "0690",
+      "plan": 14000,
+      "naleznosci": 23688.22,
+      "potracenia": 0,
+      "dochody_wykonane": 20866.36,
+      "dochody_przekazane": 0,
+      "naleznosci_do_zaplaty": 2824.86,
+      "zaleglosci": 2440.18,
+      "nadplaty": 3,
+      "uwagi": ""
+    },
+    {
+      "rok": 2025,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2025",
+      "id_dysp": 39076,
+      "czesc": "85/14",
+      "symbol": "14",
+      "dzial": "851",
+      "rozdzial": "85132",
+      "paragraf": "0830",
+      "plan": 33000,
+      "naleznosci": 45623,
+      "potracenia": 0,
+      "dochody_wykonane": 45923,
+      "dochody_przekazane": 0,
+      "naleznosci_do_zaplaty": 0,
+      "zaleglosci": 0,
+      "nadplaty": 300,
+      "uwagi": ""
+    }
+  ],
+  "meta": [
+    {
+      "dc:title": "Sprawozdania Rb-27",
+      "schema:provider": "Departament Budżetu Państwa Ministerstwa Finansów",
+      "dc:language": "pl-PL",
+      "schema:contentType": "UTF-8",
+      "dc:description": null,
+      "dc:count": "4"
+    }
+  ],
+  "links": [
+    {
+      "first": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?page=1&limit=500&rok=2025&miesiac=12",
+      "prev": null,
+      "self": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?page=1&limit=500&rok=2025&miesiac=12",
+      "next": null,
+      "last": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?page=1&limit=500&rok=2025&miesiac=12"
+    }
+  ]
+}

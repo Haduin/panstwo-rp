@@ -9,7 +9,7 @@ import type { BudgetScreenProps } from './budget-screen.props';
 import './budget-screen.css';
 
 export function BudgetScreen({ year }: BudgetScreenProps) {
-  const { budget, transfers } = useBudgetScreen(year);
+  const { budget, transfers, history } = useBudgetScreen(year);
 
   return (
     <>
@@ -38,7 +38,13 @@ export function BudgetScreen({ year }: BudgetScreenProps) {
         />
       )}
       {budget.data && (
-        <BudgetReport budget={budget.data} transfers={transfers.data ?? undefined} transfersFailed={transfers.isError} />
+        <BudgetReport
+          budget={budget.data}
+          transfers={transfers.data ?? undefined}
+          transfersFailed={transfers.isError}
+          history={history.data?.years}
+          historyFailed={history.isError}
+        />
       )}
     </>
   );

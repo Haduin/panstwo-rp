@@ -6,9 +6,9 @@ Import budżetu państwa (dochody i wydatki, plan i wykonanie) z Trezor API Mini
 
 `TrezorImport` ([TrezorImport.kt:29](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L29)) działa w dwóch krokach (ADR 0001):
 
-1. `fetch(runId, year)` ([TrezorImport.kt:40](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L40)):
+1. `fetch(runId, year, months)` ([TrezorImport.kt:40](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L40)):
    - Przy każdym przebiegu pobiera wszystkie strony słowników działów i dysponentów ([TrezorImport.kt:41](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L41)).
-   - Dla Rb-27, potem Rb-28, idzie po miesiącach 1–12. Miesiąc, który ma już pozycje w `budget_item`, pomija ([TrezorImport.kt:47](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L47)).
+   - Dla Rb-27, potem Rb-28, idzie po miesiącach `months` (domyślnie 1–12). Za zamknięty rok `ImportService` podaje sam grudzień: wykonanie jest narastające, więc grudzień to cały rok, a pozostałe miesiące to ok. 3000 zbędnych zapytań. Trezor ma takie same sprawozdania od 2015 r. Miesiąc, który ma już pozycje w `budget_item`, pomija ([TrezorImport.kt:47](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L47)).
    - Odpowiedź 204 oznacza „miesiąc jeszcze nieopublikowany” i kończy pętlę dla danego sprawozdania ([TrezorImport.kt:55](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L55)). Błąd też kończy pętlę: dalsze miesiące by nie przeszły (np. limit zapytań), a następny przebieg zacznie od tego miesiąca ([TrezorImport.kt:60](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L60)).
    - Strony pobiera do momentu, gdy `links[0].next` jest pusty ([TrezorImport.kt:99](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L99), [TrezorImport.kt:142](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L142)).
    - Zwraca listę pobranych okresów (sprawozdanie, miesiąc).
@@ -42,11 +42,14 @@ Adresy: [TrezorImport.kt:52](src/main/kotlin/pl/panstworp/importbudget/TrezorImp
 
 Z `budget_item` i kopii słownika działów liczą się widoki SQL czytane przez API (`/api/budget/{year}`): `budget_monthly_total` (miesiąc tylko z oboma sprawozdaniami), `budget_revenue_by_source`, `budget_division_name` (nazwy działów z najnowszej strony 1 słownika w `raw_response`), `budget_expenditure_by_division` ([V7__budget.sql:23](../persistence/src/main/resources/db/migration/V7__budget.sql#L23), [V7__budget.sql:46](../persistence/src/main/resources/db/migration/V7__budget.sql#L46), [V7__budget.sql:69](../persistence/src/main/resources/db/migration/V7__budget.sql#L69), [V7__budget.sql:81](../persistence/src/main/resources/db/migration/V7__budget.sql#L81)).
 
+Trasa `/api/budget/history` zestawia lata: dla każdego roku najnowszy miesiąc z `budget_monthly_total` (dla zamkniętego roku grudzień) i źródła dochodów z `budget_revenue_by_source` za ten miesiąc. Mapowanie źródeł z V7 sprawdzone na 2015 r. (dochody 289,1 mld zł, wydatki 331,7, deficyt 42,6, VAT 123,1, zgodnie ze sprawozdaniem z wykonania budżetu).
+
 Widok `budget_transfer` ([V8__budget_transfer.sql](../persistence/src/main/resources/db/migration/V8__budget_transfer.sql), trasa `/api/budget/{year}/transfers`) zbiera z Rb-28 transfery do FUS, FER (KRUS), FEP, NFZ, na świadczenia zlecone ZUS i KRUS oraz subwencję i dotacje celowe dla JST, bez sprawozdań zbiorczych. Kody są według klasyfikacji 2026; od 2027 trzeba je zmapować na nowe paragrafy (#27).
 
 ## Jak uruchomić
 
 - Ręcznie, tylko z localhost: `POST /api/import-runs?source=budget&year=2026` ([api.http:30](../http/api.http#L30)). `ImportService` wykonuje `fetch`, potem `derive` tylko dla pobranych okresów ([ImportService.kt:91](../api/src/main/kotlin/pl/panstworp/api/ImportService.kt#L91)).
+- Rok zamknięty (np. `year=2015`): tylko grudzień, ok. 300 stron i 4 minuty na rok. Lata 2015–2025 trzeba zaimportować raz ręcznie, rok po roku (import nocny bierze tylko `IMPORT_YEAR`).
 - `&rederive=true`: `derive` dla wszystkich 24 okresów roku z zapisanych kopii.
 - Co noc o 3:00 jako trzeci krok `source=all`, po Sejmie i ELI. Rok z `IMPORT_YEAR`, domyślnie 2026, a nie z zegara ([Main.kt:63](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L63)).
 - Testy: moduł nie ma własnych testów. `BudgetImportApiTest` w `backend/api` importuje nagrany rok 2026 do 204 w październiku (`api/src/test/resources/recordings/trezor/`).

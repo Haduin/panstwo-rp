@@ -101,7 +101,7 @@ fun Application.module(
             single { EliImport(get(), get(), get(), get(), clock = clock) }
             single { Budget(get()) }
             single { TrezorImport(get(), get(), get(), get()) }
-            single { ImportService(get(), get(), get(), get(), app) }
+            single { ImportService(get(), get(), get(), get(), app, clock) }
             single { clock }
             single { NightlyImport(get(), clock, importTerm, importYear) }
         })

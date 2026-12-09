@@ -82,6 +82,17 @@ export const DATASETS = {
     ],
     method: 'Dochody ze sprawozdania Rb-27, wydatki z Rb-28, deficyt to dochody minus wydatki.',
   },
+  budgetHistory: {
+    id: 'budzet-w-latach',
+    source: 'trezor',
+    title: 'Budżet państwa w latach',
+    endpoints: [
+      'https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?rok={rok}&miesiac=12',
+      'https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?rok={rok}&miesiac=12',
+    ],
+    method:
+      'Dla zamkniętego roku sprawozdania za grudzień, czyli wykonanie za cały rok; dla roku w toku najnowszy miesiąc. Kwoty nominalne, bez uwzględnienia inflacji.',
+  },
   revenue: {
     id: 'dochody',
     source: 'trezor',

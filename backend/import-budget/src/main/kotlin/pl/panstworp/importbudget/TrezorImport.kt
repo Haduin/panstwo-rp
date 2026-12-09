@@ -34,15 +34,15 @@ class TrezorImport(
     private val baseUrl: String = "https://trezor-api.mf.gov.pl/api/v1",
 ) {
     /**
-     * Pobiera słowniki oraz miesiące roku, których jeszcze nie ma w bazie, do pierwszej odpowiedzi 204
-     * („miesiąc jeszcze nieopublikowany”); zwraca pobrane okresy.
+     * Pobiera słowniki oraz miesiące [months] roku, których jeszcze nie ma w bazie, do pierwszej odpowiedzi 204
+     * („miesiąc jeszcze nieopublikowany”); zwraca pobrane okresy. Dla zamkniętego roku wystarczy grudzień (wykonanie roczne).
      */
-    suspend fun fetch(runId: Long, year: Int): List<BudgetPeriod> {
+    suspend fun fetch(runId: Long, year: Int, months: IntRange = 1..12): List<BudgetPeriod> {
         fetchPages(runId, "dictionary/divisions", "$baseUrl/slownik/dzialy?")
         fetchPages(runId, "dictionary/disposers", "$baseUrl/slownik/dysponenci?")
         val fetched = mutableListOf<BudgetPeriod>()
         for (report in BudgetReport.entries) {
-            for (month in 1..12) {
+            for (month in months) {
                 // shortcut: zapisany miesiąc nie jest pobierany ponownie (korekty MF przepadają); gdy MF zacznie je publikować, odświeżać ostatni miesiąc.
                 if (budget.hasMonth(report, year, month)) continue
                 try {
@@ -134,7 +134,10 @@ class TrezorImport(
             chapter = o.str("rozdzial") ?: "",
             paragraph = o.str("paragraf") ?: "",
             plan = o.num("plan"),
-            executed = o.num(if (report == BudgetReport.RB27) "dochody_wykonane" else "wykonanie"),
+            // Wydatki niewygasające (w Trezorze `wydatki_wygasle`, tylko w sprawozdaniu rocznym) MF wlicza do wykonania roku:
+            // bez nich wydatki 2018 r. wychodzą o 5,1 mld zł niższe niż w sprawozdaniu z wykonania budżetu.
+            executed = if (report == BudgetReport.RB27) o.num("dochody_wykonane")
+            else o.num("wykonanie") + (o["wydatki_wygasle"]?.let { o.num("wydatki_wygasle") } ?: BigDecimal.ZERO),
         )
     }
 

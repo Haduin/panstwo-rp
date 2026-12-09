@@ -427,6 +427,97 @@
                 "deprecated": false
             }
         },
+        "/api/budget/history": {
+            "get": {
+                "tags": [
+                    "budget"
+                ],
+                "summary": "Budżet państwa rok po roku: dochody, wydatki, deficyt i źródła dochodów (Trezor MF, Rb-27 i Rb-28)",
+                "description": "Kwoty w zł. Dla zamkniętego roku stan na koniec grudnia (wykonanie roczne), dla roku w toku najnowszy miesiąc z oboma sprawozdaniami (`month` < 12). Plan to plan po zmianach. To dochody budżetu państwa: udziały samorządów w PIT i CIT są poza nim.",
+                "operationId": "getBudgetHistory",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Lata od najstarszego; pusta lista, gdy nic nie zaimportowano.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BudgetHistory"
+                                },
+                                "examples": {
+                                    "2025 i 2026": {
+                                        "value": {
+                                            "years": [
+                                                {
+                                                    "year": 2015,
+                                                    "month": 12,
+                                                    "totals": {
+                                                        "month": 12,
+                                                        "revenue": {
+                                                            "planAfterChanges": 2.867E11,
+                                                            "executed": 2.8913670621755E11
+                                                        },
+                                                        "expenditure": {
+                                                            "planAfterChanges": 3.3668E11,
+                                                            "executed": 3.3174343724016E11
+                                                        },
+                                                        "deficit": {
+                                                            "planAfterChanges": -4.998E10,
+                                                            "executed": -4.260673102261E10
+                                                        }
+                                                    },
+                                                    "revenueBySource": [
+                                                        {
+                                                            "code": "vat",
+                                                            "name": "Podatek od towarów i usług (VAT)",
+                                                            "amounts": {
+                                                                "planAfterChanges": 1.21301E11,
+                                                                "executed": 1.2312079809784E11
+                                                            }
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "year": 2026,
+                                                    "month": 9,
+                                                    "totals": {
+                                                        "month": 9,
+                                                        "revenue": {
+                                                            "planAfterChanges": 6.472E11,
+                                                            "executed": 4.3881883623E11
+                                                        },
+                                                        "expenditure": {
+                                                            "planAfterChanges": 9.1894E11,
+                                                            "executed": 6.1102755579E11
+                                                        },
+                                                        "deficit": {
+                                                            "planAfterChanges": -2.7174E11,
+                                                            "executed": -1.7220871956E11
+                                                        }
+                                                    },
+                                                    "revenueBySource": [
+                                                        {
+                                                            "code": "vat",
+                                                            "name": "Podatek od towarów i usług (VAT)",
+                                                            "amounts": {
+                                                                "planAfterChanges": 3.415E11,
+                                                                "executed": 2.4408645672E11
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
         "/api/budget/{year}": {
             "get": {
                 "tags": [
@@ -1278,6 +1369,38 @@
                     }
                 }
             },
+            "BudgetYear": {
+                "title": "BudgetYear",
+                "required": [
+                    "month",
+                    "revenueBySource",
+                    "totals",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "year": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "month": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/BudgetMonth"
+                    },
+                    "revenueBySource": {
+                        "title": "ArrayList<BudgetLine>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetLine"
+                        }
+                    }
+                }
+            },
             "BudgetMonth": {
                 "title": "BudgetMonth",
                 "required": [
@@ -1343,6 +1466,22 @@
                     },
                     "amounts": {
                         "$ref": "#/components/schemas/BudgetAmounts"
+                    }
+                }
+            },
+            "BudgetHistory": {
+                "title": "BudgetHistory",
+                "required": [
+                    "years"
+                ],
+                "type": "object",
+                "properties": {
+                    "years": {
+                        "title": "ArrayList<BudgetYear>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetYear"
+                        }
                     }
                 }
             },

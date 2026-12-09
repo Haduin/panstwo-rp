@@ -1,0 +1,8 @@
+.history-chart {
+  height: 22rem;
+  max-width: 60rem;
+}
+
+.history-chart :focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline-color);
+}

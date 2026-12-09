@@ -53,8 +53,8 @@ class BudgetImportApiTest {
         // Expected sums worked out from the recordings without the aggregate (zbiorczy) disposers' rows.
         val september = budget.summary
         assertAmounts(341_500_000_000.00, 365_912_304_514.35, september.revenue)
-        assertAmounts(35_019_455.88, 20_866_671.80, september.expenditure)
-        assertAmounts(341_464_980_544.12, 365_891_437_842.55, september.deficit)
+        assertAmounts(225_509_962_679.77, 164_538_607_369.70, september.expenditure)
+        assertAmounts(115_990_037_320.23, 201_373_697_144.65, september.deficit)
         // Trezor has no plan before April 2026; January execution is cumulative from the start of the year.
         val january = budget.months.first()
         assertAmounts(0.0, 53_506_629_030.05, january.revenue)
@@ -70,9 +70,13 @@ class BudgetImportApiTest {
         assertAmounts(341_500_000_000.00, 365_513_053_839.44, budget.revenueBySource[0].amounts)
         assertAmounts(0.0, 399_250_674.91, budget.revenueBySource[1].amounts)
 
-        assertEquals(listOf("750" to "Administracja publiczna", "752" to "Obrona narodowa"), budget.expenditureByDivision.map { it.code to it.name })
-        assertAmounts(35_014_455.88, 20_866_671.80, budget.expenditureByDivision[0].amounts)
-        assertAmounts(5_000.00, 0.0, budget.expenditureByDivision[1].amounts)
+        assertEquals(listOf("753", "758", "851", "010", "750", "752"), budget.expenditureByDivision.map { it.code })
+        assertEquals("Obowiązkowe ubezpieczenia społeczne", budget.expenditureByDivision[0].name)
+        assertAmounts(141_169_773_844.00, 95_310_858_483.33, budget.expenditureByDivision[0].amounts)
+        // NFZ's row appears again in the Ministry of Health's aggregate report; counted once.
+        assertAmounts(33_658_256_448.76, 27_644_754_598.17, budget.expenditureByDivision[2].amounts)
+        assertAmounts(35_014_455.88, 20_866_671.80, budget.expenditureByDivision[4].amounts)
+        assertAmounts(5_000.00, 0.0, budget.expenditureByDivision[5].amounts)
 
         // Deriving again from stored raw responses gives the same budget without any source request.
         val requestsBefore = source.requested.size
@@ -90,13 +94,43 @@ class BudgetImportApiTest {
     }
 
     @Test
+    fun `budget transfers list what the state budget pays to FUS, KRUS, NFZ and local governments in the latest month`() = testApplication {
+        application { module(dbConfig, RecordedSourceClient.trezor2026()) }
+        client.post("/api/import-runs?source=budget&year=2026")
+        awaitFinishedRun(client)
+
+        val response = client.get("/api/budget/2026/transfers")
+
+        assertEquals(HttpStatusCode.OK, response.status)
+        Contract.assertResponseMatches(client, "GET", "/api/budget/2026/transfers", response)
+        val transfers = Json.decodeFromString<BudgetTransfers>(response.bodyAsText())
+        assertEquals(9, transfers.month)
+        assertEquals(
+            listOf("fus", "jst_subsidy", "nfz", "commissioned_benefits", "fer", "jst_grants"),
+            transfers.transfers.map { it.code },
+        )
+        val byCode = transfers.transfers.associateBy { it.code }
+        // Amounts as in Trezor Rb-28 I–IX 2026; NFZ once despite the aggregate report, without § 2840.
+        assertEquals("Narodowy Fundusz Zdrowia", byCode.getValue("nfz").name)
+        assertAmounts(33_600_000_000.00, 27_600_000_000.00, byCode.getValue("nfz").amounts)
+        assertAmounts(85_752_553_000.00, 47_690_746_344.42, byCode.getValue("fus").amounts)
+        assertAmounts(27_555_271_844.00, 20_599_276_009.31, byCode.getValue("fer").amounts)
+        assertAmounts(27_861_949_000.00, 27_020_836_129.60, byCode.getValue("commissioned_benefits").amounts)
+        assertAmounts(50_489_397_000.00, 41_404_613_895.28, byCode.getValue("jst_subsidy").amounts)
+        assertAmounts(157_515_931.13, 157_513_721.12, byCode.getValue("jst_grants").amounts)
+    }
+
+    @Test
     fun `budget of a year without data is 404, matching the contract`() = testApplication {
         application { module(dbConfig, RecordedSourceClient(emptyMap())) }
 
         val response = client.get("/api/budget/2025")
-
         assertEquals(HttpStatusCode.NotFound, response.status)
         Contract.assertResponseMatches(client, "GET", "/api/budget/2025", response)
+
+        val transfers = client.get("/api/budget/2025/transfers")
+        assertEquals(HttpStatusCode.NotFound, transfers.status)
+        Contract.assertResponseMatches(client, "GET", "/api/budget/2025/transfers", transfers)
     }
 
     private fun assertAmounts(plan: Double, executed: Double, actual: BudgetAmounts) {
@@ -114,4 +148,4 @@ class BudgetImportApiTest {
     }
 }
 
-private const val RECORDED_ROWS = 713
+private const val RECORDED_ROWS = 721

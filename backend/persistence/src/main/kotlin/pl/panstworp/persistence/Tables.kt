@@ -164,3 +164,11 @@ internal object BudgetExpenditureByDivisionView : Table("budget_expenditure_by_d
     val plan = decimal("plan", 18, 2)
     val executed = decimal("executed", 18, 2)
 }
+
+internal object BudgetTransferView : Table("budget_transfer") {
+    val year = integer("year")
+    val month = integer("month")
+    val recipient = text("recipient")
+    val plan = decimal("plan", 18, 2)
+    val executed = decimal("executed", 18, 2)
+}

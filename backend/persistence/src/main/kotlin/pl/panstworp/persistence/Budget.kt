@@ -17,7 +17,7 @@ data class PlanAndExecution(val plan: BigDecimal, val executed: BigDecimal)
 
 data class MonthlyTotal(val month: Int, val revenue: PlanAndExecution, val expenditure: PlanAndExecution, val deficit: PlanAndExecution)
 
-/** Wiersz zestawienia: kod (źródło dochodów albo dział) z nazwą, jeśli jest w słowniku. */
+/** Wiersz zestawienia: kod (źródło dochodów, dział albo odbiorca transferu) z nazwą, jeśli jest w słowniku. */
 data class StoredBudgetLine(val code: String, val name: String?, val amounts: PlanAndExecution)
 
 /** Pozycje sprawozdań Rb-27 i Rb-28 oraz podsumowania z widoków SQL. */
@@ -73,6 +73,14 @@ class Budget(private val db: Database) {
         val v = BudgetExpenditureByDivisionView
         v.selectAll().where { (v.year eq year) and (v.month eq month) }.orderBy(v.executed, SortOrder.DESC).map {
             StoredBudgetLine(it[v.division], it[v.name], PlanAndExecution(it[v.plan], it[v.executed]))
+        }
+    }
+
+    /** Transfery do funduszy, NFZ i JST (kod odbiorcy z widoku `budget_transfer`), od największego wykonania. */
+    fun transfers(year: Int, month: Int): List<StoredBudgetLine> = transaction(db) {
+        val v = BudgetTransferView
+        v.selectAll().where { (v.year eq year) and (v.month eq month) }.orderBy(v.executed, SortOrder.DESC).map {
+            StoredBudgetLine(it[v.recipient], null, PlanAndExecution(it[v.plan], it[v.executed]))
         }
     }
 }

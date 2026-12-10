@@ -21,8 +21,9 @@ test('lists every source with its datasets, endpoints and the last fetch', async
   expect(screen.getByRole('heading', { level: 1, name: 'Skąd dane' })).toBeTruthy();
   const sejm = within(screen.getByRole('region', { name: 'API Sejmu' }));
   expect(await sejm.findByText('05.12.2026, 04:12')).toBeTruthy();
-  expect(sejm.getByRole('article', { name: 'Ocena skutków regulacji (OSR)' })).toBeTruthy();
-  expect(sejm.getByText('https://api.sejm.gov.pl/sejm/term{kadencja}/prints/{nr druku}/{nr druku}.pdf')).toBeTruthy();
+  const osr = within(sejm.getByRole('article', { name: 'Ocena skutków regulacji (OSR)' }));
+  expect(osr.getByText('https://api.sejm.gov.pl/sejm/term{kadencja}/prints/{nr druku}/{nr druku}.pdf')).toBeTruthy();
+  expect(sejm.getByRole('article', { name: 'Głosowania imienne i posłowie' }).id).toBe('glosowania');
 
   const trezor = within(screen.getByRole('region', { name: 'Trezor API' }));
   expect(trezor.getByText('data niedostępna')).toBeTruthy();

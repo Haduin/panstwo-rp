@@ -95,7 +95,9 @@ Harmonogram w aplikacji uruchamia pełny import przyrostowo co noc o 3:00. Przy 
 
 ```bash
 curl -X POST 'localhost:8080/api/import-runs?source=all&term=10&year=2026'    # Sejm, ELI i budżet po kolei; pierwszy raz kilkadziesiąt minut (limit Trezora)
-curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # jedno źródło: sejm, eli albo budget
+curl -X POST 'localhost:8080/api/import-runs?source=sejm&term=10&year=2026'   # jedno źródło: sejm, mps, eli albo budget
+curl -X POST 'localhost:8080/api/import-runs?source=mps&term=9'               # posłowie, kluby, komisje i głosowania kadencji 9 (pierwszy raz ok. 9,4 tys. zapytań)
+curl 'localhost:8080/api/votings/10/67/63'                                     # głosowanie z wynikiem według klubów i głosami imiennymi
 curl -X POST 'localhost:8080/api/import-runs?source=all&rederive=true'        # przeliczenie z zapisanych surowych odpowiedzi, bez zapytań do źródeł
 curl localhost:8080/api/import-runs                                           # stan, liczba rekordów, błędy
 curl 'localhost:8080/api/processes?q=akcyz'                                    # lista procesów

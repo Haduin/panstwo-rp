@@ -1,0 +1,9 @@
+.voting-breakdown {
+  display: grid;
+  gap: var(--spacing-3);
+  margin-block-start: var(--spacing-6);
+}
+
+:where(.voting-breakdown > *) {
+  margin: 0;
+}

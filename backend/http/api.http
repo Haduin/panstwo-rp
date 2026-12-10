@@ -20,6 +20,12 @@ POST {{baseUrl}}/api/import-runs?source=all&term=10&year=2026
 ### Uruchom import Sejmu (przyrostowo po changeDate)
 POST {{baseUrl}}/api/import-runs?source=sejm&term=10&year=2026
 
+### Uruchom import posłów, klubów, komisji i głosowań (przyrostowo: tylko nowe głosowania)
+POST {{baseUrl}}/api/import-runs?source=mps&term=10
+
+### Głosowanie z wynikiem według klubów i głosami imiennymi (druk 3136, III czytanie)
+GET {{baseUrl}}/api/votings/10/67/63
+
 ### Uruchom import ELI (ustawy z nowym adresem ELI i akty przywołane)
 POST {{baseUrl}}/api/import-runs?source=eli&term=10
 

@@ -72,7 +72,11 @@
           "name": "Sprawozdanie komisji",
           "decision": null,
           "printNumber": "3286",
-          "children": []
+          "children": [],
+          "rapporteur": {
+            "mpId": 342,
+            "name": "Krystyna Skowrońska"
+          }
         }
       ]
     },
@@ -106,7 +110,11 @@
           "name": "Sprawozdanie komisji",
           "decision": null,
           "printNumber": "3286-A",
-          "children": []
+          "children": [],
+          "rapporteur": {
+            "mpId": 342,
+            "name": "Krystyna Skowrońska"
+          }
         }
       ]
     },
@@ -128,7 +136,11 @@
             "no": 1,
             "abstain": 1
           },
-          "children": []
+          "children": [],
+          "votingKey": {
+            "sitting": 68,
+            "number": 65
+          }
         }
       ]
     },
@@ -393,5 +405,6 @@
       }
     ],
     "rawText": "6. Wpływ na sektor finansów publicznych\n(ceny stałe z …… r.)                                    Skutki w okresie 10 lat od wejścia w życie zmian [mln zł]\n                                       0       1       2     3     4      5       6     7      8     9     10     Łącznie (0–10)\nDochody ogółem                     0       0       0        0       0    0      0     0      0     0      0      0\nbudżet państwa                     0       0       0        0       0    0      0     0      0     0      0      0\nJST                                0       0       0        0       0    0      0     0      0     0      0      0\npozostałe jednostki (oddzielnie)   0       0       0        0       0    0      0     0      0     0      0      0\nWydatki ogółem                     0       0       0        0       0    0      0     0      0     0      0      0\nbudżet państwa                     0       0       0        0       0    0      0     0      0     0      0      0\nJST                                0       0       0        0       0    0      0     0      0     0      0      0\npozostałe jednostki (oddzielnie)   0       0       0        0       0    0      0     0      0     0      0      0\nSaldo ogółem                       0       0       0        0       0    0      0     0      0     0      0      0\n\n                                                                4\n\fbudżet państwa                      0      0       0     0        0   0      0     0      0     0      0      0\n\nJST                                 0      0       0     0        0   0      0     0      0     0      0      0\n\npozostałe jednostki (oddzielnie)    0      0       0     0        0   0      0     0      0     0      0      0\n\n                          Projekt ustawy nie będzie miał wpływu na dochody i wydatki budżetu państwa. Ponadto nie będzie\n                          miał wpływu na dochody i wydatki JST.\n                          Wpływ projektu na dochody budżetu państwa\n                                   1. KSeF\n                          Projekt ustawy stanowi jedynie doprecyzowanie rozwiązań w zakresie KSeF zawartych w ustawie\n                          o VAT oraz ustawach nowelizujących wprowadzających KSeF z 2023 r. oraz z 2025 r. Zawarte\n                          w projekcie doprecyzowania w zakresie KSeF nie będą miały wpływu na dochody, jak i wydatki\n                          budżetu państwa. Nie będą miały także wpływu na dochody JST.\n                          Skutki mające wpływ na dochody budżetu państwa wynikające z wprowadzenia obowiązkowego\n                          e-fakturowania przedstawiano w OSR do ustawy z 2023 r. (UD468). Natomiast skutki wynikające\n                          z przesunięcia wejścia w życie obowiązkowego e-fakturowania z dnia 1 lipca 2024 r. na dzień 1 lutego\nŹródła finansowania       2026 r. zostały wykazane w OSR do ustawy z 2024 r. (UD49). Nie zakłada się skutków z tytułu\n                          odroczenia stosowania kar pieniężnych w związku z błędami w stosowaniu KSeF, zwłaszcza że\n                          zakłada się aktywne działanie KAS w stosunku do podmiotów, które nie będą wystawiały zgodnie z\n                          przepisami faktur w KSeF.\n                                   2. Mechanizm odwrotnego obciążenia\n                          Wydłużenie stosowania czasowego odwrotnego obciążenia podatkiem gazu w systemie gazowym,\n                          energii elektrycznej i usług w zakresie przenoszenia uprawnień do emisji gazów cieplarnianych jest\n                          neutralne dla budżetu państwa. Nie powinno generować skutków finansowych dla budżetu państwa.\n                          Wpływ projektu na wydatki budżetu państwa\n                          Wydatki z tytułu KSeF przedstawione w OSR do ustawy z 2023 r. (UD468) nie uległy zmianie\n                          w związku z przesunięciem wejścia w życie obowiązkowego e-fakturowania z dnia 1 lipca 2024 r. na\n                          dzień 1 lutego 2026 r. i szczegółowo zostały opisane w OSR do ustawy z 2024 r.(UD49).\nDodatkowe informacje,\nw tym wskazanie\nźródeł danych i\nprzyjętych do obliczeń\nzałożeń"
-  }
+  },
+  "sponsors": []
 }

@@ -1,0 +1,2885 @@
+{
+  "term": 10,
+  "sitting": 67,
+  "number": 63,
+  "sittingDay": 3,
+  "votedAt": "2026-10-22T15:55:12Z",
+  "kind": "electronic",
+  "title": "Pkt. 21 Sprawozdanie Komisji o rządowym projekcie ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (druki nr 3136, 3250 i 3250-A)",
+  "topic": "głosowanie nad całością projektu.",
+  "description": "całość projektu ustawy",
+  "result": {
+    "yes": 377,
+    "no": 59,
+    "abstain": 1
+  },
+  "notParticipating": 23,
+  "totalVoted": 437,
+  "legislative": true,
+  "processes": [
+    {
+      "number": "3136",
+      "title": "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych"
+    }
+  ],
+  "clubs": [
+    {
+      "club": "KO",
+      "yes": 148,
+      "no": 1,
+      "abstain": 0,
+      "absent": 7,
+      "onList": 0
+    },
+    {
+      "club": "PiS",
+      "yes": 136,
+      "no": 0,
+      "abstain": 1,
+      "absent": 10,
+      "onList": 0
+    },
+    {
+      "club": "RozwojPlus",
+      "yes": 1,
+      "no": 37,
+      "abstain": 0,
+      "absent": 2,
+      "onList": 0
+    },
+    {
+      "club": "PSL-TD",
+      "yes": 31,
+      "no": 0,
+      "abstain": 0,
+      "absent": 1,
+      "onList": 0
+    },
+    {
+      "club": "Lewica",
+      "yes": 21,
+      "no": 0,
+      "abstain": 0,
+      "absent": 0,
+      "onList": 0
+    },
+    {
+      "club": "Konfederacja",
+      "yes": 0,
+      "no": 16,
+      "abstain": 0,
+      "absent": 0,
+      "onList": 0
+    },
+    {
+      "club": "Centrum",
+      "yes": 14,
+      "no": 0,
+      "abstain": 0,
+      "absent": 1,
+      "onList": 0
+    },
+    {
+      "club": "Polska2050",
+      "yes": 14,
+      "no": 0,
+      "abstain": 0,
+      "absent": 1,
+      "onList": 0
+    },
+    {
+      "club": "niez.",
+      "yes": 6,
+      "no": 1,
+      "abstain": 0,
+      "absent": 0,
+      "onList": 0
+    },
+    {
+      "club": "Demokracja",
+      "yes": 2,
+      "no": 2,
+      "abstain": 0,
+      "absent": 0,
+      "onList": 0
+    },
+    {
+      "club": "Razem",
+      "yes": 4,
+      "no": 0,
+      "abstain": 0,
+      "absent": 0,
+      "onList": 0
+    },
+    {
+      "club": "Konfederacja_KP",
+      "yes": 0,
+      "no": 2,
+      "abstain": 0,
+      "absent": 1,
+      "onList": 0
+    }
+  ],
+  "votes": [
+    {
+      "mpId": 74,
+      "name": "Adam Dziedzic",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 106,
+      "name": "Adam Gomoła",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 195,
+      "name": "Adam Krzemiński",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 219,
+      "name": "Adam Luboński",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 371,
+      "name": "Adam Szłapka",
+      "club": "KO",
+      "vote": "absent"
+    },
+    {
+      "mpId": 426,
+      "name": "Adrian Witczak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 442,
+      "name": "Adrian Zandberg",
+      "club": "Razem",
+      "vote": "yes"
+    },
+    {
+      "mpId": 433,
+      "name": "Agata Wojtyszek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 350,
+      "name": "Agnieszka Anna Soin",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 36,
+      "name": "Agnieszka Buczyńska",
+      "club": "Polska2050",
+      "vote": "absent"
+    },
+    {
+      "mpId": 76,
+      "name": "Agnieszka Dziemianowicz-Bąk",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 113,
+      "name": "Agnieszka Górska",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 126,
+      "name": "Agnieszka Hanajczyk",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 164,
+      "name": "Agnieszka Maria Kłopotek",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 302,
+      "name": "Agnieszka Pomaska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 432,
+      "name": "Agnieszka Wojciechowska van Heukelom",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 380,
+      "name": "Agnieszka Ścigaj",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 250,
+      "name": "Aleksander Mikołaj Mrówczyński",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 86,
+      "name": "Aleksandra Gajewska",
+      "club": "KO",
+      "vote": "absent"
+    },
+    {
+      "mpId": 425,
+      "name": "Aleksandra Karolina Uznańska-Wiśniewska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 491,
+      "name": "Aleksandra Kot",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 211,
+      "name": "Aleksandra Leo",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 47,
+      "name": "Alicja Chybicka",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 221,
+      "name": "Alicja Łepkowska-Gołaś",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 464,
+      "name": "Alicja Łuczak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 1,
+      "name": "Andrzej Adamczyk",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 68,
+      "name": "Andrzej Domański",
+      "club": "KO",
+      "vote": "absent"
+    },
+    {
+      "mpId": 92,
+      "name": "Andrzej Gawron",
+      "club": "PiS",
+      "vote": "absent"
+    },
+    {
+      "mpId": 120,
+      "name": "Andrzej Grzyb",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 121,
+      "name": "Andrzej Gut-Mostowy",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 176,
+      "name": "Andrzej Kosztowniak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 192,
+      "name": "Andrzej Kryj",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 369,
+      "name": "Andrzej Szejna",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 370,
+      "name": "Andrzej Szewiński",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 443,
+      "name": "Andrzej Tomasz Zapałowski",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 381,
+      "name": "Andrzej Śliwka",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 61,
+      "name": "Anita Czerwińska",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 198,
+      "name": "Anita Kucharska-Dziedzic",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 461,
+      "name": "Anna Baluch",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 65,
+      "name": "Anna Dąbrowska-Banaszek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 48,
+      "name": "Anna Ewa Cicholska",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 95,
+      "name": "Anna Gembicka",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 191,
+      "name": "Anna Krupka",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 205,
+      "name": "Anna Kwiecień",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 460,
+      "name": "Anna Maria Żukowska",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 242,
+      "name": "Anna Milczanowska",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 480,
+      "name": "Anna Paluch",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 290,
+      "name": "Anna Pieczarka",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 329,
+      "name": "Anna Schmidt",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 347,
+      "name": "Anna Sobolak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 431,
+      "name": "Anna Wojciechowska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 226,
+      "name": "Antoni Macierewicz",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 385,
+      "name": "Apoloniusz Tajner",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 57,
+      "name": "Arkadiusz Czartoryski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 231,
+      "name": "Arkadiusz Marchewka",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 256,
+      "name": "Arkadiusz Myrcha",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 339,
+      "name": "Arkadiusz Sikora",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 43,
+      "name": "Artur Chojecki",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 96,
+      "name": "Artur Daniel Gierada",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 220,
+      "name": "Artur Jarosław Łącki",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 362,
+      "name": "Artur Szałabawka",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 14,
+      "name": "Barbara Bartuś",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 67,
+      "name": "Barbara Dolniak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 469,
+      "name": "Barbara Grygorcewicz",
+      "club": "KO",
+      "vote": "absent"
+    },
+    {
+      "mpId": 263,
+      "name": "Barbara Nowacka",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 271,
+      "name": "Barbara Okuła",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 272,
+      "name": "Barbara Oliwiecka",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 181,
+      "name": "Bartosz Józef Kownacki",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 312,
+      "name": "Bartosz Romowicz",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 444,
+      "name": "Bartosz Zawieja",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 69,
+      "name": "Bartłomiej Dorywalski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 285,
+      "name": "Bartłomiej Pejo",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 440,
+      "name": "Bartłomiej Wróblewski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 496,
+      "name": "Bogumiła Olbryś",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 434,
+      "name": "Bogusław Wołoszański",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 288,
+      "name": "Bolesław Piecha",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 499,
+      "name": "Bożena Borowiec",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 30,
+      "name": "Bożena Borys-Szopa",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 489,
+      "name": "Bożena Lisowska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 459,
+      "name": "Bożena Żelazowska",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 470,
+      "name": "Bożenna Hołownia",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 80,
+      "name": "Bronisław Foltyn",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 392,
+      "name": "Cezary Tomczyk",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 130,
+      "name": "Czesław Hoc",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 249,
+      "name": "Czesław Mroczek",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 335,
+      "name": "Czesław Siekierski",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 243,
+      "name": "Daniel Milewski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 143,
+      "name": "Danuta Jazłowiecka",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 110,
+      "name": "Daria Gosek-Popiołek",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 162,
+      "name": "Dariusz Klimczak",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 234,
+      "name": "Dariusz Matecki",
+      "club": "PiS",
+      "vote": "absent"
+    },
+    {
+      "mpId": 294,
+      "name": "Dariusz Piontkowski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 356,
+      "name": "Dariusz Stefaniuk",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 419,
+      "name": "Dariusz Wieczorek",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 465,
+      "name": "Dominik Jaśkowiec",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 45,
+      "name": "Dominika Chorosińska",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 400,
+      "name": "Donald Tusk",
+      "club": "KO",
+      "vote": "absent"
+    },
+    {
+      "mpId": 5,
+      "name": "Dorota Arciszewska-Mielewczyk",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 233,
+      "name": "Dorota Marek",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 258,
+      "name": "Dorota Niedziela",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 273,
+      "name": "Dorota Olko",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 222,
+      "name": "Dorota Łoboda",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 333,
+      "name": "Edward Siarka",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 300,
+      "name": "Elżbieta Anna Polak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 39,
+      "name": "Elżbieta Burkiewicz",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 72,
+      "name": "Elżbieta Duda",
+      "club": "RozwojPlus",
+      "vote": "absent"
+    },
+    {
+      "mpId": 88,
+      "name": "Elżbieta Gapińska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 94,
+      "name": "Elżbieta Gelert",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 428,
+      "name": "Elżbieta Witek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 168,
+      "name": "Ewa Kołodziej",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 210,
+      "name": "Ewa Leniart",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 228,
+      "name": "Ewa Malik",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 327,
+      "name": "Ewa Schädler",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 376,
+      "name": "Ewa Szymanowska",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 147,
+      "name": "Filip Kaczyński",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 357,
+      "name": "Franciszek Sterczewski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 155,
+      "name": "Fryderyk Sylwester Kapinos",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 209,
+      "name": "Gabriela Lenartowicz",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 93,
+      "name": "Grzegorz Gaża",
+      "club": "PiS",
+      "vote": "absent"
+    },
+    {
+      "mpId": 216,
+      "name": "Grzegorz Lorek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 477,
+      "name": "Grzegorz Macko",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 236,
+      "name": "Grzegorz Matusiak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 257,
+      "name": "Grzegorz Napieralski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 289,
+      "name": "Grzegorz Piechowiak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 306,
+      "name": "Grzegorz Puda",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 296,
+      "name": "Grzegorz Płaczek",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 436,
+      "name": "Grzegorz Woźniak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 159,
+      "name": "Henryk Kiepura",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 179,
+      "name": "Henryk Kowalczyk",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 493,
+      "name": "Henryk Smolarz",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 372,
+      "name": "Henryk Szopiński",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 196,
+      "name": "Henryka Krzywonos-Strycharska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 309,
+      "name": "Ireneusz Raś",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 458,
+      "name": "Ireneusz Zyska",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 7,
+      "name": "Iwona Ewa Arent",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 127,
+      "name": "Iwona Hartwich",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 157,
+      "name": "Iwona Karolewska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 182,
+      "name": "Iwona Maria Kozłowska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 186,
+      "name": "Iwona Małgorzata Krawczyk",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 23,
+      "name": "Izabela Bodnar",
+      "club": "Centrum",
+      "vote": "absent"
+    },
+    {
+      "mpId": 212,
+      "name": "Izabela Leszczyna",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 24,
+      "name": "Jacek Bogucki",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 59,
+      "name": "Jacek Czerniak",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 156,
+      "name": "Jacek Karnowski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 259,
+      "name": "Jacek Niedźwiedzki",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 278,
+      "name": "Jacek Osuch",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 325,
+      "name": "Jacek Sasin",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 390,
+      "name": "Jacek Tomczak",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 384,
+      "name": "Jacek Świat",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 317,
+      "name": "Jakub Rutnicki",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 115,
+      "name": "Jan Grabiec",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 154,
+      "name": "Jan Kanthak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 6,
+      "name": "Jan Krzysztof Ardanowski",
+      "club": "Demokracja",
+      "vote": "yes"
+    },
+    {
+      "mpId": 75,
+      "name": "Jan Michał Dziedziczak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 247,
+      "name": "Jan Mosiński",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 410,
+      "name": "Jan Warzecha",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 49,
+      "name": "Janusz Cichoń",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 51,
+      "name": "Janusz Cieszyński",
+      "club": "RozwojPlus",
+      "vote": "yes"
+    },
+    {
+      "mpId": 180,
+      "name": "Janusz Kowalski",
+      "club": "niez.",
+      "vote": "no"
+    },
+    {
+      "mpId": 148,
+      "name": "Jarosław Kaczyński",
+      "club": "PiS",
+      "vote": "absent"
+    },
+    {
+      "mpId": 488,
+      "name": "Jarosław Krajewski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 320,
+      "name": "Jarosław Rzepa",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 321,
+      "name": "Jarosław Sachajko",
+      "club": "Demokracja",
+      "vote": "yes"
+    },
+    {
+      "mpId": 331,
+      "name": "Jarosław Sellin",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 403,
+      "name": "Jarosław Urbaniak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 406,
+      "name": "Jarosław Wałęsa",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 420,
+      "name": "Jarosław Wiesław Wieczorek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 452,
+      "name": "Jarosław Zieliński",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 235,
+      "name": "Jerzy Materna",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 478,
+      "name": "Jerzy Meysztowicz",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 299,
+      "name": "Jerzy Polaczek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 27,
+      "name": "Joanna Borowiak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 82,
+      "name": "Joanna Frydrych",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 163,
+      "name": "Joanna Kluzik-Rostkowska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 213,
+      "name": "Joanna Lichocka",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 252,
+      "name": "Joanna Mucha",
+      "club": "niez.",
+      "vote": "yes"
+    },
+    {
+      "mpId": 417,
+      "name": "Joanna Wicha",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 261,
+      "name": "Jolanta Niezgodzka",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 454,
+      "name": "Jolanta Zięba-Gzik",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 367,
+      "name": "Józefa Szczurek-Żelazko",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 297,
+      "name": "Kacper Płażyński",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 28,
+      "name": "Kamil Bortniczuk",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 430,
+      "name": "Kamil Wnuk",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 32,
+      "name": "Karina Anna Bosak",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 284,
+      "name": "Karolina Pawliczak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 218,
+      "name": "Katarzyna Anna Lubnauer",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 62,
+      "name": "Katarzyna Czochara",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 161,
+      "name": "Katarzyna Kierzek-Koperska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 177,
+      "name": "Katarzyna Kotula",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 475,
+      "name": "Katarzyna Królak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 291,
+      "name": "Katarzyna Maria Piekarska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 237,
+      "name": "Katarzyna Matusik-Lipiec",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 277,
+      "name": "Katarzyna Osos",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 467,
+      "name": "Katarzyna Stachowicz",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 353,
+      "name": "Katarzyna Sójka",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 402,
+      "name": "Katarzyna Ueberhan",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 44,
+      "name": "Kazimierz Bogusław Choma",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 105,
+      "name": "Kazimierz Gołojuch",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 122,
+      "name": "Kazimierz Gwiazdowski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 295,
+      "name": "Kazimierz Plocke",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 346,
+      "name": "Kazimierz Smoliński",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 87,
+      "name": "Kinga Gajewska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 138,
+      "name": "Klaudia Jachira",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 16,
+      "name": "Konrad Berkowicz",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 83,
+      "name": "Konrad Frysztak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 223,
+      "name": "Krystian Łuczak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 334,
+      "name": "Krystyna Sibińska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 342,
+      "name": "Krystyna Skowrońska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 374,
+      "name": "Krystyna Szumilas",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 26,
+      "name": "Krzysztof Bojarski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 33,
+      "name": "Krzysztof Bosak",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 50,
+      "name": "Krzysztof Ciecióra",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 54,
+      "name": "Krzysztof Czarnecki",
+      "club": "PiS",
+      "vote": "absent"
+    },
+    {
+      "mpId": 85,
+      "name": "Krzysztof Gadowski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 90,
+      "name": "Krzysztof Gawkowski",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 114,
+      "name": "Krzysztof Grabczuk",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 125,
+      "name": "Krzysztof Habura",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 197,
+      "name": "Krzysztof Kubów",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 214,
+      "name": "Krzysztof Lipiec",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 479,
+      "name": "Krzysztof Mieszkowski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 254,
+      "name": "Krzysztof Mulawa",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 283,
+      "name": "Krzysztof Paszyk",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 481,
+      "name": "Krzysztof Piątkowski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 348,
+      "name": "Krzysztof Sobolewski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 366,
+      "name": "Krzysztof Szczucki",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 485,
+      "name": "Krzysztof Szymański",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 386,
+      "name": "Krzysztof Tchórzewski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 396,
+      "name": "Krzysztof Truskolaski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 397,
+      "name": "Krzysztof Tuduj",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 185,
+      "name": "Leonard Krasulski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 40,
+      "name": "Lidia Burzyńska",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 468,
+      "name": "Lidia Czechak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 293,
+      "name": "Lucjan Marek Pietrzczyk",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 172,
+      "name": "Maciej Konieczny",
+      "club": "Razem",
+      "vote": "yes"
+    },
+    {
+      "mpId": 208,
+      "name": "Maciej Lasek",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 230,
+      "name": "Maciej Małecki",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 487,
+      "name": "Maciej Tomczykiewicz",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 439,
+      "name": "Maciej Wróbel",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 77,
+      "name": "Magdalena Filiks",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 78,
+      "name": "Magdalena Filipek-Sobczak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 169,
+      "name": "Magdalena Małgorzata Kołodziejczak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 483,
+      "name": "Magdalena Roguska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 354,
+      "name": "Magdalena Sroka",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 462,
+      "name": "Magdalena Łośko",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 264,
+      "name": "Maja Ewa Nowak",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 445,
+      "name": "Marcelina Zawisza",
+      "club": "Razem",
+      "vote": "yes"
+    },
+    {
+      "mpId": 31,
+      "name": "Marcin Bosacki",
+      "club": "KO",
+      "vote": "absent"
+    },
+    {
+      "mpId": 116,
+      "name": "Marcin Grabowski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 123,
+      "name": "Marcin Gwóźdź",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 134,
+      "name": "Marcin Horała",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 145,
+      "name": "Marcin Józefaciuk",
+      "club": "niez.",
+      "vote": "yes"
+    },
+    {
+      "mpId": 201,
+      "name": "Marcin Kulasek",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 269,
+      "name": "Marcin Ociepa",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 303,
+      "name": "Marcin Porzucek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 311,
+      "name": "Marcin Romanowski",
+      "club": "PiS",
+      "vote": "absent"
+    },
+    {
+      "mpId": 341,
+      "name": "Marcin Skonieczka",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 407,
+      "name": "Marcin Warchoł",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 9,
+      "name": "Marek Ast",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 18,
+      "name": "Marek Biernacki",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 119,
+      "name": "Marek Gróbarczyk",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 124,
+      "name": "Marek Gzik",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 139,
+      "name": "Marek Jakubiak",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 41,
+      "name": "Marek Jan Chmielewski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 194,
+      "name": "Marek Krząkała",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 199,
+      "name": "Marek Kuchciński",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 238,
+      "name": "Marek Matuszewski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 319,
+      "name": "Marek Rząsa",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 326,
+      "name": "Marek Sawicki",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 352,
+      "name": "Marek Sowa",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 498,
+      "name": "Marek Subocz",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 360,
+      "name": "Marek Suski",
+      "club": "PiS",
+      "vote": "absent"
+    },
+    {
+      "mpId": 132,
+      "name": "Marek Tomasz Hok",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 416,
+      "name": "Marek Wesoły",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 474,
+      "name": "Maria Joanna Koźlakiewicz",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 167,
+      "name": "Maria Koc",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 202,
+      "name": "Maria Kurowska",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 140,
+      "name": "Maria Małgorzata Janyska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 20,
+      "name": "Mariusz Błaszczak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 109,
+      "name": "Mariusz Gosek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 151,
+      "name": "Mariusz Kałużny",
+      "club": "PiS",
+      "vote": "abstain"
+    },
+    {
+      "mpId": 193,
+      "name": "Mariusz Krystian",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 482,
+      "name": "Mariusz Popielarz",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 427,
+      "name": "Mariusz Witczak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 103,
+      "name": "Marta Golbik",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 484,
+      "name": "Marta Stożek",
+      "club": "Razem",
+      "vote": "yes"
+    },
+    {
+      "mpId": 225,
+      "name": "Marzena Anna Machałek",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 270,
+      "name": "Marzena Okła-Drewnowicz",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 21,
+      "name": "Mateusz Bochenek",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 246,
+      "name": "Mateusz Morawiecki",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 104,
+      "name": "Małgorzata Golińska",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 118,
+      "name": "Małgorzata Gromadzka",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 260,
+      "name": "Małgorzata Niemczyk",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 287,
+      "name": "Małgorzata Pępek",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 394,
+      "name": "Małgorzata Tracz",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 411,
+      "name": "Małgorzata Wassermann",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 52,
+      "name": "Michał Cieślak",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 117,
+      "name": "Michał Gramatyka",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 495,
+      "name": "Michał Jach",
+      "club": "PiS",
+      "vote": "absent"
+    },
+    {
+      "mpId": 141,
+      "name": "Michał Jaros",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 473,
+      "name": "Michał Kowalski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 170,
+      "name": "Michał Kołodziejczak",
+      "club": "KO",
+      "vote": "absent"
+    },
+    {
+      "mpId": 187,
+      "name": "Michał Krawczyk",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 248,
+      "name": "Michał Moskal",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 490,
+      "name": "Michał Połuboczek",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 307,
+      "name": "Michał Pyrzyk",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 412,
+      "name": "Michał Wawer",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 435,
+      "name": "Michał Woś",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 438,
+      "name": "Michał Wójcik",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 275,
+      "name": "Mirosław Adam Orliński",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 229,
+      "name": "Mirosław Maliszewski",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 359,
+      "name": "Mirosław Suchoń",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 355,
+      "name": "Mirosława Stachowiak-Różecka",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 463,
+      "name": "Monika Pawłowska",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 313,
+      "name": "Monika Rosa",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 421,
+      "name": "Monika Wielichowska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 146,
+      "name": "Norbert Jakub Kaczmarczyk",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 292,
+      "name": "Norbert Pietrykowski",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 332,
+      "name": "Olga Ewa Semeniuk-Patkowska",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 84,
+      "name": "Patryk Gabriel",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 142,
+      "name": "Patryk Jaskulski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 418,
+      "name": "Patryk Wicher",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 128,
+      "name": "Paulina Hennig-Kloska",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 239,
+      "name": "Paulina Matysiak",
+      "club": "niez.",
+      "vote": "yes"
+    },
+    {
+      "mpId": 15,
+      "name": "Paweł Bejda",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 19,
+      "name": "Paweł Bliźniuk",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 136,
+      "name": "Paweł Hreniak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 137,
+      "name": "Paweł Jabłoński",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 178,
+      "name": "Paweł Kowal",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 200,
+      "name": "Paweł Kukiz",
+      "club": "Demokracja",
+      "vote": "no"
+    },
+    {
+      "mpId": 466,
+      "name": "Paweł Masełko",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 274,
+      "name": "Paweł Olszewski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 281,
+      "name": "Paweł Papke",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 318,
+      "name": "Paweł Rychlik",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 322,
+      "name": "Paweł Sałek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 361,
+      "name": "Paweł Suski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 373,
+      "name": "Paweł Szrot",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 441,
+      "name": "Paweł Zalewski",
+      "club": "niez.",
+      "vote": "yes"
+    },
+    {
+      "mpId": 382,
+      "name": "Paweł Śliz",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 2,
+      "name": "Piotr Adamowicz",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 11,
+      "name": "Piotr Babinetz",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 29,
+      "name": "Piotr Borys",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 100,
+      "name": "Piotr Gliński",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 112,
+      "name": "Piotr Górnikiewicz",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 102,
+      "name": "Piotr Głowski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 149,
+      "name": "Piotr Kaleta",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 153,
+      "name": "Piotr Kandyba",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 472,
+      "name": "Piotr Kowal",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 189,
+      "name": "Piotr Król",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 206,
+      "name": "Piotr Lachowicz",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 358,
+      "name": "Piotr Paweł Strach",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 301,
+      "name": "Piotr Polak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 404,
+      "name": "Piotr Uruski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 405,
+      "name": "Piotr Uściński",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 449,
+      "name": "Piotr Zgorzelski",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 56,
+      "name": "Przemysław Czarnek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 71,
+      "name": "Przemysław Drabek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 424,
+      "name": "Przemysław Wipler",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 429,
+      "name": "Przemysław Witek",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 79,
+      "name": "Radosław Fogiel",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 217,
+      "name": "Radosław Lubczyk",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 22,
+      "name": "Rafał Bochenek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 158,
+      "name": "Rafał Kasprzyk",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 171,
+      "name": "Rafał Komarewicz",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 492,
+      "name": "Rafał Romanowski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 336,
+      "name": "Rafał Siemaszko",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 415,
+      "name": "Rafał Weber",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 308,
+      "name": "Renata Rak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 70,
+      "name": "Robert Dowhan",
+      "club": "KO",
+      "vote": "no"
+    },
+    {
+      "mpId": 107,
+      "name": "Robert Gontarz",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 494,
+      "name": "Robert Jagła",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 188,
+      "name": "Robert Kropiwnicki",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 387,
+      "name": "Robert Telus",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 408,
+      "name": "Robert Wardzała",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 409,
+      "name": "Robert Warwas",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 81,
+      "name": "Roman Fritz",
+      "club": "Konfederacja_KP",
+      "vote": "absent"
+    },
+    {
+      "mpId": 97,
+      "name": "Roman Giertych",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 12,
+      "name": "Ryszard Bartosik",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 286,
+      "name": "Ryszard Petru",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 388,
+      "name": "Ryszard Terlecki",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 422,
+      "name": "Ryszard Wilk",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 150,
+      "name": "Sebastian Kaleta",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 224,
+      "name": "Sebastian Łukaszewicz",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 108,
+      "name": "Stanisław Gorczyca",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 207,
+      "name": "Stanisław Lamczyk",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 375,
+      "name": "Stanisław Szwed",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 393,
+      "name": "Stanisław Tomczyszyn",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 183,
+      "name": "Stefan Krajewski",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 398,
+      "name": "Sylwester Tułajew",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 17,
+      "name": "Sylwia Bielawska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 99,
+      "name": "Szymon Giżyński",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 133,
+      "name": "Szymon Hołownia",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 298,
+      "name": "Szymon Pogoda",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 378,
+      "name": "Szymon Szynkowski vel Sęk",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 241,
+      "name": "Sławomir Mentzen",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 262,
+      "name": "Sławomir Nitras",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 343,
+      "name": "Sławomir Skwarek",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 446,
+      "name": "Sławomir Zawiślak",
+      "club": "Konfederacja_KP",
+      "vote": "no"
+    },
+    {
+      "mpId": 63,
+      "name": "Sławomir Ćwik",
+      "club": "Centrum",
+      "vote": "yes"
+    },
+    {
+      "mpId": 46,
+      "name": "Tadeusz Chrzan",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 324,
+      "name": "Tadeusz Samborski",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 389,
+      "name": "Tadeusz Tomaszewski",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 437,
+      "name": "Tadeusz Woźniak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 280,
+      "name": "Teresa Pamuła",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 423,
+      "name": "Teresa Wilk",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 101,
+      "name": "Tomasz Głogowski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 175,
+      "name": "Tomasz Kostuś",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 265,
+      "name": "Tomasz Piotr Nowak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 497,
+      "name": "Tomasz Rzymkowski",
+      "club": "Demokracja",
+      "vote": "no"
+    },
+    {
+      "mpId": 337,
+      "name": "Tomasz Siemoniak",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 377,
+      "name": "Tomasz Szymański",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 395,
+      "name": "Tomasz Trela",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 453,
+      "name": "Tomasz Zieliński",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 455,
+      "name": "Tomasz Zimoch",
+      "club": "niez.",
+      "vote": "yes"
+    },
+    {
+      "mpId": 10,
+      "name": "Urszula Augustyn",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 471,
+      "name": "Urszula Koszutska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 267,
+      "name": "Urszula Nowogórska",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 282,
+      "name": "Urszula Pasławska",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 315,
+      "name": "Urszula Rusecka",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 451,
+      "name": "Urszula Sara Zielińska",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 4,
+      "name": "Waldemar Andzel",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 344,
+      "name": "Waldemar Sługocki",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 266,
+      "name": "Wanda Nowicka",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 345,
+      "name": "Weronika Smarduch",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 184,
+      "name": "Wiesław Krajewski",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 314,
+      "name": "Wiesław Różyński",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 364,
+      "name": "Wiesław Szczepański",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 391,
+      "name": "Wioleta Tomczak",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 476,
+      "name": "Wioletta Maria Kulpa",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 399,
+      "name": "Witold Tumanowicz",
+      "club": "Konfederacja",
+      "vote": "no"
+    },
+    {
+      "mpId": 55,
+      "name": "Witold Wojciech Czarnecki",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 448,
+      "name": "Witold Zembaczyński",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 190,
+      "name": "Wojciech Król",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 457,
+      "name": "Wojciech Michał Zubowski",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 363,
+      "name": "Wojciech Szarama",
+      "club": "PiS",
+      "vote": "absent"
+    },
+    {
+      "mpId": 13,
+      "name": "Władysław Bartoszewski",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 64,
+      "name": "Władysław Dajczak",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 174,
+      "name": "Władysław Kosiniak-Kamysz",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 203,
+      "name": "Władysław Kurowski",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 58,
+      "name": "Włodzimierz Czarzasty",
+      "club": "Lewica",
+      "vote": "yes"
+    },
+    {
+      "mpId": 340,
+      "name": "Włodzimierz Skalik",
+      "club": "Konfederacja_KP",
+      "vote": "no"
+    },
+    {
+      "mpId": 486,
+      "name": "Włodzimierz Tomaszewski",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 98,
+      "name": "Włodzisław Giziński",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 42,
+      "name": "Zbigniew Chmielowiec",
+      "club": "RozwojPlus",
+      "vote": "absent"
+    },
+    {
+      "mpId": 66,
+      "name": "Zbigniew Dolata",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 131,
+      "name": "Zbigniew Hoffmann",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 173,
+      "name": "Zbigniew Konwiński",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 204,
+      "name": "Zbigniew Krzysztof Kuźmiuk",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 310,
+      "name": "Zbigniew Rau",
+      "club": "PiS",
+      "vote": "yes"
+    },
+    {
+      "mpId": 351,
+      "name": "Zbigniew Sosnowski",
+      "club": "PSL-TD",
+      "vote": "yes"
+    },
+    {
+      "mpId": 450,
+      "name": "Zbigniew Ziejewski",
+      "club": "PSL-TD",
+      "vote": "absent"
+    },
+    {
+      "mpId": 456,
+      "name": "Zbigniew Ziobro",
+      "club": "PiS",
+      "vote": "absent"
+    },
+    {
+      "mpId": 91,
+      "name": "Zdzisław Gawlik",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 60,
+      "name": "Zofia Czernow",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 135,
+      "name": "Łukasz Horbatowski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 165,
+      "name": "Łukasz Kmita",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 240,
+      "name": "Łukasz Mejza",
+      "club": "niez.",
+      "vote": "yes"
+    },
+    {
+      "mpId": 276,
+      "name": "Łukasz Osmalak",
+      "club": "Polska2050",
+      "vote": "yes"
+    },
+    {
+      "mpId": 330,
+      "name": "Łukasz Schreiber",
+      "club": "RozwojPlus",
+      "vote": "no"
+    },
+    {
+      "mpId": 379,
+      "name": "Łukasz Ściebiorowski",
+      "club": "KO",
+      "vote": "yes"
+    },
+    {
+      "mpId": 53,
+      "name": "Żaneta Cwalina-Śliwowska",
+      "club": "Centrum",
+      "vote": "yes"
+    }
+  ]
+}

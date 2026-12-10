@@ -8,4 +8,6 @@ export interface TableProps {
   label: string;
   rows: TableRow[];
   columns: TableColumn<TableRow>[];
+  /** pierwsza kolumna (nazwa wiersza) zostaje na miejscu przy przewijaniu w bok */
+  stickyFirstColumn?: boolean;
 }

@@ -1,5 +1,6 @@
-import type { BudgetYear } from '../../../api/generated';
-import { billions, MONTHS_GENITIVE } from '../budget.utils';
+import type { BudgetAmounts, BudgetYear } from '../../../api/generated';
+import { isNil } from '../../../shared/type-guards/type-guards';
+import { billions, hasPlan, MONTHS_GENITIVE } from '../budget.utils';
 
 export type YearPoint = {
   year: number;
@@ -9,7 +10,13 @@ export type YearPoint = {
   revenue: number;
   expenditure: number;
   deficit: number;
+  /** plan po zmianach w zł; brak, gdy Trezor go nie podaje */
+  revenuePlan?: number;
+  expenditurePlan?: number;
+  deficitPlan?: number;
 };
+
+const planOf = (a: BudgetAmounts) => (hasPlan(a.planAfterChanges) ? a.planAfterChanges : undefined);
 
 export const toYearPoint = (y: BudgetYear): YearPoint => ({
   year: y.year,
@@ -18,11 +25,20 @@ export const toYearPoint = (y: BudgetYear): YearPoint => ({
   revenue: y.totals.revenue.executed / 1e9,
   expenditure: y.totals.expenditure.executed / 1e9,
   deficit: y.totals.deficit.executed / 1e9,
+  revenuePlan: planOf(y.totals.revenue),
+  expenditurePlan: planOf(y.totals.expenditure),
+  deficitPlan: planOf(y.totals.deficit),
 });
 
 /** Podpis roku: zamknięty to „2025”, w toku „2026 (do września)”. */
 export const yearLabel = (p: { year: number; month: number }) =>
   p.month < 12 ? `${p.year} (do ${MONTHS_GENITIVE[p.month - 1]})` : String(p.year);
+
+/** Dopisek do kwoty w dymku: „ (plan: 286,7)” albo nic, gdy planu nie ma w danych. */
+export const planNote = (zl: number | undefined, format: (zl: number) => string) => (isNil(zl) ? '' : ` (plan: ${format(zl)})`);
+
+/** Wynik słownie, bez znaku: „deficyt 50,0” albo „nadwyżka 3,1”. */
+export const resultInWords = (zl: number) => `${zl > 0 ? 'nadwyżka' : 'deficyt'} ${billions(Math.abs(zl))}`;
 
 /** Wynik roku ze znakiem typograficznym: „−42,6” to deficyt, „+3,1” nadwyżka. */
 export const signedBillions = (zl: number) => `${zl < 0 ? '−' : '+'}${billions(Math.abs(zl))}`;

@@ -272,10 +272,16 @@ data class StateBudget(
 
 /**
  * Rok w zestawieniu wieloletnim: stan na koniec miesiąca `month` (12 = wykonanie roczne, mniej = rok w toku).
- * `revenueBySource` jak w [StateBudget], za ten sam miesiąc.
+ * `revenueBySource` i `expenditureByDivision` jak w [StateBudget], za ten sam miesiąc.
  */
 @Serializable
-data class BudgetYear(val year: Int, val month: Int, val totals: BudgetMonth, val revenueBySource: List<BudgetLine>)
+data class BudgetYear(
+    val year: Int,
+    val month: Int,
+    val totals: BudgetMonth,
+    val revenueBySource: List<BudgetLine>,
+    val expenditureByDivision: List<BudgetLine>,
+)
 
 /** Budżet państwa rok po roku, od najstarszego zaimportowanego roku. */
 @Serializable

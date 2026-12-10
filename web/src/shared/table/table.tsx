@@ -5,7 +5,7 @@ import type { TableProps } from './table.props';
 import './table.css';
 
 /** Tabela danych w stylu propozycji A: gęsta, z liniami między wierszami, przewijana w bok z podpowiedzią. */
-export function Table({ label, rows, columns }: TableProps) {
+export function Table({ label, rows, columns, stickyFirstColumn = false }: TableProps) {
   const { ref, overflows } = useTable();
   return (
     <>
@@ -15,7 +15,7 @@ export function Table({ label, rows, columns }: TableProps) {
         </Text>
       )}
       {/* astryx przewija tabelę we własnym obszarze z tabIndex i etykietą, więc tu tylko punkt pomiaru */}
-      <div ref={ref} className="table-frame">
+      <div ref={ref} className={stickyFirstColumn ? 'table-frame table-frame--sticky' : 'table-frame'}>
         <AstryxTable aria-label={label} data={rows} columns={columns} idKey="id" density="compact" dividers="rows" />
       </div>
     </>

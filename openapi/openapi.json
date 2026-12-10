@@ -432,7 +432,7 @@
                 "tags": [
                     "budget"
                 ],
-                "summary": "Budżet państwa rok po roku: dochody, wydatki, deficyt i źródła dochodów (Trezor MF, Rb-27 i Rb-28)",
+                "summary": "Budżet państwa rok po roku: dochody, wydatki, deficyt, źródła dochodów i wydatki według działów (Trezor MF, Rb-27 i Rb-28)",
                 "description": "Kwoty w zł. Dla zamkniętego roku stan na koniec grudnia (wykonanie roczne), dla roku w toku najnowszy miesiąc z oboma sprawozdaniami (`month` < 12). Plan to plan po zmianach. To dochody budżetu państwa: udziały samorządów w PIT i CIT są poza nim.",
                 "operationId": "getBudgetHistory",
                 "parameters": [],
@@ -476,6 +476,16 @@
                                                                 "executed": 1.2312079809784E11
                                                             }
                                                         }
+                                                    ],
+                                                    "expenditureByDivision": [
+                                                        {
+                                                            "code": "753",
+                                                            "name": "Obowiązkowe ubezpieczenia społeczne",
+                                                            "amounts": {
+                                                                "planAfterChanges": 8.2145916191E10,
+                                                                "executed": 8.205040926172E10
+                                                            }
+                                                        }
                                                     ]
                                                 },
                                                 {
@@ -503,6 +513,16 @@
                                                             "amounts": {
                                                                 "planAfterChanges": 3.415E11,
                                                                 "executed": 2.4408645672E11
+                                                            }
+                                                        }
+                                                    ],
+                                                    "expenditureByDivision": [
+                                                        {
+                                                            "code": "753",
+                                                            "name": "Obowiązkowe ubezpieczenia społeczne",
+                                                            "amounts": {
+                                                                "planAfterChanges": 1.90971660176E11,
+                                                                "executed": 1.3187345293741E11
                                                             }
                                                         }
                                                     ]
@@ -1372,6 +1392,7 @@
             "BudgetYear": {
                 "title": "BudgetYear",
                 "required": [
+                    "expenditureByDivision",
                     "month",
                     "revenueBySource",
                     "totals",
@@ -1393,6 +1414,13 @@
                         "$ref": "#/components/schemas/BudgetMonth"
                     },
                     "revenueBySource": {
+                        "title": "ArrayList<BudgetLine>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetLine"
+                        }
+                    },
+                    "expenditureByDivision": {
                         "title": "ArrayList<BudgetLine>",
                         "type": "array",
                         "items": {

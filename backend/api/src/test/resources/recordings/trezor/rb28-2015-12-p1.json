@@ -1,0 +1,123 @@
+{
+  "data": [
+    {
+      "rok": 2015,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2015",
+      "id_dysp": 13441,
+      "czesc": "11",
+      "symbol": "",
+      "dzial": "751",
+      "rozdzial": "75101",
+      "paragraf": "2010",
+      "grupa": "2",
+      "plan": 64841,
+      "zaangazowanie": 64821.94,
+      "wykonanie": 64821.94,
+      "zobowiazania_ogolem": 0,
+      "zobowiazania_lata_ubiegle": 0,
+      "zobowiazania_rok_biezacy": 0,
+      "wydatki_wygasle": 0,
+      "uwagi": ""
+    },
+    {
+      "rok": 2015,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2015",
+      "id_dysp": 13441,
+      "czesc": "11",
+      "symbol": "",
+      "dzial": "751",
+      "rozdzial": "75101",
+      "paragraf": "3020",
+      "grupa": "3",
+      "plan": 1000,
+      "zaangazowanie": 1000,
+      "wykonanie": 1000,
+      "zobowiazania_ogolem": 0,
+      "zobowiazania_lata_ubiegle": 0,
+      "zobowiazania_rok_biezacy": 0,
+      "wydatki_wygasle": 0,
+      "uwagi": ""
+    },
+    {
+      "rok": 2015,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2015",
+      "id_dysp": 13441,
+      "czesc": "11",
+      "symbol": "",
+      "dzial": "751",
+      "rozdzial": "75101",
+      "paragraf": "4010",
+      "grupa": "4",
+      "plan": 318216,
+      "zaangazowanie": 318215.78,
+      "wykonanie": 318215.78,
+      "zobowiazania_ogolem": 6934.69,
+      "zobowiazania_lata_ubiegle": 0,
+      "zobowiazania_rok_biezacy": 0,
+      "wydatki_wygasle": 0,
+      "uwagi": ""
+    },
+    {
+      "rok": 2015,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2015",
+      "id_dysp": 32105,
+      "czesc": "15/04",
+      "symbol": "04",
+      "dzial": "755",
+      "rozdzial": "75502",
+      "paragraf": "3020",
+      "grupa": "3",
+      "plan": 32284,
+      "zaangazowanie": 32273.52,
+      "wykonanie": 32273.52,
+      "zobowiazania_ogolem": 0,
+      "zobowiazania_lata_ubiegle": 0,
+      "zobowiazania_rok_biezacy": 0,
+      "wydatki_wygasle": 0,
+      "uwagi": ""
+    },
+    {
+      "rok": 2015,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2015",
+      "id_dysp": 32105,
+      "czesc": "15/04",
+      "symbol": "04",
+      "dzial": "755",
+      "rozdzial": "75502",
+      "paragraf": "3030",
+      "grupa": "3",
+      "plan": 1035018,
+      "zaangazowanie": 1034940.95,
+      "wykonanie": 1034940.95,
+      "zobowiazania_ogolem": 63506.47,
+      "zobowiazania_lata_ubiegle": 0,
+      "zobowiazania_rok_biezacy": 0,
+      "wydatki_wygasle": 0,
+      "uwagi": ""
+    }
+  ],
+  "meta": [
+    {
+      "dc:title": "Sprawozdanie Rb-28",
+      "schema:provider": "Departament Budżetu Państwa Ministerstwa Finansów",
+      "dc:language": "pl-PL",
+      "schema:contentType": "UTF-8",
+      "dc:description": "",
+      "dc:count": "5"
+    }
+  ],
+  "links": [
+    {
+      "first": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?page=1&limit=500&rok=2015&miesiac=12",
+      "prev": null,
+      "self": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?page=1&limit=500&rok=2015&miesiac=12",
+      "next": null,
+      "last": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?page=1&limit=500&rok=2015&miesiac=12"
+    }
+  ]
+}

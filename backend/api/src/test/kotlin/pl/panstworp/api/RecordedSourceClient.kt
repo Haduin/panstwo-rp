@@ -70,12 +70,17 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
             ),
         )
 
-        /** Grudzień 2025 (zamknięty rok, przycięty do 4 wierszy na sprawozdanie; w Rb-28 dopisane 184 000 zł wydatków niewygasających) razem z próbką 2026. */
-        fun trezor2025And2026(): RecordedSourceClient {
+        /**
+         * Grudzień 2015 i 2025 (zamknięte lata) razem z próbką 2026. 2025: 4 wiersze na sprawozdanie, w Rb-28 dopisane 184 000 zł
+         * wydatków niewygasających. 2015 (starszy układ: Rb-27 bez `grupa`, puste `symbol`): po kilka wierszy z działów 751 i 755.
+         */
+        fun trezorClosedYearsAnd2026(): RecordedSourceClient {
             val trezor = trezor2026()
             return RecordedSourceClient(
-                trezor.recordings + listOf("RB27", "RB28").associate {
-                    "$TREZOR/sprawozdania-$it?rok=2025&miesiac=12&limit=500&page=1" to "trezor/${it.lowercase()}-2025-12-p1.json"
+                trezor.recordings + listOf(2015, 2025).flatMap { year ->
+                    listOf("RB27", "RB28").map {
+                        "$TREZOR/sprawozdania-$it?rok=$year&miesiac=12&limit=500&page=1" to "trezor/${it.lowercase()}-$year-12-p1.json"
+                    }
                 },
                 trezor.noContent,
             )

@@ -7,6 +7,7 @@ import { Breakdown } from '../breakdown/breakdown';
 import { BudgetTile } from '../budget-tile/budget-tile';
 import { millions, MONTHS, MONTHS_GENITIVE, plan } from '../budget.utils';
 import { DataTable } from '../data-table/data-table';
+import { DivisionHistory } from '../division-history/division-history';
 import { HistoryChart } from '../history-chart/history-chart';
 import { MonthlyChart } from '../monthly-chart/monthly-chart';
 import { foldTail, sortSources, TOP_DIVISIONS } from './budget-report.utils';
@@ -103,7 +104,12 @@ export function BudgetReport({ budget, transfers, transfersFailed, history, hist
       </div>
 
       {/* sam bieżący rok nie jest porównaniem: wykres dopiero od dwóch lat */}
-      {history && history.length > 1 && <HistoryChart years={history} />}
+      {history && history.length > 1 && (
+        <>
+          <HistoryChart years={history} />
+          <DivisionHistory years={history} />
+        </>
+      )}
       {historyFailed && (
         <ErrorPanel title="Nie udało się pobrać budżetu z poprzednich lat" headingLevel={2}>
           Dane za bieżący rok są aktualne. Spróbuj odświeżyć stronę za chwilę.

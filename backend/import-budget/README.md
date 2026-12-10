@@ -42,7 +42,7 @@ Adresy: [TrezorImport.kt:52](src/main/kotlin/pl/panstworp/importbudget/TrezorImp
 
 Z `budget_item` i kopii słownika działów liczą się widoki SQL czytane przez API (`/api/budget/{year}`): `budget_monthly_total` (miesiąc tylko z oboma sprawozdaniami), `budget_revenue_by_source`, `budget_division_name` (nazwy działów z najnowszej strony 1 słownika w `raw_response`), `budget_expenditure_by_division` ([V7__budget.sql:23](../persistence/src/main/resources/db/migration/V7__budget.sql#L23), [V7__budget.sql:46](../persistence/src/main/resources/db/migration/V7__budget.sql#L46), [V7__budget.sql:69](../persistence/src/main/resources/db/migration/V7__budget.sql#L69), [V7__budget.sql:81](../persistence/src/main/resources/db/migration/V7__budget.sql#L81)).
 
-Trasa `/api/budget/history` zestawia lata: dla każdego roku najnowszy miesiąc z `budget_monthly_total` (dla zamkniętego roku grudzień) i źródła dochodów z `budget_revenue_by_source` za ten miesiąc. Mapowanie źródeł z V7 sprawdzone na 2015 r. (dochody 289,1 mld zł, wydatki 331,7, deficyt 42,6, VAT 123,1, zgodnie ze sprawozdaniem z wykonania budżetu).
+Trasa `/api/budget/history` zestawia lata: dla każdego roku najnowszy miesiąc z `budget_monthly_total` (dla zamkniętego roku grudzień) oraz źródła dochodów (`budget_revenue_by_source`) i wydatki według działów (`budget_expenditure_by_division`) za ten miesiąc. Suma działów równa się wydatkom ogółem z definicji (te same wiersze Rb-28), co test sprawdza dla każdego roku na wypadek zmian w widokach (np. mapowania kodów z #27); na danych 2015–2026 rozjazd wynosi 0 zł. Mapowanie źródeł z V7 sprawdzone na 2015 r. (dochody 289,1 mld zł, wydatki 331,7, deficyt 42,6, VAT 123,1, zgodnie ze sprawozdaniem z wykonania budżetu).
 
 Widok `budget_transfer` ([V8__budget_transfer.sql](../persistence/src/main/resources/db/migration/V8__budget_transfer.sql), trasa `/api/budget/{year}/transfers`) zbiera z Rb-28 transfery do FUS, FER (KRUS), FEP, NFZ, na świadczenia zlecone ZUS i KRUS oraz subwencję i dotacje celowe dla JST, bez sprawozdań zbiorczych. Kody są według klasyfikacji 2026; od 2027 trzeba je zmapować na nowe paragrafy (#27).
 
@@ -52,7 +52,7 @@ Widok `budget_transfer` ([V8__budget_transfer.sql](../persistence/src/main/resou
 - Rok zamknięty (np. `year=2015`): tylko grudzień, ok. 300 stron i 4 minuty na rok. Lata 2015–2025 trzeba zaimportować raz ręcznie, rok po roku (import nocny bierze tylko `IMPORT_YEAR`).
 - `&rederive=true`: `derive` dla wszystkich 24 okresów roku z zapisanych kopii.
 - Co noc o 3:00 jako trzeci krok `source=all`, po Sejmie i ELI. Rok z `IMPORT_YEAR`, domyślnie 2026, a nie z zegara ([Main.kt:63](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L63)).
-- Testy: moduł nie ma własnych testów. `BudgetImportApiTest` w `backend/api` importuje nagrany rok 2026 do 204 w październiku (`api/src/test/resources/recordings/trezor/`).
+- Testy: moduł nie ma własnych testów. `BudgetImportApiTest` w `backend/api` importuje nagrany rok 2026 do 204 w październiku oraz przycięte grudnie 2025 i 2015 (starszy układ pól) (`api/src/test/resources/recordings/trezor/`). Pełny rok to ok. 300 stron, więc zgodność sum ze sprawozdaniem MF sprawdzono raz na żywych danych, a nie w teście.
 
 ## Ograniczenia i znane problemy
 

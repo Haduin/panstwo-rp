@@ -15,7 +15,7 @@ fun Route.budgetRoutes() {
     get("/api/budget/history", {
         operationId = "getBudgetHistory"
         tags = listOf("budget")
-        summary = "Budżet państwa rok po roku: dochody, wydatki, deficyt i źródła dochodów (Trezor MF, Rb-27 i Rb-28)"
+        summary = "Budżet państwa rok po roku: dochody, wydatki, deficyt, źródła dochodów i wydatki według działów (Trezor MF, Rb-27 i Rb-28)"
         description = "Kwoty w zł. Dla zamkniętego roku stan na koniec grudnia (wykonanie roczne), dla roku w toku najnowszy miesiąc " +
             "z oboma sprawozdaniami (`month` < 12). Plan to plan po zmianach. To dochody budżetu państwa: udziały samorządów w PIT i CIT są poza nim."
         response {
@@ -27,7 +27,13 @@ fun Route.budgetRoutes() {
     }) {
         val history = withContext(Dispatchers.IO) {
             budget.yearlyTotals().map { (year, total) ->
-                BudgetYear(year, total.month, total.toDto(), budget.revenueBySource(year, total.month).map { it.toRevenueDto() })
+                BudgetYear(
+                    year,
+                    total.month,
+                    total.toDto(),
+                    budget.revenueBySource(year, total.month).map { it.toRevenueDto() },
+                    budget.expenditureByDivision(year, total.month).map { it.toDivisionDto() },
+                )
             }
         }
         call.respond(BudgetHistory(history))
@@ -126,7 +132,7 @@ private val EXAMPLE_BUDGET = StateBudget(
     ),
 )
 
-// Trezor: grudzień 2015 (pobrane 2026-12-09; zgodne ze sprawozdaniem z wykonania budżetu za 2015) i I–IX 2026.
+// Trezor: grudzień 2015 (pobrane 2026-12-09, dział 753 2026-12-10; sumy zgodne ze sprawozdaniem z wykonania budżetu za 2015) i I–IX 2026.
 private val EXAMPLE_HISTORY = BudgetHistory(
     years = listOf(
         BudgetYear(
@@ -139,7 +145,16 @@ private val EXAMPLE_HISTORY = BudgetHistory(
                 deficit = BudgetAmounts(-49_980_000_000.0, -42_606_731_022.61),
             ),
             revenueBySource = listOf(BudgetLine("vat", "Podatek od towarów i usług (VAT)", BudgetAmounts(121_301_000_000.0, 123_120_798_097.84))),
+            expenditureByDivision = listOf(
+                BudgetLine("753", "Obowiązkowe ubezpieczenia społeczne", BudgetAmounts(82_145_916_191.0, 82_050_409_261.72)),
+            ),
         ),
-        BudgetYear(year = 2026, month = 9, totals = EXAMPLE_SEPTEMBER, revenueBySource = EXAMPLE_BUDGET.revenueBySource),
+        BudgetYear(
+            year = 2026,
+            month = 9,
+            totals = EXAMPLE_SEPTEMBER,
+            revenueBySource = EXAMPLE_BUDGET.revenueBySource,
+            expenditureByDivision = EXAMPLE_BUDGET.expenditureByDivision,
+        ),
     ),
 )

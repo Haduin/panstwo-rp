@@ -73,7 +73,7 @@ test('every chart has a data table and months without a plan say so instead of s
   expect(sources.getByRole('row', { name: named('Podatek od towarów i usług (VAT) 244 086,5 341 500,0') })).toBeTruthy();
   expect(sources.getByRole('row', { name: named('Pozostałe dochody 399,3 brak planu w danych') })).toBeTruthy();
 
-  const divisions = within(screen.getByRole('table', { name: /wydatki według działów/i }));
+  const divisions = within(screen.getByRole('table', { name: /wydatki według działów, mln zł/i }));
   expect(divisions.getAllByRole('row')).toHaveLength(1 + 17);
   expect(divisions.getByRole('row', { name: named('753 Obowiązkowe ubezpieczenia społeczne 131 873,5 190 971,7') })).toBeTruthy();
 });
@@ -111,7 +111,7 @@ test('keeps the rest of the budget when only the transfers fail', async () => {
   expect(screen.getByRole('heading', { name: 'Wydatki według działów' })).toBeTruthy();
 });
 
-test('compares the state budget across years, with the year in progress marked as partial', async () => {
+test('compares the state budget across years with plan after changes, the year in progress marked as partial', async () => {
   renderScreen(() => Response.json(budget2026));
 
   const section = within(await screen.findByRole('region', { name: 'Budżet państwa w latach 2015–2026' }));
@@ -120,8 +120,20 @@ test('compares the state budget across years, with the year in progress marked a
 
   fireEvent.click(section.getByRole('button', { name: 'Pokaż dane w tabeli' }));
   const table = within(screen.getByRole('table', { name: /budżet państwa w latach 2015–2026/i }));
-  expect(table.getByRole('row', { name: named('2015 289,1 331,7 −42,6 123,1 – – –') })).toBeTruthy();
-  expect(table.getByRole('row', { name: named('2026 (do września) 438,8 611,0 −172,2') })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('2015 289,1 286,7 331,7 336,7 −42,6 −50,0 123,1 – – –') })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('2026 (do września) 438,8 647,2 611,0 918,9 −172,2 −271,7') })).toBeTruthy();
+});
+
+test('lists spending by division across years, with the rest of expenditure in one row', async () => {
+  renderScreen(() => Response.json(budget2026));
+
+  const section = within(await screen.findByRole('region', { name: 'Wydatki według działów w latach 2015–2026' }));
+  expect(section.getByText(/działów o największych wydatkach w 2015 r\./)).toBeTruthy();
+  const table = within(section.getByRole('table', { name: /wydatki według działów w latach 2015–2026/i }));
+  expect(section.getByText(/Rok 2026 jest w toku: kwoty narastająco do końca września/)).toBeTruthy();
+  expect(table.getByRole('columnheader', { name: '2026 do wrz' })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('753 Obowiązkowe ubezpieczenia społeczne 82,1 131,9') })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('Pozostałe działy 249,7 479,2') })).toBeTruthy();
 });
 
 test('keeps the current year when only the years comparison fails', async () => {

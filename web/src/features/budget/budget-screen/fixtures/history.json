@@ -27,6 +27,16 @@
             "executed": 123120798097.84
           }
         }
+      ],
+      "expenditureByDivision": [
+        {
+          "code": "753",
+          "name": "Obowiązkowe ubezpieczenia społeczne",
+          "amounts": {
+            "planAfterChanges": 82145916191.0,
+            "executed": 82050409261.72
+          }
+        }
       ]
     },
     {
@@ -54,6 +64,16 @@
           "amounts": {
             "planAfterChanges": 341500000000.0,
             "executed": 244086456720.0
+          }
+        }
+      ],
+      "expenditureByDivision": [
+        {
+          "code": "753",
+          "name": "Obowiązkowe ubezpieczenia społeczne",
+          "amounts": {
+            "planAfterChanges": 190971660176.0,
+            "executed": 131873452937.41
           }
         }
       ]

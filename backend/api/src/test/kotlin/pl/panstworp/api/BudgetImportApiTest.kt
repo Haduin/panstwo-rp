@@ -128,8 +128,8 @@ class BudgetImportApiTest {
     }
 
     @Test
-    fun `closed year imports only December and the history lists it before the year in progress`() = testApplication {
-        val source = RecordedSourceClient.trezor2025And2026()
+    fun `closed years import only December and the history lists them before the year in progress, with consistent sums`() = testApplication {
+        val source = RecordedSourceClient.trezorClosedYearsAnd2026()
         application { module(dbConfig, source, DURING_2026) }
 
         assertEquals(BudgetHistory(emptyList()), Json.decodeFromString<BudgetHistory>(client.get("/api/budget/history").bodyAsText()))
@@ -139,6 +139,8 @@ class BudgetImportApiTest {
         val reports = source.requested.filter { "sprawozdania" in it }
         assertEquals(2, reports.size, "zamknięty rok: tylko grudzień Rb-27 i Rb-28")
         assertTrue(reports.all { "rok=2025&miesiac=12" in it })
+        client.post("/api/import-runs?source=budget&year=2015")
+        assertEquals(emptyList(), awaitFinishedRun(client).errors)
         client.post("/api/import-runs?source=budget&year=2026")
         awaitFinishedRun(client)
 
@@ -147,18 +149,38 @@ class BudgetImportApiTest {
         Contract.assertResponseMatches(client, "GET", "/api/budget/history", response)
         val history = Json.decodeFromString<BudgetHistory>(response.bodyAsText())
 
-        assertEquals(listOf(2025 to 12, 2026 to 9), history.years.map { it.year to it.month })
+        assertEquals(listOf(2015 to 12, 2025 to 12, 2026 to 9), history.years.map { it.year to it.month })
+        // Self-check for every year: divisions add up to expenditure, sources to revenue, and deficit = revenue − expenditure.
+        for (year in history.years) {
+            val t = year.totals
+            assertAmounts(t.expenditure.planAfterChanges, t.expenditure.executed, year.expenditureByDivision.sum(), "${year.year}: suma działów")
+            assertAmounts(t.revenue.planAfterChanges, t.revenue.executed, year.revenueBySource.sum(), "${year.year}: suma źródeł")
+            assertAmounts(
+                t.revenue.planAfterChanges - t.expenditure.planAfterChanges,
+                t.revenue.executed - t.expenditure.executed,
+                t.deficit,
+                "${year.year}: deficyt",
+            )
+        }
+        // 2015, older layout: sums of the recorded rows (revenue: two rows each from divisions 751 and 755; expenditure: three from 751, two from 755).
+        val oldest = history.years[0]
+        assertAmounts(1_700_000.00, 1_880_650.06, oldest.totals.revenue)
+        assertAmounts(1_451_359.00, 1_451_252.19, oldest.totals.expenditure)
+        assertEquals(listOf("755", "751"), oldest.expenditureByDivision.map { it.code })
+        assertEquals("Wymiar sprawiedliwości", oldest.expenditureByDivision[0].name)
+        assertAmounts(384_057.00, 384_037.72, oldest.expenditureByDivision[1].amounts)
         // Sums of the four recorded December 2025 rows per report (disposer 39076, chapter 85132);
         // expenditure includes the 184,000 zł of non-expiring spending (`wydatki_wygasle`), as in the MF annual report.
-        val closed = history.years[0]
+        val closed = history.years[1]
         assertAmounts(47_000.00, 66_933.36, closed.totals.revenue)
         assertAmounts(4_477_129.00, 4_475_653.37, closed.totals.expenditure)
         assertAmounts(-4_430_129.00, -4_408_720.01, closed.totals.deficit)
         assertEquals(listOf("other"), closed.revenueBySource.map { it.code })
         // The year in progress matches its own budget summary.
         val current = Json.decodeFromString<StateBudget>(client.get("/api/budget/2026").bodyAsText())
-        assertEquals(current.summary, history.years[1].totals)
-        assertEquals(current.revenueBySource, history.years[1].revenueBySource)
+        assertEquals(current.summary, history.years[2].totals)
+        assertEquals(current.revenueBySource, history.years[2].revenueBySource)
+        assertEquals(current.expenditureByDivision, history.years[2].expenditureByDivision)
     }
 
     @Test
@@ -174,10 +196,12 @@ class BudgetImportApiTest {
         Contract.assertResponseMatches(client, "GET", "/api/budget/2025/transfers", transfers)
     }
 
-    private fun assertAmounts(plan: Double, executed: Double, actual: BudgetAmounts) {
-        assertEquals(plan, actual.planAfterChanges, 0.005, "plan po zmianach")
-        assertEquals(executed, actual.executed, 0.005, "wykonanie")
+    private fun assertAmounts(plan: Double, executed: Double, actual: BudgetAmounts, what: String = "") {
+        assertEquals(plan, actual.planAfterChanges, 0.005, "$what plan po zmianach")
+        assertEquals(executed, actual.executed, 0.005, "$what wykonanie")
     }
+
+    private fun List<BudgetLine>.sum() = BudgetAmounts(sumOf { it.amounts.planAfterChanges }, sumOf { it.amounts.executed })
 
     private suspend fun awaitFinishedRun(client: HttpClient): ImportRun {
         repeat(100) {

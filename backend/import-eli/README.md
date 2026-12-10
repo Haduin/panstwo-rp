@@ -26,7 +26,7 @@ Zasób w `raw_response`: `source = eli`, `resource = act/{eli}`, np. `act/DU/200
 
 Używane pola odpowiedzi: `title`, `displayAddress`, `status`, `promulgation`, `entryIntoForce`, `address` oraz `references` z kluczami „Akty zmienione”, „Tekst jednolity dla aktu”, „Akty wykonawcze”, „Orzeczenie TK” ([EliImport.kt:119](src/main/kotlin/pl/panstworp/importeli/EliImport.kt#L119), [EliImport.kt:139](src/main/kotlin/pl/panstworp/importeli/EliImport.kt#L139)).
 
-Limity: jak dla API Sejmu, domyślny odstęp 200 ms z `JdkSourceClient`.
+Limity: ten sam host co API Sejmu, więc ten sam odstęp 1 s i ta sama blokada (zob. [import-core](../import-core/README.md)).
 
 ## Co zapisuje
 

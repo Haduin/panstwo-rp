@@ -281,6 +281,49 @@ class ProcessImportApiTest {
     }
 
     @Test
+    fun `a dropped connection is retried, so a broken process list no longer empties the run`() = testApplication {
+        val source = RecordedSourceClient.sejm2026()
+        source.dropConnection(RecordedSourceClient.SEJM_LIST)
+        source.dropConnection("https://api.sejm.gov.pl/sejm/term10/processes/3136")
+        application { module(dbConfig, source) }
+
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        val run = awaitFinishedRun(client)
+
+        assertEquals(4, run.recordCount)
+        assertEquals(listOf("druk 223", "druk 258"), run.errors.map { it.key })
+        assertEquals(2, source.requested.count { it == RecordedSourceClient.SEJM_LIST })
+        assertEquals(2, source.requested.count { it.endsWith("/processes/3136") })
+    }
+
+    @Test
+    fun `a firewall page stops the whole run with one error and no more requests to that server`() = testApplication {
+        val source = RecordedSourceClient.sejm2026()
+        val rejected = "https://api.sejm.gov.pl/sejm/term10/processes/3136"
+        source.record(rejected, "sejm/request-rejected.html")
+        application { module(dbConfig, source) }
+
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        val run = awaitFinishedRun(client)
+
+        assertEquals(null, run.recordCount)
+        val error = run.errors.last()
+        assertEquals("import", error.key)
+        assertTrue(error.message.startsWith("api.sejm.gov.pl odrzuca zapytania (strona zapory „Request Rejected”"), error.message)
+        assertEquals(1, run.errors.count { it.key == "import" })
+        assertEquals(rejected, source.requested.last())
+
+        // Kolejny przebieg w czasie blokady kończy się od razu, bez zapytania do serwera.
+        val requestsBefore = source.requested.size
+        // flaga trwającego importu schodzi chwilę po zapisaniu końca przebiegu
+        while (client.post("/api/import-runs?source=sejm&term=10&year=2026").status != HttpStatusCode.Accepted) delay(50)
+        val next = awaitFinishedRun(client)
+        assertTrue(next.id != run.id)
+        assertEquals(listOf("import"), next.errors.map { it.key })
+        assertEquals(requestsBefore, source.requested.size)
+    }
+
+    @Test
     fun `import runs list matches the contract and unknown source is rejected`() = testApplication {
         application { module(dbConfig, RecordedSourceClient(emptyMap())) }
 

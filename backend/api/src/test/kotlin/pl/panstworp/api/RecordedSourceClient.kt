@@ -2,6 +2,7 @@ package pl.panstworp.api
 
 import pl.panstworp.importcore.SourceClient
 import pl.panstworp.importcore.SourceResponse
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -18,6 +19,13 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
         recordings[url] = path
     }
 
+    private val drops = ConcurrentHashMap<String, Int>()
+
+    /** Serwer zamyka połączenie bez odpowiedzi przy [times] kolejnych zapytaniach o adres, potem odpowiada nagraniem. */
+    fun dropConnection(url: String, times: Int = 1) {
+        drops[url] = times
+    }
+
     /** Usuwa nagranie adresu: odtąd źródło odpowiada na nie HTTP 500. */
     fun forget(url: String) {
         recordings.remove(url)
@@ -25,6 +33,7 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
 
     override suspend fun get(url: String): SourceResponse {
         requested += url
+        if ((drops.computeIfPresent(url) { _, n -> n - 1 } ?: -1) >= 0) throw IOException("HTTP/1.1 header parser received no bytes")
         if (url in noContent) return SourceResponse(url, 204, "application/json; charset=utf-8", ByteArray(0))
         val path = recordings[url] ?: return SourceResponse(url, 500, "text/plain", "brak nagrania".toByteArray())
         val body = javaClass.getResourceAsStream("/recordings/$path")?.readBytes() ?: error("brak pliku nagrania $path")

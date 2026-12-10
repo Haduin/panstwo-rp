@@ -189,13 +189,54 @@ class Parliament(private val db: Database) {
             .where { (s.term eq term) and (s.votingSitting eq sitting) and (s.votingNumber eq number) }
             .withDistinct()
             .map { VotingProcess(it[lp.number], it[lp.title]) }
-        val record = VotingRecord(
-            term = term, sitting = sitting, number = number,
-            sittingDay = row[t.sittingDay], votedAt = row[t.votedAt].toInstant(), kind = row[t.kind], title = row[t.title],
-            topic = row[t.topic], description = row[t.description], majorityType = row[t.majorityType], majorityVotes = row[t.majorityVotes],
-            result = Voting(row[t.yes], row[t.no], row[t.abstain]), notParticipating = row[t.notParticipating], totalVoted = row[t.totalVoted],
-            options = row[t.votingOptions], votes = votes,
-        )
-        StoredVoting(record, names, processes)
+        StoredVoting(row.toVotingRecord(votes), names, processes)
     }
+
+    /**
+     * Głosowania kadencji bez głosów imiennych, od najnowszych. [query] szuka w temacie i tytule bez względu na wielkość
+     * liter; [legislative] = true: tylko głosowania z etapów procesów legislacyjnych, false: tylko pozostałe.
+     */
+    fun votings(term: Int, sitting: Int?, legislative: Boolean?, query: String?, offset: Long, limit: Int): Page<VotingSummary> = transaction(db) {
+        val t = VotingTable
+        val s = StageTable
+        val isLegislative = exists(
+            s.select(s.term).where { (s.term eq t.term) and (s.votingSitting eq t.sitting) and (s.votingNumber eq t.number) },
+        )
+        val pattern = query?.takeIf { it.isNotBlank() }?.let { LikePattern("%" + escapeLike(it.trim().lowercase()) + "%", '\\') }
+        val conditions = listOfNotNull(
+            t.term eq term,
+            sitting?.let { t.sitting eq it },
+            legislative?.let { if (it) isLegislative else not(isLegislative) },
+            pattern?.let { (t.title.lowerCase() like it) or (t.topic.lowerCase() like it) },
+        )
+        val q = t.selectAll().where { conditions.reduce { a, b -> a and b } }
+        val total = q.count()
+        val legislativeKeys = s.select(s.votingSitting, s.votingNumber)
+            .where { (s.term eq term) and s.votingSitting.isNotNull() }
+            .map { it[s.votingSitting] to it[s.votingNumber] }.toSet()
+        val items = q.orderBy(t.votedAt to SortOrder.DESC, t.number to SortOrder.DESC).limit(limit).offset(offset).map {
+            VotingSummary(it.toVotingRecord(emptyList()), (it[t.sitting] to it[t.number]) in legislativeKeys)
+        }
+        Page(items, total)
+    }
+
+    /** Numery posiedzeń kadencji, na których są głosowania, od najnowszego. */
+    fun sittings(term: Int): List<Int> = transaction(db) {
+        VotingTable.select(VotingTable.sitting).where { VotingTable.term eq term }.withDistinct()
+            .map { it[VotingTable.sitting] }.sortedDescending()
+    }
+}
+
+/** Głosowanie z listy (bez głosów imiennych); [legislative]: należy do etapu procesu legislacyjnego. */
+data class VotingSummary(val record: VotingRecord, val legislative: Boolean)
+
+private fun ResultRow.toVotingRecord(votes: List<Vote>): VotingRecord {
+    val t = VotingTable
+    return VotingRecord(
+        term = this[t.term], sitting = this[t.sitting], number = this[t.number],
+        sittingDay = this[t.sittingDay], votedAt = this[t.votedAt].toInstant(), kind = this[t.kind], title = this[t.title],
+        topic = this[t.topic], description = this[t.description], majorityType = this[t.majorityType], majorityVotes = this[t.majorityVotes],
+        result = Voting(this[t.yes], this[t.no], this[t.abstain]), notParticipating = this[t.notParticipating], totalVoted = this[t.totalVoted],
+        options = this[t.votingOptions], votes = votes,
+    )
 }

@@ -83,3 +83,26 @@ fun VotingRecord.byClub(): List<ClubResult> = votes.groupBy { it.club }.map { (c
 }.sortedWith(compareByDescending<ClubResult> { it.yes + it.no + it.abstain + it.absent + it.other }.thenBy { it.club })
 
 private val COUNTED = setOf("YES", "NO", "ABSTAIN", "ABSENT")
+
+/** Głos posła różny od głosu większości obecnych członków jego klubu ([clubVote]) w tym samym głosowaniu. */
+data class OffClubVote(val vote: Vote, val clubVote: String)
+
+/**
+ * Głosy inne niż większość klubu: większość to najczęstszy głos (YES, NO, ABSTAIN) wśród obecnych członków klubu.
+ * Klub jest pomijany przy remisie, przy mniej niż [MIN_PRESENT] obecnych i dla posłów niezrzeszonych (nie są klubem).
+ */
+fun VotingRecord.offClubVotes(): List<OffClubVote> = votes
+    .filter { it.vote in CAST && it.club != null && it.club != UNAFFILIATED }
+    .groupBy { it.club }
+    .flatMap { (_, present) ->
+        if (present.size < MIN_PRESENT) return@flatMap emptyList()
+        val counts = present.groupingBy { it.vote }.eachCount().entries.sortedByDescending { it.value }
+        if (counts.size > 1 && counts[0].value == counts[1].value) return@flatMap emptyList()
+        val majority = counts[0].key
+        present.filter { it.vote != majority }.map { OffClubVote(it, majority) }
+    }
+
+private val CAST = setOf("YES", "NO", "ABSTAIN")
+private const val MIN_PRESENT = 3
+/** oznaczenie posłów niezrzeszonych w polu `club` głosów API Sejmu */
+private const val UNAFFILIATED = "niez."

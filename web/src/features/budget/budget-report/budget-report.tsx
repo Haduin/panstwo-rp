@@ -1,5 +1,4 @@
 import { Banner } from '@astryxdesign/core/Banner';
-import { Text } from '@astryxdesign/core/Text';
 import { trezorUrl } from '../../../shared/data-sources';
 import { ErrorPanel } from '../../../shared/error-panel/error-panel';
 import { Section } from '../../../shared/section/section';
@@ -8,12 +7,13 @@ import { Breakdown } from '../breakdown/breakdown';
 import { BudgetTile } from '../budget-tile/budget-tile';
 import { millions, MONTHS, MONTHS_GENITIVE, plan } from '../budget.utils';
 import { DataTable } from '../data-table/data-table';
+import { HistoryChart } from '../history-chart/history-chart';
 import { MonthlyChart } from '../monthly-chart/monthly-chart';
 import { foldTail, sortSources, TOP_DIVISIONS } from './budget-report.utils';
 import type { BudgetReportProps } from './budget-report.props';
 import './budget-report.css';
 
-export function BudgetReport({ budget, transfers, transfersFailed }: BudgetReportProps) {
+export function BudgetReport({ budget, transfers, transfersFailed, history, historyFailed }: BudgetReportProps) {
   const untilMonth = `dane do końca ${MONTHS_GENITIVE[budget.latestMonth - 1]}`;
   const until = `${untilMonth} ${budget.year}`;
   const { revenue, expenditure, deficit } = budget.summary;
@@ -102,10 +102,13 @@ export function BudgetReport({ budget, transfers, transfersFailed }: BudgetRepor
         )}
       </div>
 
-      <p className="budget-soon">
-        <Text weight="bold">Dane historyczne: wkrótce.</Text>{' '}
-        <Text>Porównanie z latami 2015–2025 pojawi się w kolejnej wersji.</Text>
-      </p>
+      {/* sam bieżący rok nie jest porównaniem: wykres dopiero od dwóch lat */}
+      {history && history.length > 1 && <HistoryChart years={history} />}
+      {historyFailed && (
+        <ErrorPanel title="Nie udało się pobrać budżetu z poprzednich lat" headingLevel={2}>
+          Dane za bieżący rok są aktualne. Spróbuj odświeżyć stronę za chwilę.
+        </ErrorPanel>
+      )}
     </div>
   );
 }

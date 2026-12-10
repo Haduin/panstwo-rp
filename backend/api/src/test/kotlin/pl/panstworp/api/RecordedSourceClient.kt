@@ -70,6 +70,17 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
             ),
         )
 
+        /** Grudzień 2025 (zamknięty rok, przycięty do 4 wierszy na sprawozdanie; w Rb-28 dopisane 184 000 zł wydatków niewygasających) razem z próbką 2026. */
+        fun trezor2025And2026(): RecordedSourceClient {
+            val trezor = trezor2026()
+            return RecordedSourceClient(
+                trezor.recordings + listOf("RB27", "RB28").associate {
+                    "$TREZOR/sprawozdania-$it?rok=2025&miesiac=12&limit=500&page=1" to "trezor/${it.lowercase()}-2025-12-p1.json"
+                },
+                trezor.noContent,
+            )
+        }
+
         /** Lista: 24 (zmieniony w 2024), 232 (zmieniony w 2026, etapy tylko w 2025), 3136 i 3137 (ustawy), 3245 (u Prezydenta), 611 (weto), 223 (bez nagrania: HTTP 500), 258 (HTML zamiast JSON); ELI dla obu ustaw.
          * Druki projektów bez ELI: 3245 z tekstem w DOCX (przywołuje obwieszczenie DU/2026/1263 z tekstem jednolitym ustawy o VAT DU/2004/535) i 611 bez `-ustawa.docx`.
          * PDF-y druków z OSR dla projektów rządowych: 3136, 3137, 3245. */

@@ -12,6 +12,27 @@ import pl.panstworp.persistence.Budget
 fun Route.budgetRoutes() {
     val budget by inject<Budget>()
 
+    get("/api/budget/history", {
+        operationId = "getBudgetHistory"
+        tags = listOf("budget")
+        summary = "Budżet państwa rok po roku: dochody, wydatki, deficyt i źródła dochodów (Trezor MF, Rb-27 i Rb-28)"
+        description = "Kwoty w zł. Dla zamkniętego roku stan na koniec grudnia (wykonanie roczne), dla roku w toku najnowszy miesiąc " +
+            "z oboma sprawozdaniami (`month` < 12). Plan to plan po zmianach. To dochody budżetu państwa: udziały samorządów w PIT i CIT są poza nim."
+        response {
+            code(HttpStatusCode.OK) {
+                description = "Lata od najstarszego; pusta lista, gdy nic nie zaimportowano."
+                body<BudgetHistory> { example("2025 i 2026") { value = EXAMPLE_HISTORY } }
+            }
+        }
+    }) {
+        val history = withContext(Dispatchers.IO) {
+            budget.yearlyTotals().map { (year, total) ->
+                BudgetYear(year, total.month, total.toDto(), budget.revenueBySource(year, total.month).map { it.toRevenueDto() })
+            }
+        }
+        call.respond(BudgetHistory(history))
+    }
+
     get("/api/budget/{year}", {
         operationId = "getStateBudget"
         tags = listOf("budget")
@@ -102,5 +123,23 @@ private val EXAMPLE_BUDGET = StateBudget(
     revenueBySource = listOf(BudgetLine("vat", "Podatek od towarów i usług (VAT)", BudgetAmounts(341_500_000_000.0, 244_086_456_720.0))),
     expenditureByDivision = listOf(
         BudgetLine("753", "Obowiązkowe ubezpieczenia społeczne", BudgetAmounts(190_971_660_176.0, 131_873_452_937.41)),
+    ),
+)
+
+// Trezor: grudzień 2015 (pobrane 2026-12-09; zgodne ze sprawozdaniem z wykonania budżetu za 2015) i I–IX 2026.
+private val EXAMPLE_HISTORY = BudgetHistory(
+    years = listOf(
+        BudgetYear(
+            year = 2015,
+            month = 12,
+            totals = BudgetMonth(
+                month = 12,
+                revenue = BudgetAmounts(286_700_000_000.0, 289_136_706_217.55),
+                expenditure = BudgetAmounts(336_680_000_000.0, 331_743_437_240.16),
+                deficit = BudgetAmounts(-49_980_000_000.0, -42_606_731_022.61),
+            ),
+            revenueBySource = listOf(BudgetLine("vat", "Podatek od towarów i usług (VAT)", BudgetAmounts(121_301_000_000.0, 123_120_798_097.84))),
+        ),
+        BudgetYear(year = 2026, month = 9, totals = EXAMPLE_SEPTEMBER, revenueBySource = EXAMPLE_BUDGET.revenueBySource),
     ),
 )

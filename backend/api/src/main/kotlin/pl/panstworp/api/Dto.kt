@@ -270,6 +270,17 @@ data class StateBudget(
     val expenditureByDivision: List<BudgetLine>,
 )
 
+/**
+ * Rok w zestawieniu wieloletnim: stan na koniec miesiąca `month` (12 = wykonanie roczne, mniej = rok w toku).
+ * `revenueBySource` jak w [StateBudget], za ten sam miesiąc.
+ */
+@Serializable
+data class BudgetYear(val year: Int, val month: Int, val totals: BudgetMonth, val revenueBySource: List<BudgetLine>)
+
+/** Budżet państwa rok po roku, od najstarszego zaimportowanego roku. */
+@Serializable
+data class BudgetHistory(val years: List<BudgetYear>)
+
 private val REVENUE_SOURCE_NAMES = mapOf(
     "vat" to "Podatek od towarów i usług (VAT)",
     "excise" to "Podatek akcyzowy",

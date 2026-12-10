@@ -13,6 +13,9 @@ import org.koin.ktor.ext.getKoin
 import org.testcontainers.postgresql.PostgreSQLContainer
 import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.persistence.DbConfig
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,7 +33,7 @@ class BudgetImportApiTest {
         val source = RecordedSourceClient.trezor2026()
         lateinit var koin: Koin
         application {
-            module(dbConfig, source)
+            module(dbConfig, source, DURING_2026)
             koin = getKoin()
         }
 
@@ -99,7 +102,7 @@ class BudgetImportApiTest {
 
     @Test
     fun `budget transfers list what the state budget pays to FUS, KRUS, NFZ and local governments in the latest month`() = testApplication {
-        application { module(dbConfig, RecordedSourceClient.trezor2026()) }
+        application { module(dbConfig, RecordedSourceClient.trezor2026(), DURING_2026) }
         client.post("/api/import-runs?source=budget&year=2026")
         awaitFinishedRun(client)
 
@@ -122,6 +125,40 @@ class BudgetImportApiTest {
         assertAmounts(27_861_949_000.00, 27_020_836_129.60, byCode.getValue("commissioned_benefits").amounts)
         assertAmounts(50_489_397_000.00, 41_404_613_895.28, byCode.getValue("jst_subsidy").amounts)
         assertAmounts(157_515_931.13, 157_513_721.12, byCode.getValue("jst_grants").amounts)
+    }
+
+    @Test
+    fun `closed year imports only December and the history lists it before the year in progress`() = testApplication {
+        val source = RecordedSourceClient.trezor2025And2026()
+        application { module(dbConfig, source, DURING_2026) }
+
+        assertEquals(BudgetHistory(emptyList()), Json.decodeFromString<BudgetHistory>(client.get("/api/budget/history").bodyAsText()))
+
+        client.post("/api/import-runs?source=budget&year=2025")
+        assertEquals(emptyList(), awaitFinishedRun(client).errors)
+        val reports = source.requested.filter { "sprawozdania" in it }
+        assertEquals(2, reports.size, "zamknięty rok: tylko grudzień Rb-27 i Rb-28")
+        assertTrue(reports.all { "rok=2025&miesiac=12" in it })
+        client.post("/api/import-runs?source=budget&year=2026")
+        awaitFinishedRun(client)
+
+        val response = client.get("/api/budget/history")
+        assertEquals(HttpStatusCode.OK, response.status)
+        Contract.assertResponseMatches(client, "GET", "/api/budget/history", response)
+        val history = Json.decodeFromString<BudgetHistory>(response.bodyAsText())
+
+        assertEquals(listOf(2025 to 12, 2026 to 9), history.years.map { it.year to it.month })
+        // Sums of the four recorded December 2025 rows per report (disposer 39076, chapter 85132);
+        // expenditure includes the 184,000 zł of non-expiring spending (`wydatki_wygasle`), as in the MF annual report.
+        val closed = history.years[0]
+        assertAmounts(47_000.00, 66_933.36, closed.totals.revenue)
+        assertAmounts(4_477_129.00, 4_475_653.37, closed.totals.expenditure)
+        assertAmounts(-4_430_129.00, -4_408_720.01, closed.totals.deficit)
+        assertEquals(listOf("other"), closed.revenueBySource.map { it.code })
+        // The year in progress matches its own budget summary.
+        val current = Json.decodeFromString<StateBudget>(client.get("/api/budget/2026").bodyAsText())
+        assertEquals(current.summary, history.years[1].totals)
+        assertEquals(current.revenueBySource, history.years[1].revenueBySource)
     }
 
     @Test
@@ -153,3 +190,6 @@ class BudgetImportApiTest {
 }
 
 private const val RECORDED_ROWS = 721
+
+// 2026 is the year in progress: the import walks its months instead of taking only December.
+private val DURING_2026 = Clock.fixed(Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC)

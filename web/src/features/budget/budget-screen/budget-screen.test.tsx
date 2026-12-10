@@ -6,15 +6,25 @@ import { BudgetScreen } from './budget-screen';
 import budget2026 from './fixtures/budget-2026.json';
 // transfery z Trezora za I–IX 2026 (część odbiorców)
 import transfers2026 from './fixtures/transfers-2026.json';
+// przykład z kontraktu GET /api/budget/history: 2015 (cały rok) i 2026 do września
+import history from './fixtures/history.json';
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-/** Odpowiedzi według adresu; domyślnie budżet i transfery z fixtures. */
-function renderScreen(budget: () => Response, transfers: () => Response = () => Response.json(transfers2026)) {
-  const fetchMock = vi.fn(async (url: unknown) => (String(url).endsWith('/transfers') ? transfers() : budget()));
+/** Odpowiedzi według adresu; domyślnie budżet, transfery i lata z fixtures. */
+function renderScreen(
+  budget: () => Response,
+  transfers: () => Response = () => Response.json(transfers2026),
+  years: () => Response = () => Response.json(history),
+) {
+  const fetchMock = vi.fn(async (url: unknown) => {
+    const path = String(url);
+    if (path.endsWith('/transfers')) return transfers();
+    return path.endsWith('/history') ? years() : budget();
+  });
   vi.stubGlobal('fetch', fetchMock);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -43,14 +53,13 @@ test('shows revenue, expenditure and deficit with plan after changes and the lat
   expect(tile('Deficyt').getByText('172,2')).toBeTruthy();
   expect(tile('Deficyt').getByText('z 271,7 mld zł planu po zmianach')).toBeTruthy();
 
-  expect(screen.getByText(/dane historyczne: wkrótce/i)).toBeTruthy();
 });
 
 test('every chart has a data table and months without a plan say so instead of showing zero', async () => {
   renderScreen(() => Response.json(budget2026));
 
   const toggles = await screen.findAllByRole('button', { name: 'Pokaż dane w tabeli' });
-  expect(toggles).toHaveLength(4);
+  expect(toggles).toHaveLength(5);
   toggles.forEach((t) => fireEvent.click(t));
 
   const monthly = within(screen.getByRole('table', { name: /wykonanie narastająco/i }));
@@ -99,5 +108,25 @@ test('keeps the rest of the budget when only the transfers fail', async () => {
   renderScreen(() => Response.json(budget2026), () => new Response('', { status: 500 }));
 
   expect(await screen.findByText('Nie udało się pobrać transferów z budżetu')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Wydatki według działów' })).toBeTruthy();
+});
+
+test('compares the state budget across years, with the year in progress marked as partial', async () => {
+  renderScreen(() => Response.json(budget2026));
+
+  const section = within(await screen.findByRole('region', { name: 'Budżet państwa w latach 2015–2026' }));
+  expect(section.getByText(/Rok 2026 jest w toku: kwoty narastająco do końca września/)).toBeTruthy();
+  expect(section.getByText(/Udziały samorządów w PIT i CIT do niego nie trafiają/)).toBeTruthy();
+
+  fireEvent.click(section.getByRole('button', { name: 'Pokaż dane w tabeli' }));
+  const table = within(screen.getByRole('table', { name: /budżet państwa w latach 2015–2026/i }));
+  expect(table.getByRole('row', { name: named('2015 289,1 331,7 −42,6 123,1 – – –') })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('2026 (do września) 438,8 611,0 −172,2') })).toBeTruthy();
+});
+
+test('keeps the current year when only the years comparison fails', async () => {
+  renderScreen(() => Response.json(budget2026), undefined, () => new Response('', { status: 500 }));
+
+  expect(await screen.findByText('Nie udało się pobrać budżetu z poprzednich lat')).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'Wydatki według działów' })).toBeTruthy();
 });

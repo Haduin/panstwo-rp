@@ -1,0 +1,62 @@
+{
+  "years": [
+    {
+      "year": 2015,
+      "month": 12,
+      "totals": {
+        "month": 12,
+        "revenue": {
+          "planAfterChanges": 286700000000.0,
+          "executed": 289136706217.55
+        },
+        "expenditure": {
+          "planAfterChanges": 336680000000.0,
+          "executed": 331743437240.16
+        },
+        "deficit": {
+          "planAfterChanges": -49980000000.0,
+          "executed": -42606731022.61
+        }
+      },
+      "revenueBySource": [
+        {
+          "code": "vat",
+          "name": "Podatek od towarów i usług (VAT)",
+          "amounts": {
+            "planAfterChanges": 121301000000.0,
+            "executed": 123120798097.84
+          }
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "month": 9,
+      "totals": {
+        "month": 9,
+        "revenue": {
+          "planAfterChanges": 647200000000.0,
+          "executed": 438818836230.0
+        },
+        "expenditure": {
+          "planAfterChanges": 918940000000.0,
+          "executed": 611027555790.0
+        },
+        "deficit": {
+          "planAfterChanges": -271740000000.0,
+          "executed": -172208719560.0
+        }
+      },
+      "revenueBySource": [
+        {
+          "code": "vat",
+          "name": "Podatek od towarów i usług (VAT)",
+          "amounts": {
+            "planAfterChanges": 341500000000.0,
+            "executed": 244086456720.0
+          }
+        }
+      ]
+    }
+  ]
+}

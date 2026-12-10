@@ -10,6 +10,8 @@ import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.importeli.EliImport
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.ImportRuns
+import java.time.Clock
+import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Źródło importu; [ALL] to Sejm, ELI i budżet po kolei w jednym przebiegu. */
@@ -20,7 +22,7 @@ enum class ImportSource { SEJM, ELI, BUDGET, ALL;
 /**
  * Uruchamia import w tle aplikacji; jednocześnie działa co najwyżej jeden import (Sejm i ELI zapisują te same procesy).
  * Sejm: procesy ze zmienionym `changeDate`, PDF-y z OSR i teksty projektów; ELI: akty, których jeszcze nie ma;
- * budżet: kolejne nieopublikowane miesiące Trezora. `rederive` przelicza dane domenowe z surowych kopii bez zapytań do źródeł.
+ * budżet: kolejne nieopublikowane miesiące Trezora (za zamknięty rok tylko grudzień). `rederive` przelicza dane domenowe z surowych kopii bez zapytań do źródeł.
  */
 class ImportService(
     private val runs: ImportRuns,
@@ -28,6 +30,7 @@ class ImportService(
     private val eli: EliImport,
     private val trezor: TrezorImport,
     private val scope: CoroutineScope,
+    private val clock: Clock,
 ) {
     private val running = AtomicBoolean(false)
 
@@ -89,7 +92,9 @@ class ImportService(
             stage("wyprowadzanie") { eli.derive(runId, term) }
         }
         ImportSource.BUDGET -> {
-            val periods = if (rederive) null else stage("pobieranie") { trezor.fetch(runId, year) }
+            // Zamknięty rok: tylko grudzień, bo wykonanie jest narastające; 11 pozostałych miesięcy to ok. 3000 zbędnych zapytań.
+            val months = if (year < LocalDate.now(clock).year) 12..12 else 1..12
+            val periods = if (rederive) null else stage("pobieranie") { trezor.fetch(runId, year, months) }
             stage("wyprowadzanie") { if (periods == null) trezor.derive(runId, year) else trezor.derive(runId, year, periods) }
         }
         ImportSource.ALL -> error("ALL to nie pojedyncze źródło")

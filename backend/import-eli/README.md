@@ -1,6 +1,6 @@
 # import-eli
 
-Import aktów prawnych z API ELI dla procesów z `import-sejm`: ustawa, akty zmieniane i akty przywołane w tekście projektu.
+Import aktów prawnych z API ELI dla procesów z `import-sejm`: ustawa, akty zmieniane i akty przywołane w tekście projektu. Oprócz tego skład Rady Ministrów z postanowień Prezydenta w Monitorze Polskim (`GovernmentImport`, niżej).
 
 ## Co robi
 
@@ -45,6 +45,19 @@ Czyta: `legislative_process` (`eliAddresses`, `numbersWithoutEli`, [Repositories
 - Co noc o 3:00 jako drugi krok `source=all`, po Sejmie (`NightlyImport`).
 - Testy jednostkowe: `./gradlew :import-eli:test`. `ConsolidatedTextTest` ([ConsolidatedTextTest.kt:9](src/test/kotlin/pl/panstworp/importeli/ConsolidatedTextTest.kt#L9)) na nagraniach obwieszczenia DU/2026/412 i ustawy o podatku akcyzowym DU/2009/11 (`src/test/resources/recordings/eli/`): rozwiązanie obwieszczenia, deduplikacja przywołań, twarda spacja w „2026 r.”.
 - Testy integracyjne w `backend/api`: `ProcessImportApiTest` (ustawa z aktami zmienianymi, projekt z aktami przywołanymi) i `ScheduledImportApiTest` (co jest pobierane ponownie).
+
+## Skład Rady Ministrów (`GovernmentImport`)
+
+Źródło prawdy o składzie rządu to postanowienia Prezydenta o powołaniu i odwołaniu ogłaszane w M.P. (research: [docs/research/zrodla-sklad-rzadu-i-ministerstwa.md](../../docs/research/zrodla-sklad-rzadu-i-ministerstwa.md)). API ich nie interpretuje, treść jest tylko w PDF.
+
+1. `fetch(runId)` ([GovernmentImport.kt](src/main/kotlin/pl/panstworp/importeli/GovernmentImport.kt)): dla lat od `FIRST_YEAR` (2023) do bieżącego wyszukuje `eli/acts/search?publisher=MP&year={rok}&title=Postanowienie Prezydenta` stronami po 500 (`offset`), filtruje tytuły (`CABINET_TITLE`: „Rady Ministrów”, „Ministra”, „Wiceprezesa”…) i pobiera `text.pdf` postanowień, których jeszcze nie ma. Rok zamknięty, przeszukany już po swoim końcu, nie jest przeszukiwany ponownie.
+2. `derive(runId)`: czyta PDF-y (`pdftotext -layout`), `parseCabinetDecision` ([CabinetParser.kt](src/main/kotlin/pl/panstworp/importeli/CabinetParser.kt)) daje osobę (biernik z aktu i mianownik z reguł końcówek plus tabeli `IRREGULAR`), urzędy w mianowniku, powołanie lub odwołanie i dzień („z dniem …”, bez tej frazy data postanowienia). `ministerRoles` w `domain` ([Cabinet.kt](../domain/src/main/kotlin/pl/panstworp/domain/Cabinet.kt)) odtwarza urzędy w czasie: powołanie Prezesa Rady Ministrów kończy cały poprzedni rząd, przyjęcie dymisji i desygnowanie niczego nie zmieniają. Nieznany układ treści to błąd przebiegu z kluczem ELI, a nie pominięcie.
+
+Zasoby w `raw_response` (`source = eli`): `cabinet-search/{rok}/{offset}` i `cabinet-act/MP/{rok}/{poz}`. Zapis: `person` i `person_role` z `kind = 'minister'`, `office`, `term = null`, `source_id` = ELI postanowienia, które rolę otwiera; `ended_on` to dzień odwołania (tego dnia urząd sprawuje już następca). Wszystkie role ministrów są zastępowane przy każdym wyprowadzeniu, osoba zachowuje ID po imieniu i nazwisku.
+
+Uruchomienie: `POST /api/import-runs?source=government` (także w `source=all`). Testy: `CabinetParserTest` na tekstach wszystkich 29 postanowień 2023–2026 (`src/test/resources/cabinet/`), w tym skład po 24 lipca 2025 i skład z 2026-12-10 zgodny z gov.pl; `GovernmentImportApiTest` w `backend/api` na nagraniach.
+
+Ograniczenia: zakres od 2023 r., więc urzędy objęte wcześniej i niczym potem niezmienione są niewidoczne (rola z odwołaniem bez powołania ma `started_on = null`). Wiceministrów nie ma w M.P. Dopisek przy ministrze – członku Rady Ministrów („Koordynatora Służb Specjalnych”) jest pomijany. Nowe nazwisko z e ruchomym (np. „Wieczorka”) wymaga wpisu w `IRREGULAR`. Osoba ministra nie jest jeszcze połączona z posłem (#66).
 
 ## Ograniczenia i znane problemy
 

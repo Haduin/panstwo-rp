@@ -1,0 +1,8 @@
+.government-representatives {
+  display: grid;
+  gap: var(--spacing-2);
+}
+
+:where(.government-representatives > *) {
+  margin: 0;
+}

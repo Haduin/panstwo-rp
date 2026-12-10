@@ -9,6 +9,7 @@ import { AmendedActs } from '../amended-acts/amended-acts';
 import { Course } from '../course/course';
 import { courseSteps } from '../course/course.utils';
 import { FinalVoting } from '../final-voting/final-voting';
+import { GovernmentRepresentatives } from '../government-representatives/government-representatives';
 import { formatDate, PROPOSER_LABEL } from '../laws.utils';
 import { OsrSection } from '../osr-section/osr-section';
 import { Sponsors } from '../sponsors/sponsors';
@@ -55,6 +56,7 @@ export function ProcessRecord({ detail }: ProcessRecordProps) {
           )}
         </MetadataList>
         <Sponsors sponsors={detail.sponsors} printNumber={process.number} />
+        <GovernmentRepresentatives representatives={detail.representatives} printNumber={process.number} />
         <p className="detail-links">
           <Link href={sejmUrl(process.number)}>Strona druku w Sejmie ↗</Link>
           {publication?.isapUrl && <Link href={publication.isapUrl}>Tekst w ISAP ↗</Link>}

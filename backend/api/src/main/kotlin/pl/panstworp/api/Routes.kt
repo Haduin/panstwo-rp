@@ -197,7 +197,7 @@ fun Route.importRoutes() {
         summary = "Uruchamia import w tle (tylko z localhost): jedno źródło albo pełny, przyrostowo; albo samo przeliczenie z surowych kopii"
         request {
             queryParameter<ImportSourceDto>("source") {
-                description = "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)"
+                description = "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), government (skład Rady Ministrów z postanowień Prezydenta w M.P.), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)"
                 required = true
             }
             queryParameter<Int>("term") { description = "Kadencja Sejmu (domyślnie $DEFAULT_TERM; sejm, mps, eli, all)"; required = false }
@@ -291,6 +291,7 @@ private val EXAMPLE_DETAIL = ProcessDetail(
         rawText = "6. Wpływ na sektor finansów publicznych\n…\nŹródła finansowania  Środki w szacunkowej wysokości 1,4 mld zł…",
     ),
     sponsors = emptyList(),
+    representatives = listOf(GovernmentRepresentativeDto("Minister Finansów i Gospodarki", "Andrzej Domański", "MP/2025/690")),
 )
 
 private val EXAMPLE_VOTING = VotingDetail(

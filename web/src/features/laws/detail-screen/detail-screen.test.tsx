@@ -47,6 +47,7 @@ test('a published law shows its course, final vote, amended acts, OSR forecast a
   expect(String(fetchMock.mock.calls[0][0])).toContain('/api/processes/10/3136');
   expect(screen.getByText(/Czeka na wejście w życie: od 01\.01\.2027/)).toBeTruthy();
   expect(screen.getByText('Dz.U. 2026 poz. 1540, 23.11.2026')).toBeTruthy();
+  expect(screen.getByText('Stanowisko Rządu przedstawia Minister Finansów i Gospodarki (Andrzej Domański).')).toBeTruthy();
   expect(screen.getByRole('link', { name: /Strona druku w Sejmie/ }).getAttribute('href')).toBe(
     'https://www.sejm.gov.pl/Sejm10.nsf/PrzebiegProc.xsp?nr=3136',
   );
@@ -181,6 +182,7 @@ test('an MP bill lists who signed it and who represents the sponsors', async () 
   expect(await screen.findByText('Projekt podpisało 110 posłów. Wnioskodawców reprezentuje: Dorota Łoboda, Anna Maria Żukowska.')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Lista podpisanych' }));
   expect(screen.getByText('Aleksandra Karolina Wiśniewska')).toBeTruthy();
+  expect(screen.queryByText(/Stanowisko Rządu/)).toBeNull();
 });
 
 test.each([

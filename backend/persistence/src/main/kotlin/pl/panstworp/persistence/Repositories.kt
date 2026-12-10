@@ -4,6 +4,8 @@ import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import pl.panstworp.domain.Amendment
+import pl.panstworp.domain.AuthorizedOffice
+import pl.panstworp.domain.GovernmentRepresentative
 import pl.panstworp.domain.KeyDates
 import pl.panstworp.domain.LegalAct
 import pl.panstworp.domain.LegislativeProcess
@@ -189,7 +191,8 @@ data class Page<T>(val items: List<T>, val total: Long)
  * [publication]: ustawa w ELI (gdy proces ma adres ELI i import ELI ją pobrał), [amendments]: akty zmieniane,
  * [citedActs]: akty przywołane w tekście projektu bez adresu ELI (niepotwierdzone),
  * [osr]: null, gdy nie ma OSR z pkt 6 (projekt nierządowy, PDF bez OSR albo niepobrany),
- * [sponsors]: podpisani pod projektem poselskim (puste dla innych projektów i dla druku bez warstwy tekstowej).
+ * [sponsors]: podpisani pod projektem poselskim (puste dla innych projektów i dla druku bez warstwy tekstowej),
+ * [representatives]: urzędy upoważnione do przedstawiania stanowiska Rządu (projekt rządowy) z osobami w dniu wpłynięcia.
  */
 data class StoredProcessDetail(
     val stored: StoredProcess,
@@ -199,6 +202,7 @@ data class StoredProcessDetail(
     val citedActs: List<LegalAct> = emptyList(),
     val osr: Osr? = null,
     val sponsors: List<Sponsor> = emptyList(),
+    val representatives: List<GovernmentRepresentative> = emptyList(),
 )
 
 /** Akt prawny razem z surową odpowiedzią ELI, z której go wyprowadzono. */
@@ -307,7 +311,26 @@ class Processes(private val db: Database) {
             .where { (SponsorTable.term eq term) and (SponsorTable.number eq number) }
             .orderBy(SponsorTable.position)
             .map { Sponsor(it[SponsorTable.name], it[SponsorTable.mpId], it[SponsorTable.representative]) }
-        StoredProcessDetail(stored, tree(null), publication, amendments, cited, osr(term, number), sponsors)
+        val g = GovernmentRepresentativeTable
+        val representatives = g.selectAll().where { (g.term eq term) and (g.number eq number) }.orderBy(g.position).map { row ->
+            val holders = stored.process.keyDates.received?.let { ministers(row[g.office], it) }.orEmpty()
+            // kilka osób na jednym urzędzie (ministrowie – członkowie Rady Ministrów): rozstrzyga nazwisko w piśmie
+            val holder = holders.singleOrNull() ?: holders.singleOrNull { (name, _) -> name in row[g.mention] }
+            GovernmentRepresentative(row[g.office], holder?.first, holder?.second)
+        }
+        StoredProcessDetail(stored, tree(null), publication, amendments, cited, osr(term, number), sponsors, representatives)
+    }
+
+    /** Osoby sprawujące urząd [office] w dniu [day]: imię i nazwisko z ELI postanowienia, które otwiera rolę. */
+    private fun ministers(office: String, day: LocalDate): List<Pair<String, String>> {
+        val r = PersonRoleTable
+        val p = PersonTable
+        return r.join(p, JoinType.INNER, r.personId, p.id).select(p.firstLastName, r.sourceId)
+            .where {
+                (r.kind eq MINISTER) and (r.office eq office) and (r.startedOn.isNull() or (r.startedOn lessEq day)) and
+                    (r.endedOn.isNull() or (r.endedOn greater day))
+            }
+            .map { it[p.firstLastName] to it[r.sourceId] }
     }
 
     /** Adresy ELI procesów kadencji, które je mają: numer druku → adres. */
@@ -348,6 +371,21 @@ class Processes(private val db: Database) {
                 this[SponsorTable.name] = s.name
                 this[SponsorTable.mpId] = s.mpId
                 this[SponsorTable.representative] = s.representative
+            }
+        }
+    }
+
+    /** Zastępuje urzędy upoważnione przy projekcie rządowym. Proces musi już być zapisany. */
+    fun saveAuthorizedOffices(term: Int, number: String, offices: List<AuthorizedOffice>) {
+        transaction(db) {
+            val g = GovernmentRepresentativeTable
+            g.deleteWhere { (g.term eq term) and (g.number eq number) }
+            g.batchInsert(offices.withIndex()) { (index, o) ->
+                this[g.term] = term
+                this[g.number] = number
+                this[g.position] = index
+                this[g.office] = o.office
+                this[g.mention] = o.mention
             }
         }
     }

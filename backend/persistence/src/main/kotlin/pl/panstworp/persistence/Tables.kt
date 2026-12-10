@@ -192,7 +192,7 @@ internal object PersonRoleTable : Table("person_role") {
     val id = long("id").autoIncrement()
     val personId = long("person_id")
     val kind = text("kind")
-    val term = integer("term")
+    val term = integer("term").nullable()
     val sourceId = text("source_id")
     val active = bool("active")
     val startedOn = date("started_on").nullable()
@@ -202,6 +202,7 @@ internal object PersonRoleTable : Table("person_role") {
     val districtNum = integer("district_num").nullable()
     val districtName = text("district_name").nullable()
     val voivodeship = text("voivodeship").nullable()
+    val office = text("office").nullable()
     val rawResponseId = long("raw_response_id")
     override val primaryKey = PrimaryKey(id)
 }
@@ -284,5 +285,14 @@ internal object SponsorTable : Table("sponsor") {
     val name = text("name")
     val mpId = integer("mp_id").nullable()
     val representative = bool("representative")
+    override val primaryKey = PrimaryKey(term, number, position)
+}
+
+internal object GovernmentRepresentativeTable : Table("government_representative") {
+    val term = integer("term")
+    val number = text("number")
+    val position = integer("position")
+    val office = text("office")
+    val mention = text("mention")
     override val primaryKey = PrimaryKey(term, number, position)
 }

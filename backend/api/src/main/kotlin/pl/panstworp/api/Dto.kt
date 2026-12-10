@@ -117,6 +117,17 @@ data class RapporteurDto(val mpId: Int, val name: String)
 @Serializable
 data class SponsorDto(val name: String, @EncodeDefault(NEVER) val mpId: Int? = null, val representative: Boolean)
 
+/**
+ * Urząd upoważniony do przedstawiania stanowiska Rządu (z pisma przewodniego druku) i osoba, która go sprawowała w dniu wpłynięcia projektu.
+ * `person` brak: urząd spoza Rady Ministrów albo kilka osób na tym urzędzie bez nazwiska w piśmie; `appointedBy`: ELI postanowienia Prezydenta o powołaniu (M.P.).
+ */
+@Serializable
+data class GovernmentRepresentativeDto(
+    val office: String,
+    @EncodeDefault(NEVER) val person: String? = null,
+    @EncodeDefault(NEVER) val appointedBy: String? = null,
+)
+
 /** Rodzaj głosowania: elektroniczne, tradycyjne (kartkami) albo na listę (wybór spośród kandydatów, np. Marszałka). */
 @Serializable
 enum class VotingKindDto { @SerialName("electronic") ELECTRONIC, @SerialName("traditional") TRADITIONAL, @SerialName("on_list") ON_LIST, @SerialName("other") OTHER }
@@ -270,6 +281,7 @@ data class OsrDto(val status: OsrStatusDto, val years: List<Int>, val rows: List
  * Dla projektu bez adresu ELI: akty przywołane w tekście projektu (`citedActs`), niepotwierdzone w ELI,
  * zawsze rozłączne z aktami zmienianymi. OSR z pkt 6 druku projektu rządowego (`osr`).
  * Dla projektu poselskiego: podpisani wnioskodawcy z PDF druku (`sponsors`, puste dla innych i dla skanów bez tekstu).
+ * Dla projektu rządowego: przedstawiciele Rządu (`representatives`), puste dla innych projektów.
  */
 @Serializable
 data class ProcessDetail(
@@ -282,6 +294,7 @@ data class ProcessDetail(
     val citedActs: List<LegalActDto>,
     val osr: OsrDto,
     val sponsors: List<SponsorDto>,
+    val representatives: List<GovernmentRepresentativeDto>,
 )
 
 @Serializable
@@ -290,10 +303,10 @@ data class ProcessPage(val items: List<ProcessSummary>, val total: Long, val pag
 @Serializable
 data class ImportError(val key: String, val message: String)
 
-/** Źródło wyzwalacza importu; `mps`: posłowie, kluby, komisje i głosowania; `all` to wszystkie po kolei w jednym przebiegu. */
+/** Źródło wyzwalacza importu; `mps`: posłowie, kluby, komisje i głosowania; `government`: skład Rady Ministrów; `all` to wszystkie po kolei w jednym przebiegu. */
 @Serializable
 enum class ImportSourceDto {
-    @SerialName("sejm") SEJM, @SerialName("mps") MPS, @SerialName("eli") ELI, @SerialName("budget") BUDGET, @SerialName("all") ALL,
+    @SerialName("sejm") SEJM, @SerialName("mps") MPS, @SerialName("eli") ELI, @SerialName("government") GOVERNMENT, @SerialName("budget") BUDGET, @SerialName("all") ALL,
 }
 
 /**
@@ -402,6 +415,7 @@ fun StoredProcessDetail.toDto(today: LocalDate): ProcessDetail {
         citedActs = citedActs.map { it.toDto() },
         osr = osrDto(),
         sponsors = sponsors.map { SponsorDto(it.name, it.mpId, it.representative) },
+        representatives = representatives.map { GovernmentRepresentativeDto(it.office, it.person, it.appointedBy) },
     )
 }
 

@@ -414,7 +414,14 @@
                                                 ],
                                                 "rawText": "6. Wpływ na sektor finansów publicznych\n…\nŹródła finansowania  Środki w szacunkowej wysokości 1,4 mld zł…"
                                             },
-                                            "sponsors": []
+                                            "sponsors": [],
+                                            "representatives": [
+                                                {
+                                                    "office": "Minister Finansów i Gospodarki",
+                                                    "person": "Andrzej Domański",
+                                                    "appointedBy": "MP/2025/690"
+                                                }
+                                            ]
                                         }
                                     }
                                 }
@@ -790,7 +797,7 @@
                     {
                         "name": "source",
                         "in": "query",
-                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)",
+                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), government (skład Rady Ministrów z postanowień Prezydenta w M.P.), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)",
                         "required": true,
                         "deprecated": false,
                         "explode": false,
@@ -1700,6 +1707,29 @@
                     }
                 }
             },
+            "GovernmentRepresentativeDto": {
+                "title": "GovernmentRepresentativeDto",
+                "required": [
+                    "office"
+                ],
+                "type": "object",
+                "properties": {
+                    "office": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "person": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "appointedBy": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
             "ProcessDetail": {
                 "title": "ProcessDetail",
                 "required": [
@@ -1707,6 +1737,7 @@
                     "citedActs",
                     "osr",
                     "process",
+                    "representatives",
                     "sponsors",
                     "stages"
                 ],
@@ -1753,6 +1784,13 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/SponsorDto"
+                        }
+                    },
+                    "representatives": {
+                        "title": "ArrayList<GovernmentRepresentativeDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GovernmentRepresentativeDto"
                         }
                     }
                 }
@@ -2030,6 +2068,7 @@
                     "sejm",
                     "mps",
                     "eli",
+                    "government",
                     "budget",
                     "all"
                 ]

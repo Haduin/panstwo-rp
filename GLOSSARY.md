@@ -58,6 +58,14 @@ _Avoid_: stanowisko (gdy chodzi o mandat), urząd
 Rola posła w jednej kadencji Sejmu, z ID nadanym przez API Sejmu w tej kadencji (ta sama osoba ma w innej kadencji inne ID).
 _Avoid_: poseł jako osoba
 
+**Urząd w Radzie Ministrów**:
+Rola osoby jako członka rządu (Prezes, Wiceprezes, minister kierujący działem, minister – członek Rady Ministrów, przewodniczący komitetu) od powołania do odwołania, według postanowień Prezydenta w Monitorze Polskim. Dzień odwołania to już dzień następcy.
+_Avoid_: stanowisko ministra, teka
+
+**Przedstawiciel Rządu**:
+Urząd, który pismo przewodnie projektu rządowego upoważnia do przedstawiania stanowiska Rządu w Sejmie, razem z osobą sprawującą go w dniu wpłynięcia projektu.
+_Avoid_: autor projektu, minister odpowiedzialny (gdy chodzi o samo upoważnienie)
+
 **Klub**:
 Klub albo koło poselskie. Klub posła w głosowaniu to klub z dnia głosowania, nie dzisiejszy.
 _Avoid_: partia (klub nie jest partią)

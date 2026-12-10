@@ -8,7 +8,7 @@ import law3136 from '../fixtures/process-3136.json';
 import project3245 from '../fixtures/process-3245.json';
 import project611 from '../fixtures/process-611.json';
 // odpowiedź GET /api/votings/10/67/63 z testu backendu (głosowanie nad całością druku 3136)
-import voting6763 from '../fixtures/voting-67-63.json';
+import voting6763 from '../../votings/fixtures/voting-67-63.json';
 
 afterEach(() => {
   cleanup();
@@ -146,6 +146,7 @@ test('club results wait for the votes and the nominal list opens with each MP vo
   const nominal = within(vote.getByRole('table', { name: 'Głosy imienne' }));
   expect(nominal.getAllByRole('row')).toHaveLength(461);
   expect(nominal.getByRole('row', { name: 'Adam Dziedzic PSL-TD za' })).toBeTruthy();
+  expect(vote.getByRole('link', { name: /^Szczegóły głosowania/ }).getAttribute('href')).toBe('/glosowania/67/63');
 });
 
 test('a failed load of votes says so and retries on request', async () => {

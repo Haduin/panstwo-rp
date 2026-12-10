@@ -899,6 +899,149 @@
                 "deprecated": false
             }
         },
+        "/api/votings/{term}": {
+            "get": {
+                "tags": [
+                    "votings"
+                ],
+                "summary": "Głosowania Sejmu w kadencji, od najnowszych, bez głosów imiennych",
+                "operationId": "listVotings",
+                "parameters": [
+                    {
+                        "name": "term",
+                        "in": "path",
+                        "description": "Kadencja Sejmu",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "sitting",
+                        "in": "query",
+                        "description": "Tylko głosowania z tego posiedzenia",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "legislative",
+                        "in": "query",
+                        "description": "`true`: tylko głosowania z etapów procesów legislacyjnych, `false`: tylko pozostałe",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Boolean",
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Fragment tematu lub tytułu (bez względu na wielkość liter)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Numer strony, od 1",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "pageSize",
+                        "in": "query",
+                        "description": "Rekordów na stronę, 1–100 (domyślnie 20)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Strona listy z łączną liczbą wyników i numerami posiedzeń kadencji.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VotingPage"
+                                },
+                                "examples": {
+                                    "druk 3136, III czytanie": {
+                                        "value": {
+                                            "items": [
+                                                {
+                                                    "term": 10,
+                                                    "sitting": 67,
+                                                    "number": 63,
+                                                    "sittingDay": 3,
+                                                    "votedAt": "2026-10-22T15:55:12Z",
+                                                    "kind": "electronic",
+                                                    "title": "Pkt. 21 Sprawozdanie Komisji o rządowym projekcie ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (druki nr 3136, 3250 i 3250-A)",
+                                                    "topic": "głosowanie nad całością projektu.",
+                                                    "result": {
+                                                        "yes": 377,
+                                                        "no": 59,
+                                                        "abstain": 1
+                                                    },
+                                                    "notParticipating": 23,
+                                                    "legislative": true
+                                                }
+                                            ],
+                                            "total": 1,
+                                            "page": 1,
+                                            "pageSize": 20,
+                                            "sittings": [
+                                                67
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Kadencja nie jest liczbą.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
         "/api/votings/{term}/{sitting}/{number}": {
             "get": {
                 "tags": [
@@ -974,6 +1117,9 @@
                                             },
                                             "notParticipating": 23,
                                             "totalVoted": 437,
+                                            "majority": "simple",
+                                            "majorityVotes": 60,
+                                            "options": [],
                                             "legislative": true,
                                             "processes": [
                                                 {
@@ -989,6 +1135,15 @@
                                                     "abstain": 0,
                                                     "absent": 7,
                                                     "onList": 0
+                                                }
+                                            ],
+                                            "offClub": [
+                                                {
+                                                    "mpId": 70,
+                                                    "name": "Robert Dowhan",
+                                                    "club": "KO",
+                                                    "vote": "no",
+                                                    "clubVote": "yes"
                                                 }
                                             ],
                                             "votes": [
@@ -1879,6 +2034,77 @@
                     "all"
                 ]
             },
+            "VotingSummaryDto": {
+                "title": "VotingSummaryDto",
+                "required": [
+                    "kind",
+                    "legislative",
+                    "notParticipating",
+                    "number",
+                    "result",
+                    "sitting",
+                    "sittingDay",
+                    "term",
+                    "title",
+                    "votedAt"
+                ],
+                "type": "object",
+                "properties": {
+                    "term": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sitting": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "number": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sittingDay": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "votedAt": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/VotingKindDto"
+                    },
+                    "title": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "topic": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/VotingDto"
+                    },
+                    "notParticipating": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "legislative": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    }
+                }
+            },
             "VotingKindDto": {
                 "title": "VotingKindDto",
                 "type": "string",
@@ -1888,6 +2114,87 @@
                     "on_list",
                     "other"
                 ]
+            },
+            "VotingPage": {
+                "title": "VotingPage",
+                "required": [
+                    "items",
+                    "page",
+                    "pageSize",
+                    "sittings",
+                    "total"
+                ],
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "title": "ArrayList<VotingSummaryDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VotingSummaryDto"
+                        }
+                    },
+                    "total": {
+                        "title": "Long",
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "page": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "pageSize": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sittings": {
+                        "title": "ArrayList<Int>",
+                        "type": "array",
+                        "items": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                }
+            },
+            "VotingMajorityDto": {
+                "title": "VotingMajorityDto",
+                "type": "string",
+                "enum": [
+                    "simple",
+                    "absolute",
+                    "statutory",
+                    "absolute_statutory",
+                    "three_fifths",
+                    "other"
+                ]
+            },
+            "VotingOptionDto": {
+                "title": "VotingOptionDto",
+                "required": [
+                    "index",
+                    "option",
+                    "votes"
+                ],
+                "type": "object",
+                "properties": {
+                    "index": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "option": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "votes": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
             },
             "VotingProcessDto": {
                 "title": "VotingProcessDto",
@@ -1950,6 +2257,50 @@
                     }
                 }
             },
+            "OffClubVoteDto": {
+                "title": "OffClubVoteDto",
+                "required": [
+                    "club",
+                    "clubVote",
+                    "mpId",
+                    "name",
+                    "vote"
+                ],
+                "type": "object",
+                "properties": {
+                    "mpId": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "club": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "vote": {
+                        "$ref": "#/components/schemas/VoteDto"
+                    },
+                    "clubVote": {
+                        "$ref": "#/components/schemas/VoteDto"
+                    }
+                }
+            },
+            "VoteDto": {
+                "title": "VoteDto",
+                "type": "string",
+                "enum": [
+                    "yes",
+                    "no",
+                    "abstain",
+                    "absent",
+                    "on_list",
+                    "other"
+                ]
+            },
             "MpVoteDto": {
                 "title": "MpVoteDto",
                 "required": [
@@ -1978,18 +2329,6 @@
                     }
                 }
             },
-            "VoteDto": {
-                "title": "VoteDto",
-                "type": "string",
-                "enum": [
-                    "yes",
-                    "no",
-                    "abstain",
-                    "absent",
-                    "on_list",
-                    "other"
-                ]
-            },
             "VotingDetail": {
                 "title": "VotingDetail",
                 "required": [
@@ -1998,6 +2337,8 @@
                     "legislative",
                     "notParticipating",
                     "number",
+                    "offClub",
+                    "options",
                     "processes",
                     "result",
                     "sitting",
@@ -2064,6 +2405,22 @@
                         "type": "integer",
                         "format": "int32"
                     },
+                    "majority": {
+                        "$ref": "#/components/schemas/VotingMajorityDto"
+                    },
+                    "majorityVotes": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32",
+                        "nullable": true
+                    },
+                    "options": {
+                        "title": "ArrayList<VotingOptionDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VotingOptionDto"
+                        }
+                    },
                     "legislative": {
                         "title": "Boolean",
                         "type": "boolean"
@@ -2080,6 +2437,13 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/ClubResultDto"
+                        }
+                    },
+                    "offClub": {
+                        "title": "ArrayList<OffClubVoteDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OffClubVoteDto"
                         }
                     },
                     "votes": {

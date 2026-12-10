@@ -66,6 +66,10 @@ _Avoid_: partia (klub nie jest partią)
 Głosowanie Sejmu z głosem każdego posła (za, przeciw, wstrzymał się, nieobecny). Ustawowe, gdy prowadzi do niego etap procesu legislacyjnego; pozostałe to m.in. uchwały, wybory i wnioski formalne.
 _Avoid_: wynik (to tylko sumy)
 
+**Głos inny niż większość klubu**:
+Głos posła (za, przeciw, wstrzymał się) różny od najczęstszego głosu obecnych członków jego klubu w tym samym głosowaniu. Klub bez większości (remis) albo z mniej niż trzema obecnymi pomijamy; posłowie niezrzeszeni nie są klubem. Fakt arytmetyczny, bez oceny.
+_Avoid_: bunt, wyłamanie się, głos przeciw klubowi
+
 **Sprawozdawca**:
 Poseł, który przedstawia Sejmowi sprawozdanie komisji o projekcie ustawy.
 _Avoid_: autor projektu

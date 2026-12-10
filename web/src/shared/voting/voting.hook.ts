@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Configuration, ResponseError, VotingsApi, type VotingDetail, type VotingKeyDto } from '../../../api/generated';
-import { TERM } from '../laws.utils';
+import { Configuration, ResponseError, VotingsApi, type VotingDetail, type VotingKeyDto } from '../../api/generated';
+import { TERM } from '../poc-term';
 
 const votingsApi = new VotingsApi(new Configuration({ basePath: '' }));
 
@@ -14,7 +14,8 @@ async function fetchVoting({ sitting, number }: VotingKeyDto): Promise<VotingDet
   }
 }
 
-export function useVotingBreakdown(votingKey: VotingKeyDto) {
+/** Głosowanie z głosami imiennymi; `data` null: nie ma go w bazie (404). Wspólne dla widoku ustawy i strony głosowania. */
+export function useVoting(votingKey: VotingKeyDto) {
   return useQuery({
     queryKey: ['voting', TERM, votingKey.sitting, votingKey.number],
     queryFn: () => fetchVoting(votingKey),

@@ -1,7 +1,7 @@
 import type { TableColumn } from '@astryxdesign/core/Table';
-import type { VoteDto, VotingDetail } from '../../../api/generated';
-import type { TableRow } from '../../../shared/table/table.props';
-import { TERM } from '../laws.utils';
+import type { VoteDto, VotingDetail } from '../../api/generated';
+import type { TableRow } from '../table/table.props';
+import { TERM } from '../poc-term';
 
 export const VOTE_LABEL: Record<VoteDto, string> = {
   yes: 'za',
@@ -12,7 +12,7 @@ export const VOTE_LABEL: Record<VoteDto, string> = {
   other: 'inny',
 };
 
-const NO_CLUB = 'bez klubu';
+export const NO_CLUB = 'bez klubu';
 
 const COUNT = { type: 'pixel', value: 96 } as const;
 
@@ -22,6 +22,13 @@ export const CLUB_COLUMNS: TableColumn<TableRow>[] = [
   { key: 'yes', header: 'Za', align: 'end', width: COUNT },
   { key: 'no', header: 'Przeciw', align: 'end', width: COUNT },
   { key: 'abstain', header: 'Wstrzymało się', align: 'end', width: COUNT },
+  { key: 'absent', header: 'Nieobecni', align: 'end', width: COUNT },
+];
+
+/** Kolumny klubów dla głosowania na liście: liczy się tylko, kto oddał głos. */
+export const ON_LIST_CLUB_COLUMNS: TableColumn<TableRow>[] = [
+  { key: 'club', header: 'Klub', width: { type: 'pixel', value: 150 } },
+  { key: 'onList', header: 'Głosowało', align: 'end', width: COUNT },
   { key: 'absent', header: 'Nieobecni', align: 'end', width: COUNT },
 ];
 
@@ -40,6 +47,7 @@ export const clubRows = (voting: VotingDetail): TableRow[] =>
     no: String(c.no),
     abstain: String(c.abstain),
     absent: String(c.absent),
+    onList: String(c.onList),
   }));
 
 export const voteRows = (voting: VotingDetail): TableRow[] =>
@@ -47,3 +55,6 @@ export const voteRows = (voting: VotingDetail): TableRow[] =>
 
 export const votingApiUrl = (sitting: number, number: number) =>
   `https://api.sejm.gov.pl/sejm/term${TERM}/votings/${sitting}/${number}`;
+
+/** Strona głosowania w serwisie. */
+export const votingPath = (sitting: number, number: number) => `/glosowania/${sitting}/${number}`;

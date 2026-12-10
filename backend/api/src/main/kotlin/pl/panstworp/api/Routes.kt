@@ -87,6 +87,38 @@ fun Route.processRoutes() {
 fun Route.votingRoutes() {
     val parliament by inject<Parliament>()
 
+    get("/api/votings/{term}", {
+        operationId = "listVotings"
+        tags = listOf("votings")
+        summary = "Głosowania Sejmu w kadencji, od najnowszych, bez głosów imiennych"
+        request {
+            pathParameter<Int>("term") { description = "Kadencja Sejmu" }
+            queryParameter<Int>("sitting") { description = "Tylko głosowania z tego posiedzenia"; required = false }
+            queryParameter<Boolean>("legislative") { description = "`true`: tylko głosowania z etapów procesów legislacyjnych, `false`: tylko pozostałe"; required = false }
+            queryParameter<String>("q") { description = "Fragment tematu lub tytułu (bez względu na wielkość liter)"; required = false }
+            queryParameter<Int>("page") { description = "Numer strony, od 1"; required = false }
+            queryParameter<Int>("pageSize") { description = "Rekordów na stronę, 1–$MAX_PAGE_SIZE (domyślnie 20)"; required = false }
+        }
+        response {
+            code(HttpStatusCode.OK) {
+                description = "Strona listy z łączną liczbą wyników i numerami posiedzeń kadencji."
+                body<VotingPage> { example("druk 3136, III czytanie") { value = VotingPage(listOf(EXAMPLE_VOTING_SUMMARY), 1, 1, 20, listOf(67)) } }
+            }
+            code(HttpStatusCode.NotFound) { description = "Kadencja nie jest liczbą."; body<Problem>() }
+        }
+    }) {
+        val p = call.request.queryParameters
+        val term = call.parameters["term"]?.toIntOrNull()
+            ?: return@get call.respond(HttpStatusCode.NotFound, Problem("Nie ma kadencji ${call.parameters["term"]}."))
+        val page = p["page"]?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+        val pageSize = p["pageSize"]?.toIntOrNull()?.coerceIn(1, MAX_PAGE_SIZE) ?: 20
+        val (result, sittings) = withContext(Dispatchers.IO) {
+            parliament.votings(term, p["sitting"]?.toIntOrNull(), p["legislative"]?.toBooleanStrictOrNull(), p["q"], (page - 1L) * pageSize, pageSize) to
+                parliament.sittings(term)
+        }
+        call.respond(VotingPage(result.items.map { it.toDto() }, result.total, page, pageSize, sittings))
+    }
+
     get("/api/votings/{term}/{sitting}/{number}", {
         operationId = "getVoting"
         tags = listOf("votings")
@@ -273,10 +305,19 @@ private val EXAMPLE_VOTING = VotingDetail(
     result = VotingDto(377, 59, 1),
     notParticipating = 23,
     totalVoted = 437,
+    majority = VotingMajorityDto.SIMPLE_MAJORITY,
+    majorityVotes = 60,
+    options = emptyList(),
     legislative = true,
     processes = listOf(VotingProcessDto("3136", EXAMPLE_PROCESS.title)),
     clubs = listOf(ClubResultDto("KO", 148, 1, 0, 7, 0)),
+    offClub = listOf(OffClubVoteDto(70, "Robert Dowhan", "KO", VoteDto.NO, VoteDto.YES)),
     votes = listOf(MpVoteDto(1, "Andrzej Adamczyk", "PiS", VoteDto.YES), MpVoteDto(233, "Dorota Marek", "KO", VoteDto.YES)),
+)
+
+private val EXAMPLE_VOTING_SUMMARY = VotingSummaryDto(
+    term = 10, sitting = 67, number = 63, sittingDay = 3, votedAt = EXAMPLE_VOTING.votedAt, kind = VotingKindDto.ELECTRONIC,
+    title = EXAMPLE_VOTING.title, topic = EXAMPLE_VOTING.topic, result = EXAMPLE_VOTING.result, notParticipating = 23, legislative = true,
 )
 
 private val EXAMPLE_RUN = ImportRun(

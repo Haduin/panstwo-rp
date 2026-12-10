@@ -54,10 +54,27 @@ class MpImportApiTest {
         assertEquals(MpVoteDto(233, "Dorota Marek", "KO", VoteDto.YES), voting.votes.single { it.mpId == 233 })
         // Before the Sejm import no process stage points at this voting.
         assertEquals(false, voting.legislative)
+        assertEquals(VotingMajorityDto.SIMPLE_MAJORITY to 60, voting.majority to voting.majorityVotes)
+        assertEquals(emptyList(), voting.options)
+        // Votes other than the majority of the present club members; KO and PiS mostly voted yes.
+        assertTrue(OffClubVoteDto(70, "Robert Dowhan", "KO", VoteDto.NO, VoteDto.YES) in voting.offClub, voting.offClub.toString())
+        assertTrue(OffClubVoteDto(151, "Mariusz Kałużny", "PiS", VoteDto.ABSTAIN, VoteDto.YES) in voting.offClub)
+        assertTrue(voting.offClub.none { it.club == "niez." })
+
+        val list = client.get("/api/votings/10")
+        Contract.assertResponseMatches(client, "GET", "/api/votings/{term}", list)
+        val page = Json.decodeFromString<VotingPage>(list.bodyAsText())
+        assertEquals(4, page.total)
+        assertEquals(listOf(67, 1), page.sittings)
+        assertEquals(VotingSummaryDto(10, 67, 63, 3, voting.votedAt, VotingKindDto.ELECTRONIC, voting.title, voting.topic, voting.description, voting.result, 23, false), page.items.first())
+        assertEquals(page.items.sortedByDescending { it.votedAt }, page.items)
+        suspend fun count(query: String) = Json.decodeFromString<VotingPage>(client.get("/api/votings/10?$query").bodyAsText()).total
+        assertEquals(listOf(1L, 3L, 1L, 0L), listOf(count("sitting=1"), count("sitting=67"), count("q=MARSZAŁKA"), count("legislative=true")))
 
         val onList = Json.decodeFromString<VotingDetail>(client.get("/api/votings/10/1/1").bodyAsText())
         assertEquals(VotingKindDto.ON_LIST, onList.kind)
         assertEquals(459, onList.clubs.sumOf { it.onList })
+        assertEquals(listOf(VotingOptionDto(1, "HOŁOWNIA SZYMON", 265), VotingOptionDto(2, "WITEK ELŻBIETA", 193)), onList.options)
 
         val missing = client.get("/api/votings/10/67/999")
         assertEquals(HttpStatusCode.NotFound, missing.status)
@@ -99,6 +116,11 @@ class MpImportApiTest {
         assertEquals(true, voting.legislative)
         assertEquals(listOf("3136"), voting.processes.map { it.number })
         assertEquals(false, Json.decodeFromString<VotingDetail>(client.get("/api/votings/10/67/1").bodyAsText()).legislative)
+        val legislative = Json.decodeFromString<VotingPage>(client.get("/api/votings/10?legislative=true").bodyAsText())
+        // 67/50 is the final vote on print 3137
+        assertEquals(listOf(67 to 63, 67 to 50), legislative.items.map { it.sitting to it.number })
+        assertTrue(legislative.items.all { it.legislative })
+        assertEquals(2, Json.decodeFromString<VotingPage>(client.get("/api/votings/10?legislative=false").bodyAsText()).total)
 
         val response = client.get("/api/processes/10/3416")
         Contract.assertResponseMatches(client, "GET", "/api/processes/{term}/{number}", response)

@@ -4,14 +4,15 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { SourceInfo } from '../../../shared/source-info/source-info';
 import { Table } from '../../../shared/table/table';
-import { useVotingBreakdown } from './voting-breakdown.hook';
-import { CLUB_COLUMNS, clubRows, VOTE_COLUMNS, voteRows, votingApiUrl } from './voting-breakdown.utils';
+import { useVoting } from '../../../shared/voting/voting.hook';
+import { CLUB_COLUMNS, clubRows, VOTE_COLUMNS, voteRows, votingApiUrl, votingPath } from '../../../shared/voting/voting.utils';
+import { Link } from '@astryxdesign/core/Link';
 import type { VotingBreakdownProps } from './voting-breakdown.props';
 import './voting-breakdown.css';
 
 /** Wynik głosowania według klubów i rozwijana lista imienna. */
 export function VotingBreakdown({ votingKey }: VotingBreakdownProps) {
-  const voting = useVotingBreakdown(votingKey);
+  const voting = useVoting(votingKey);
   const source = (
     <SourceInfo
       dataset="votings"
@@ -58,6 +59,9 @@ export function VotingBreakdown({ votingKey }: VotingBreakdownProps) {
       <Collapsible trigger={`Głosy imienne (${data.votes.length} posłów)`} defaultIsOpen={false}>
         <Table label="Głosy imienne" rows={voteRows(data)} columns={VOTE_COLUMNS} />
       </Collapsible>
+      <Link href={votingPath(votingKey.sitting, votingKey.number)}>
+        Szczegóły głosowania: układ sali, głosy inne niż większość klubu, filtry
+      </Link>
       {source}
     </div>
   );

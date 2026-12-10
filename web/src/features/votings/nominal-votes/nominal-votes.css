@@ -1,0 +1,27 @@
+.nominal-votes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--spacing-3);
+}
+
+:where(.nominal-votes > *) {
+  margin: 0;
+}
+
+.nominal-votes > .table-frame {
+  justify-self: stretch;
+}
+
+.nominal-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--spacing-3) var(--spacing-4);
+  justify-self: stretch;
+}
+
+.nominal-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-3);
+}

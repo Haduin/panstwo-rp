@@ -18,7 +18,7 @@ import { ThemeToggle } from '../theme-toggle/theme-toggle';
 import { useAppLayout } from './app-layout.hook';
 
 export function AppLayout() {
-  const { pathname, inLaws, themeMode, isDark, setDark } = useAppLayout();
+  const { pathname, inLaws, inVotings, themeMode, isDark, setDark } = useAppLayout();
 
   return (
     <Theme theme={panstwoRpTheme} mode={themeMode}>
@@ -38,6 +38,7 @@ export function AppLayout() {
                   endContent={<ThemeToggle isDark={isDark} onChange={setDark} />}
                 >
                   <TopNavItem label="Ustawy" href="/" isSelected={inLaws} />
+                  <TopNavItem label="Głosowania" href="/glosowania" isSelected={inVotings} />
                   <TopNavItem label={`Budżet ${POC_YEAR}`} href="/budzet" isSelected={pathname === '/budzet'} />
                   <TopNavItem label="Skąd dane" href="/zrodla" isSelected={pathname === '/zrodla'} />
                 </TopNav>

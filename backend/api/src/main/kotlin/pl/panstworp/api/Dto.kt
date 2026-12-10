@@ -15,6 +15,15 @@ import pl.panstworp.domain.Stage
 import pl.panstworp.domain.lawLabel
 import pl.panstworp.domain.Voting
 import pl.panstworp.domain.byClub
+import pl.panstworp.domain.offClubVotes
+import pl.panstworp.domain.VotingRecord
+import pl.panstworp.domain.Vote
+import pl.panstworp.persistence.VotingSummary
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import pl.panstworp.domain.finalVoting
 import pl.panstworp.persistence.StoredVoting
 import pl.panstworp.persistence.MonthlyTotal
@@ -134,6 +143,24 @@ data class ClubResultDto(
 @Serializable
 data class MpVoteDto(val mpId: Int, val name: String, @EncodeDefault(NEVER) val club: String? = null, val vote: VoteDto)
 
+/**
+ * Wymagana większość z API Sejmu: zwykła, bezwzględna, większość ustawowej liczby posłów, bezwzględna większość
+ * ustawowej liczby posłów, 3/5 głosów; `other`: rodzaj spoza tej listy.
+ */
+@Serializable
+enum class VotingMajorityDto {
+    @SerialName("simple") SIMPLE_MAJORITY, @SerialName("absolute") ABSOLUTE_MAJORITY, @SerialName("statutory") STATUTORY_MAJORITY,
+    @SerialName("absolute_statutory") ABSOLUTE_STATUTORY_MAJORITY, @SerialName("three_fifths") MAJORITY_THREE_FIFTHS, @SerialName("other") OTHER,
+}
+
+/** Opcja głosowania na listę (np. kandydat na Marszałka) z liczbą głosów za nią. */
+@Serializable
+data class VotingOptionDto(val index: Int, val option: String, val votes: Int)
+
+/** Głos posła inny niż głos większości obecnych członków jego klubu (`clubVote`) w tym głosowaniu. */
+@Serializable
+data class OffClubVoteDto(val mpId: Int, val name: String, val club: String, val vote: VoteDto, val clubVote: VoteDto)
+
 /** Proces legislacyjny, do którego etapu prowadzi głosowanie. */
 @Serializable
 data class VotingProcessDto(val number: String, val title: String)
@@ -156,11 +183,39 @@ data class VotingDetail(
     val result: VotingDto,
     val notParticipating: Int,
     val totalVoted: Int,
+    @EncodeDefault(NEVER) val majority: VotingMajorityDto? = null,
+    /** próg z API Sejmu (`majorityVotes`): liczba głosów wymagana przy tej większości */
+    @EncodeDefault(NEVER) val majorityVotes: Int? = null,
+    /** wyniki opcji głosowania na listę; puste dla zwykłego głosowania */
+    val options: List<VotingOptionDto>,
     val legislative: Boolean,
     val processes: List<VotingProcessDto>,
     val clubs: List<ClubResultDto>,
+    /** głosy inne niż większość klubu, alfabetycznie; reguła w `VotingRecord.offClubVotes` */
+    val offClub: List<OffClubVoteDto>,
     val votes: List<MpVoteDto>,
 )
+
+/** Głosowanie na liście głosowań kadencji, bez głosów imiennych. */
+@Serializable
+data class VotingSummaryDto(
+    val term: Int,
+    val sitting: Int,
+    val number: Int,
+    val sittingDay: Int,
+    val votedAt: String,
+    val kind: VotingKindDto,
+    val title: String,
+    @EncodeDefault(NEVER) val topic: String? = null,
+    @EncodeDefault(NEVER) val description: String? = null,
+    val result: VotingDto,
+    val notParticipating: Int,
+    val legislative: Boolean,
+)
+
+/** Strona listy głosowań; `sittings`: numery wszystkich posiedzeń kadencji z głosowaniami, od najnowszego (do filtra). */
+@Serializable
+data class VotingPage(val items: List<VotingSummaryDto>, val total: Long, val page: Int, val pageSize: Int, val sittings: List<Int>)
 
 /**
  * Akt prawny z ELI: adres ELI, tytuł, publikacja (np. „Dz.U. 2026 poz. 1540”), status w ELI, daty ogłoszenia i wejścia
@@ -290,20 +345,49 @@ fun StoredVoting.toDto(): VotingDetail = VotingDetail(
     number = record.number,
     sittingDay = record.sittingDay,
     votedAt = record.votedAt.toString(),
-    kind = VotingKindDto.entries.find { it.name == record.kind } ?: VotingKindDto.OTHER,
+    kind = record.kindDto(),
     title = record.title,
     topic = record.topic,
     description = record.description,
     result = record.result.toDto(),
     notParticipating = record.notParticipating,
     totalVoted = record.totalVoted,
+    majority = record.majorityType?.let { m -> VotingMajorityDto.entries.find { it.name == m } ?: VotingMajorityDto.OTHER },
+    majorityVotes = record.majorityVotes,
+    options = record.options?.let { options ->
+        (Json.parseToJsonElement(options) as? JsonArray).orEmpty().map {
+            val o = it.jsonObject
+            VotingOptionDto(o.getValue("optionIndex").jsonPrimitive.int, o.getValue("option").jsonPrimitive.content, o.getValue("votes").jsonPrimitive.int)
+        }
+    }.orEmpty(),
     legislative = processes.isNotEmpty(),
     processes = processes.map { VotingProcessDto(it.number, it.title) },
     clubs = record.byClub().map { ClubResultDto(it.club, it.yes, it.no, it.abstain, it.absent, it.other) },
-    votes = record.votes.map { v ->
-        val vote = if (v.vote == "VOTE_VALID") VoteDto.ON_LIST else VoteDto.entries.find { it.name == v.vote } ?: VoteDto.OTHER
-        MpVoteDto(v.mpId, names[v.mpId] ?: "poseł nr ${v.mpId}", v.club, vote)
+    offClub = record.offClubVotes().map {
+        OffClubVoteDto(it.vote.mpId, name(it.vote.mpId), it.vote.club!!, voteDto(it.vote.vote), voteDto(it.clubVote))
     }.sortedBy { it.name },
+    votes = record.votes.map { v -> MpVoteDto(v.mpId, name(v.mpId), v.club, voteDto(v.vote)) }.sortedBy { it.name },
+)
+
+private fun StoredVoting.name(mpId: Int) = names[mpId] ?: "poseł nr $mpId"
+
+private fun voteDto(vote: String) = if (vote == "VOTE_VALID") VoteDto.ON_LIST else VoteDto.entries.find { it.name == vote } ?: VoteDto.OTHER
+
+private fun VotingRecord.kindDto() = VotingKindDto.entries.find { it.name == kind } ?: VotingKindDto.OTHER
+
+fun VotingSummary.toDto() = VotingSummaryDto(
+    term = record.term,
+    sitting = record.sitting,
+    number = record.number,
+    sittingDay = record.sittingDay,
+    votedAt = record.votedAt.toString(),
+    kind = record.kindDto(),
+    title = record.title,
+    topic = record.topic,
+    description = record.description,
+    result = record.result.toDto(),
+    notParticipating = record.notParticipating,
+    legislative = legislative,
 )
 
 fun StoredProcessDetail.toDto(today: LocalDate): ProcessDetail {

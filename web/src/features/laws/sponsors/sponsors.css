@@ -1,0 +1,15 @@
+.sponsors {
+  display: grid;
+  gap: var(--spacing-2);
+}
+
+:where(.sponsors > *) {
+  margin: 0;
+}
+
+.sponsors-list {
+  columns: 16rem;
+  column-gap: var(--spacing-6);
+  margin: 0;
+  padding-inline-start: var(--spacing-5);
+}

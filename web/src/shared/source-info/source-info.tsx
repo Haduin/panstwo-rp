@@ -9,7 +9,7 @@ import type { SourceInfoProps } from './source-info.props';
 import './source-info.css';
 
 /** Przycisk „Źródło danych” pod sekcją; otwiera opis zbioru z linkami do zasobu i datą pobrania. */
-export function SourceInfo({ dataset, links, fetchedAt }: SourceInfoProps) {
+export function SourceInfo({ dataset, links, fetchedAt, trigger = 'Źródło danych' }: SourceInfoProps) {
   const { setOpen, fetched, label } = useSourceInfo(dataset, fetchedAt);
   const set = DATASETS[dataset];
   const source = SOURCES[set.source];
@@ -47,7 +47,7 @@ export function SourceInfo({ dataset, links, fetchedAt }: SourceInfoProps) {
         }
       >
         <Button
-          label="Źródło danych"
+          label={trigger}
           variant="ghost"
           size="lg"
           icon={<Icon icon="info" size="sm" />}

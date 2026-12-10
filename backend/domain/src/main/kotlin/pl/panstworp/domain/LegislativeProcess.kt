@@ -23,6 +23,12 @@ enum class Proposer {
 /** Wynik głosowania: za, przeciw, wstrzymujący się. */
 data class Voting(val yes: Int, val no: Int, val abstain: Int)
 
+/** Klucz głosowania Sejmu: posiedzenie i numer głosowania na nim (`/votings/{sitting}/{number}`). */
+data class VotingKey(val sitting: Int, val number: Int)
+
+/** Poseł sprawozdawca komisji; [mpId] to ID z `/MP` tej samej kadencji. */
+data class Rapporteur(val mpId: Int, val name: String)
+
 /** Etap procesu legislacyjnego; etapy tworzą drzewo (np. głosowanie wewnątrz czytania). */
 data class Stage(
     val date: LocalDate?,
@@ -32,6 +38,8 @@ data class Stage(
     val printNumber: String? = null,
     val voting: Voting? = null,
     val children: List<Stage> = emptyList(),
+    val votingKey: VotingKey? = null,
+    val rapporteur: Rapporteur? = null,
 )
 
 fun List<Stage>.flatten(): List<Stage> = flatMap { listOf(it) + it.children.flatten() }

@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.koin.ktor.ext.inject
 import pl.panstworp.domain.ProjectStatus
 import pl.panstworp.persistence.ImportRuns
+import pl.panstworp.persistence.Parliament
 import pl.panstworp.persistence.Processes
 import pl.panstworp.persistence.RawResponses
 import java.net.InetAddress
@@ -83,6 +84,38 @@ fun Route.processRoutes() {
     }
 }
 
+fun Route.votingRoutes() {
+    val parliament by inject<Parliament>()
+
+    get("/api/votings/{term}/{sitting}/{number}", {
+        operationId = "getVoting"
+        tags = listOf("votings")
+        summary = "Głosowanie Sejmu z głosami imiennymi i wynikiem według klubów"
+        request {
+            pathParameter<Int>("term") { description = "Kadencja Sejmu" }
+            pathParameter<Int>("sitting") { description = "Numer posiedzenia" }
+            pathParameter<Int>("number") { description = "Numer głosowania na posiedzeniu" }
+        }
+        response {
+            code(HttpStatusCode.OK) {
+                description = "Głosowanie; kluby od najliczniejszego, głosy imienne alfabetycznie."
+                body<VotingDetail> { example("druk 3136, III czytanie") { value = EXAMPLE_VOTING } }
+            }
+            code(HttpStatusCode.NotFound) { description = "Nie ma takiego głosowania (albo import posłów go jeszcze nie pobrał)."; body<Problem>() }
+        }
+    }) {
+        val p = call.parameters
+        val term = p["term"]?.toIntOrNull()
+        val sitting = p["sitting"]?.toIntOrNull()
+        val number = p["number"]?.toIntOrNull()
+        val voting = if (term != null && sitting != null && number != null) withContext(Dispatchers.IO) { parliament.voting(term, sitting, number) } else null
+        if (voting == null) {
+            return@get call.respond(HttpStatusCode.NotFound, Problem("Nie ma głosowania nr ${p["number"]} z posiedzenia ${p["sitting"]} w kadencji ${p["term"]}."))
+        }
+        call.respond(voting.toDto())
+    }
+}
+
 /** Wartość parametru w zapisie z kontraktu (`@SerialName`) albo null. */
 private inline fun <reified E : Enum<E>> decodeEnum(value: String): E? =
     runCatching { Json.decodeFromString<E>(JsonPrimitive(value).toString()) }.getOrNull()
@@ -132,10 +165,10 @@ fun Route.importRoutes() {
         summary = "Uruchamia import w tle (tylko z localhost): jedno źródło albo pełny, przyrostowo; albo samo przeliczenie z surowych kopii"
         request {
             queryParameter<ImportSourceDto>("source") {
-                description = "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)"
+                description = "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)"
                 required = true
             }
-            queryParameter<Int>("term") { description = "Kadencja Sejmu (domyślnie $DEFAULT_TERM; sejm, eli, all)"; required = false }
+            queryParameter<Int>("term") { description = "Kadencja Sejmu (domyślnie $DEFAULT_TERM; sejm, mps, eli, all)"; required = false }
             queryParameter<Int>("year") { description = "Rok aktywności procesu albo rok budżetu (domyślnie bieżący)"; required = false }
             queryParameter<Boolean>("rederive") {
                 description = "true: bez zapytań do źródeł, tylko ponowne wyprowadzenie danych z zapisanych surowych odpowiedzi (tryb przebiegu `rederive`)"
@@ -157,7 +190,7 @@ fun Route.importRoutes() {
         }
         val params = call.request.queryParameters
         val source = params["source"]?.let { v -> decodeEnum<ImportSourceDto>(v) }
-            ?: return@post call.respond(HttpStatusCode.BadRequest, Problem("Nieznane źródło: ${params["source"]}. Dostępne: sejm, eli, budget, all."))
+            ?: return@post call.respond(HttpStatusCode.BadRequest, Problem("Nieznane źródło: ${params["source"]}. Dostępne: sejm, mps, eli, budget, all."))
         val term = params["term"]?.toIntOrNull() ?: DEFAULT_TERM
         val year = params["year"]?.toIntOrNull() ?: LocalDate.now(clock).year
         val mode = if (params["rederive"] == "true") "rederive" else "manual"
@@ -191,9 +224,9 @@ private val EXAMPLE_DETAIL = ProcessDetail(
     stages = listOf(
         StageDto("2026-09-24", "Start", "Projekt wpłynął do Sejmu", null, "3136", null, emptyList()),
         StageDto("2026-10-21", "CommitteeWork", "Praca w komisjach po I czytaniu", null, null, null,
-            listOf(StageDto("2026-10-21", "CommitteeReport", "Sprawozdanie komisji", null, "3250", null, emptyList()))),
+            listOf(StageDto("2026-10-21", "CommitteeReport", "Sprawozdanie komisji", null, "3250", null, emptyList(), rapporteur = RapporteurDto(233, "Dorota Marek")))),
         StageDto("2026-10-22", "SejmReading", "III czytanie na posiedzeniu Sejmu", "uchwalono", null, null,
-            listOf(StageDto("2026-10-22", "Voting", "Głosowanie", null, null, VotingDto(377, 59, 1), emptyList()))),
+            listOf(StageDto("2026-10-22", "Voting", "Głosowanie", null, null, VotingDto(377, 59, 1), emptyList(), VotingKeyDto(67, 63)))),
         StageDto("2026-11-18", "PresidentSignature", "Prezydent podpisał ustawę", null, null, null, emptyList()),
         StageDto(null, "End", "Uchwalono", null, null, null, emptyList()),
     ),
@@ -225,6 +258,25 @@ private val EXAMPLE_DETAIL = ProcessDetail(
         ),
         rawText = "6. Wpływ na sektor finansów publicznych\n…\nŹródła finansowania  Środki w szacunkowej wysokości 1,4 mld zł…",
     ),
+    sponsors = emptyList(),
+)
+
+private val EXAMPLE_VOTING = VotingDetail(
+    term = 10,
+    sitting = 67,
+    number = 63,
+    sittingDay = 3,
+    votedAt = "2026-10-22T15:55:12Z",
+    kind = VotingKindDto.ELECTRONIC,
+    title = "Pkt. 21 Sprawozdanie Komisji o rządowym projekcie ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (druki nr 3136, 3250 i 3250-A)",
+    topic = "głosowanie nad całością projektu.",
+    result = VotingDto(377, 59, 1),
+    notParticipating = 23,
+    totalVoted = 437,
+    legislative = true,
+    processes = listOf(VotingProcessDto("3136", EXAMPLE_PROCESS.title)),
+    clubs = listOf(ClubResultDto("KO", 148, 1, 0, 7, 0)),
+    votes = listOf(MpVoteDto(1, "Andrzej Adamczyk", "PiS", VoteDto.YES), MpVoteDto(233, "Dorota Marek", "KO", VoteDto.YES)),
 )
 
 private val EXAMPLE_RUN = ImportRun(

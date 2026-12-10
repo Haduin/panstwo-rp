@@ -1,0 +1,765 @@
+{
+  "process": {
+    "term": 10,
+    "number": "611",
+    "title": "Poselski projekt ustawy o zmianie ustawy - Kodeks karny",
+    "proposer": "deputies",
+    "kind": "project",
+    "status": "vetoed",
+    "receivedOn": "2024-07-26",
+    "passedOn": "2026-10-20",
+    "signedOn": null,
+    "fetchedAt": "2026-12-10T11:57:06.854866Z"
+  },
+  "finalVoting": {
+    "yes": 217,
+    "no": 213,
+    "abstain": 3
+  },
+  "stages": [
+    {
+      "date": "2024-07-26",
+      "type": "Start",
+      "name": "Projekt wpłynął do Sejmu",
+      "decision": null,
+      "printNumber": "611",
+      "children": []
+    },
+    {
+      "date": "2024-08-26",
+      "type": "ReadingReferral",
+      "name": "Skierowano do I czytania na posiedzeniu Sejmu",
+      "decision": null,
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2024-08-26",
+          "type": "Referral",
+          "name": "Skierowanie",
+          "decision": null,
+          "printNumber": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "date": "2024-11-08",
+      "type": "SejmReading",
+      "name": "I czytanie na posiedzeniu Sejmu",
+      "decision": null,
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2024-11-08",
+          "type": "Referral",
+          "name": "Skierowanie",
+          "decision": null,
+          "printNumber": null,
+          "children": []
+        },
+        {
+          "date": "2024-11-08",
+          "type": "Voting",
+          "name": "Głosowanie",
+          "decision": null,
+          "printNumber": null,
+          "voting": {
+            "yes": 216,
+            "no": 232,
+            "abstain": 4
+          },
+          "children": [],
+          "votingKey": {
+            "sitting": 21,
+            "number": 38
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-10-08",
+      "type": "CommitteeWork",
+      "name": "Praca w komisjach po I czytaniu",
+      "decision": null,
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2026-10-08",
+          "type": "CommitteeReport",
+          "name": "Sprawozdanie komisji",
+          "decision": null,
+          "printNumber": "3202",
+          "children": [],
+          "rapporteur": {
+            "mpId": 460,
+            "name": "Anna Maria Żukowska"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-10-20",
+      "type": "SejmReading",
+      "name": "II czytanie na posiedzeniu Sejmu",
+      "decision": "skierowano ponownie do komisji w celu przedstawienia sprawozdania",
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2026-10-20",
+          "type": "Referral",
+          "name": "Skierowanie",
+          "decision": null,
+          "printNumber": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "date": "2026-10-20",
+      "type": "CommitteeWork",
+      "name": "Praca w komisjach po II czytaniu",
+      "decision": null,
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2026-10-20",
+          "type": "CommitteeReport",
+          "name": "Sprawozdanie komisji",
+          "decision": null,
+          "printNumber": "3202-A",
+          "children": [],
+          "rapporteur": {
+            "mpId": 460,
+            "name": "Anna Maria Żukowska"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-10-20",
+      "type": "SejmReading",
+      "name": "III czytanie na posiedzeniu Sejmu",
+      "decision": "uchwalono",
+      "printNumber": null,
+      "children": [
+        {
+          "date": "2026-10-20",
+          "type": "Voting",
+          "name": "Głosowanie",
+          "decision": null,
+          "printNumber": null,
+          "voting": {
+            "yes": 217,
+            "no": 213,
+            "abstain": 3
+          },
+          "children": [],
+          "votingKey": {
+            "sitting": 67,
+            "number": 4
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-11-06",
+      "type": "SenatePosition",
+      "name": "Stanowisko Senatu",
+      "decision": null,
+      "printNumber": null,
+      "children": []
+    },
+    {
+      "date": "2026-11-09",
+      "type": "ToPresident",
+      "name": "Ustawę przekazano Prezydentowi do podpisu",
+      "decision": null,
+      "printNumber": null,
+      "children": []
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Veto",
+      "name": "Wniosek Prezydenta (weto)",
+      "decision": null,
+      "printNumber": "3420",
+      "children": [
+        {
+          "date": "2026-12-01",
+          "type": "Referral",
+          "name": "Skierowanie",
+          "decision": null,
+          "printNumber": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "date": null,
+      "type": "End",
+      "name": "Uchwalono",
+      "decision": null,
+      "printNumber": null,
+      "children": []
+    }
+  ],
+  "amendedActs": [],
+  "citedActs": [],
+  "osr": {
+    "status": "not_government",
+    "years": [],
+    "rows": [],
+    "rawText": null
+  },
+  "sponsors": [
+    {
+      "name": "Piotr Adamowicz",
+      "mpId": 2,
+      "representative": false
+    },
+    {
+      "name": "Sylwia Bielawska",
+      "mpId": 17,
+      "representative": false
+    },
+    {
+      "name": "Paweł Bliźniuk",
+      "mpId": 19,
+      "representative": false
+    },
+    {
+      "name": "Krzysztof Bojarski",
+      "mpId": 26,
+      "representative": false
+    },
+    {
+      "name": "Piotr Borys",
+      "mpId": 29,
+      "representative": false
+    },
+    {
+      "name": "Marcin Bosacki",
+      "mpId": 31,
+      "representative": false
+    },
+    {
+      "name": "Elżbieta Burkiewicz",
+      "mpId": 39,
+      "representative": false
+    },
+    {
+      "name": "Alicja Chybicka",
+      "mpId": 47,
+      "representative": false
+    },
+    {
+      "name": "Włodzimierz Czarzasty",
+      "mpId": 58,
+      "representative": false
+    },
+    {
+      "name": "Jacek Czerniak",
+      "mpId": 59,
+      "representative": false
+    },
+    {
+      "name": "Agnieszka Dziemianowicz-Bąk",
+      "mpId": 76,
+      "representative": false
+    },
+    {
+      "name": "Konrad Frysztak",
+      "mpId": 83,
+      "representative": false
+    },
+    {
+      "name": "Aleksandra Gajewska",
+      "mpId": 86,
+      "representative": false
+    },
+    {
+      "name": "Elżbieta Gapińska",
+      "mpId": 88,
+      "representative": false
+    },
+    {
+      "name": "Krzysztof Gawkowski",
+      "mpId": 90,
+      "representative": false
+    },
+    {
+      "name": "Włodzisław Giziński",
+      "mpId": 98,
+      "representative": false
+    },
+    {
+      "name": "Piotr Głowski",
+      "mpId": 102,
+      "representative": false
+    },
+    {
+      "name": "Stanisław Gorczyca",
+      "mpId": 108,
+      "representative": false
+    },
+    {
+      "name": "Daria Gosek-Popiołek",
+      "mpId": 110,
+      "representative": false
+    },
+    {
+      "name": "Małgorzata Gromadzka",
+      "mpId": 118,
+      "representative": false
+    },
+    {
+      "name": "Barbara Grygorcewicz",
+      "mpId": 469,
+      "representative": false
+    },
+    {
+      "name": "Krzysztof Habura",
+      "mpId": 125,
+      "representative": false
+    },
+    {
+      "name": "Agnieszka Hanajczyk",
+      "mpId": 126,
+      "representative": false
+    },
+    {
+      "name": "Iwona Hartwich",
+      "mpId": 127,
+      "representative": false
+    },
+    {
+      "name": "Klaudia Jachira",
+      "mpId": 138,
+      "representative": false
+    },
+    {
+      "name": "Maria Małgorzata Janyska",
+      "mpId": 140,
+      "representative": false
+    },
+    {
+      "name": "Michał Jaros",
+      "mpId": 141,
+      "representative": false
+    },
+    {
+      "name": "Patryk Jaskulski",
+      "mpId": 142,
+      "representative": false
+    },
+    {
+      "name": "Dominik Jaśkowiec",
+      "mpId": 465,
+      "representative": false
+    },
+    {
+      "name": "Danuta Jazłowiecka",
+      "mpId": 143,
+      "representative": false
+    },
+    {
+      "name": "Marcin Józefaciuk",
+      "mpId": 145,
+      "representative": false
+    },
+    {
+      "name": "Jacek Karnowski",
+      "mpId": 156,
+      "representative": false
+    },
+    {
+      "name": "Iwona Karolewska",
+      "mpId": 157,
+      "representative": false
+    },
+    {
+      "name": "Rafał Kasprzyk",
+      "mpId": 158,
+      "representative": false
+    },
+    {
+      "name": "Katarzyna Kierzek-Koperska",
+      "mpId": 161,
+      "representative": false
+    },
+    {
+      "name": "Agnieszka Maria Kłopotek",
+      "mpId": 164,
+      "representative": false
+    },
+    {
+      "name": "Ewa Kołodziej",
+      "mpId": 168,
+      "representative": false
+    },
+    {
+      "name": "Magdalena Małgorzata Kołodziejczak",
+      "mpId": 169,
+      "representative": false
+    },
+    {
+      "name": "Maciej Konieczny",
+      "mpId": 172,
+      "representative": false
+    },
+    {
+      "name": "Urszula Koszutska",
+      "mpId": 471,
+      "representative": false
+    },
+    {
+      "name": "Aleksandra Kot",
+      "mpId": 491,
+      "representative": false
+    },
+    {
+      "name": "Katarzyna Kotula",
+      "mpId": 177,
+      "representative": false
+    },
+    {
+      "name": "Piotr Kowal",
+      "mpId": 472,
+      "representative": false
+    },
+    {
+      "name": "Iwona Maria Kozłowska",
+      "mpId": 182,
+      "representative": false
+    },
+    {
+      "name": "Michał Krawczyk",
+      "mpId": 187,
+      "representative": false
+    },
+    {
+      "name": "Wojciech Król",
+      "mpId": 190,
+      "representative": false
+    },
+    {
+      "name": "Katarzyna Królak",
+      "mpId": 475,
+      "representative": false
+    },
+    {
+      "name": "Marek Krząkała",
+      "mpId": 194,
+      "representative": false
+    },
+    {
+      "name": "Adam Krzemiński",
+      "mpId": 195,
+      "representative": false
+    },
+    {
+      "name": "Anita Kucharska-Dziedzic",
+      "mpId": 198,
+      "representative": false
+    },
+    {
+      "name": "Marcin Kulasek",
+      "mpId": 201,
+      "representative": false
+    },
+    {
+      "name": "Aleksandra Leo",
+      "mpId": 211,
+      "representative": false
+    },
+    {
+      "name": "Bożena Lisowska",
+      "mpId": 489,
+      "representative": false
+    },
+    {
+      "name": "Łukasz Litewka",
+      "mpId": 215,
+      "representative": false
+    },
+    {
+      "name": "Katarzyna Anna Lubnauer",
+      "mpId": 218,
+      "representative": false
+    },
+    {
+      "name": "Adam Luboński",
+      "mpId": 219,
+      "representative": false
+    },
+    {
+      "name": "Artur Jarosław Łącki",
+      "mpId": 220,
+      "representative": false
+    },
+    {
+      "name": "Alicja Łepkowska-Gołaś",
+      "mpId": 221,
+      "representative": false
+    },
+    {
+      "name": "Dorota Łoboda",
+      "mpId": 222,
+      "representative": true
+    },
+    {
+      "name": "Alicja Łuczak",
+      "mpId": 464,
+      "representative": false
+    },
+    {
+      "name": "Paweł Masełko",
+      "mpId": 466,
+      "representative": false
+    },
+    {
+      "name": "Katarzyna Matusik-Lipiec",
+      "mpId": 237,
+      "representative": false
+    },
+    {
+      "name": "Paulina Matysiak",
+      "mpId": 239,
+      "representative": false
+    },
+    {
+      "name": "Krzysztof Mieszkowski",
+      "mpId": 479,
+      "representative": false
+    },
+    {
+      "name": "Jacek Niedźwiedzki",
+      "mpId": 259,
+      "representative": false
+    },
+    {
+      "name": "Małgorzata Niemczyk",
+      "mpId": 260,
+      "representative": false
+    },
+    {
+      "name": "Jolanta Niezgodzka",
+      "mpId": 261,
+      "representative": false
+    },
+    {
+      "name": "Barbara Nowacka",
+      "mpId": 263,
+      "representative": false
+    },
+    {
+      "name": "Tomasz Piotr Nowak",
+      "mpId": 265,
+      "representative": false
+    },
+    {
+      "name": "Wanda Nowicka",
+      "mpId": 266,
+      "representative": false
+    },
+    {
+      "name": "Barbara Oliwiecka",
+      "mpId": 272,
+      "representative": false
+    },
+    {
+      "name": "Dorota Olko",
+      "mpId": 273,
+      "representative": false
+    },
+    {
+      "name": "Katarzyna Osos",
+      "mpId": 277,
+      "representative": false
+    },
+    {
+      "name": "Paweł Papke",
+      "mpId": 281,
+      "representative": false
+    },
+    {
+      "name": "Karolina Pawliczak",
+      "mpId": 284,
+      "representative": false
+    },
+    {
+      "name": "Małgorzata Pępek",
+      "mpId": 287,
+      "representative": false
+    },
+    {
+      "name": "Katarzyna Maria Piekarska",
+      "mpId": 291,
+      "representative": false
+    },
+    {
+      "name": "Lucjan Marek Pietrzczyk",
+      "mpId": 293,
+      "representative": false
+    },
+    {
+      "name": "Mariusz Popielarz",
+      "mpId": 482,
+      "representative": false
+    },
+    {
+      "name": "Magdalena Roguska",
+      "mpId": 483,
+      "representative": false
+    },
+    {
+      "name": "Monika Rosa",
+      "mpId": 313,
+      "representative": false
+    },
+    {
+      "name": "Jakub Rutnicki",
+      "mpId": 317,
+      "representative": false
+    },
+    {
+      "name": "Marek Rząsa",
+      "mpId": 319,
+      "representative": false
+    },
+    {
+      "name": "Arkadiusz Sikora",
+      "mpId": 339,
+      "representative": false
+    },
+    {
+      "name": "Waldemar Sługocki",
+      "mpId": 344,
+      "representative": false
+    },
+    {
+      "name": "Katarzyna Stachowicz",
+      "mpId": 467,
+      "representative": false
+    },
+    {
+      "name": "Franciszek Sterczewski",
+      "mpId": 357,
+      "representative": false
+    },
+    {
+      "name": "Marta Stożek",
+      "mpId": 484,
+      "representative": false
+    },
+    {
+      "name": "Wiesław Szczepański",
+      "mpId": 364,
+      "representative": false
+    },
+    {
+      "name": "Andrzej Szejna",
+      "mpId": 369,
+      "representative": false
+    },
+    {
+      "name": "Krystyna Szumilas",
+      "mpId": 374,
+      "representative": false
+    },
+    {
+      "name": "Ewa Szymanowska",
+      "mpId": 376,
+      "representative": false
+    },
+    {
+      "name": "Łukasz Ściebiorowski",
+      "mpId": 379,
+      "representative": false
+    },
+    {
+      "name": "Apoloniusz Tajner",
+      "mpId": 385,
+      "representative": false
+    },
+    {
+      "name": "Tadeusz Tomaszewski",
+      "mpId": 389,
+      "representative": false
+    },
+    {
+      "name": "Małgorzata Tracz",
+      "mpId": 394,
+      "representative": false
+    },
+    {
+      "name": "Tomasz Trela",
+      "mpId": 395,
+      "representative": false
+    },
+    {
+      "name": "Katarzyna Ueberhan",
+      "mpId": 402,
+      "representative": false
+    },
+    {
+      "name": "Joanna Wicha",
+      "mpId": 417,
+      "representative": false
+    },
+    {
+      "name": "Dariusz Wieczorek",
+      "mpId": 419,
+      "representative": false
+    },
+    {
+      "name": "Monika Wielichowska",
+      "mpId": 421,
+      "representative": false
+    },
+    {
+      "name": "Aleksandra Karolina Wiśniewska",
+      "representative": false
+    },
+    {
+      "name": "Adrian Witczak",
+      "mpId": 426,
+      "representative": false
+    },
+    {
+      "name": "Przemysław Witek",
+      "mpId": 429,
+      "representative": false
+    },
+    {
+      "name": "Maciej Wróbel",
+      "mpId": 439,
+      "representative": false
+    },
+    {
+      "name": "Adrian Zandberg",
+      "mpId": 442,
+      "representative": false
+    },
+    {
+      "name": "Marcelina Zawisza",
+      "mpId": 445,
+      "representative": false
+    },
+    {
+      "name": "Witold Zembaczyński",
+      "mpId": 448,
+      "representative": false
+    },
+    {
+      "name": "Urszula Sara Zielińska",
+      "mpId": 451,
+      "representative": false
+    },
+    {
+      "name": "Anna Maria Żukowska",
+      "mpId": 460,
+      "representative": true
+    }
+  ]
+}

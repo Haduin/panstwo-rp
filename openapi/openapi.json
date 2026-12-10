@@ -265,7 +265,11 @@
                                                             "name": "Sprawozdanie komisji",
                                                             "decision": null,
                                                             "printNumber": "3250",
-                                                            "children": []
+                                                            "children": [],
+                                                            "rapporteur": {
+                                                                "mpId": 233,
+                                                                "name": "Dorota Marek"
+                                                            }
                                                         }
                                                     ]
                                                 },
@@ -287,7 +291,11 @@
                                                                 "no": 59,
                                                                 "abstain": 1
                                                             },
-                                                            "children": []
+                                                            "children": [],
+                                                            "votingKey": {
+                                                                "sitting": 67,
+                                                                "number": 63
+                                                            }
                                                         }
                                                     ]
                                                 },
@@ -405,7 +413,8 @@
                                                     }
                                                 ],
                                                 "rawText": "6. Wpływ na sektor finansów publicznych\n…\nŹródła finansowania  Środki w szacunkowej wysokości 1,4 mld zł…"
-                                            }
+                                            },
+                                            "sponsors": []
                                         }
                                     }
                                 }
@@ -781,7 +790,7 @@
                     {
                         "name": "source",
                         "in": "query",
-                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)",
+                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)",
                         "required": true,
                         "deprecated": false,
                         "explode": false,
@@ -792,7 +801,7 @@
                     {
                         "name": "term",
                         "in": "query",
-                        "description": "Kadencja Sejmu (domyślnie 10; sejm, eli, all)",
+                        "description": "Kadencja Sejmu (domyślnie 10; sejm, mps, eli, all)",
                         "required": false,
                         "deprecated": false,
                         "explode": false,
@@ -877,6 +886,133 @@
                     },
                     "409": {
                         "description": "Inny import już trwa.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/votings/{term}/{sitting}/{number}": {
+            "get": {
+                "tags": [
+                    "votings"
+                ],
+                "summary": "Głosowanie Sejmu z głosami imiennymi i wynikiem według klubów",
+                "operationId": "getVoting",
+                "parameters": [
+                    {
+                        "name": "term",
+                        "in": "path",
+                        "description": "Kadencja Sejmu",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "sitting",
+                        "in": "path",
+                        "description": "Numer posiedzenia",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "number",
+                        "in": "path",
+                        "description": "Numer głosowania na posiedzeniu",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Głosowanie; kluby od najliczniejszego, głosy imienne alfabetycznie.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VotingDetail"
+                                },
+                                "examples": {
+                                    "druk 3136, III czytanie": {
+                                        "value": {
+                                            "term": 10,
+                                            "sitting": 67,
+                                            "number": 63,
+                                            "sittingDay": 3,
+                                            "votedAt": "2026-10-22T15:55:12Z",
+                                            "kind": "electronic",
+                                            "title": "Pkt. 21 Sprawozdanie Komisji o rządowym projekcie ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (druki nr 3136, 3250 i 3250-A)",
+                                            "topic": "głosowanie nad całością projektu.",
+                                            "result": {
+                                                "yes": 377,
+                                                "no": 59,
+                                                "abstain": 1
+                                            },
+                                            "notParticipating": 23,
+                                            "totalVoted": 437,
+                                            "legislative": true,
+                                            "processes": [
+                                                {
+                                                    "number": "3136",
+                                                    "title": "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych"
+                                                }
+                                            ],
+                                            "clubs": [
+                                                {
+                                                    "club": "KO",
+                                                    "yes": 148,
+                                                    "no": 1,
+                                                    "abstain": 0,
+                                                    "absent": 7,
+                                                    "onList": 0
+                                                }
+                                            ],
+                                            "votes": [
+                                                {
+                                                    "mpId": 1,
+                                                    "name": "Andrzej Adamczyk",
+                                                    "club": "PiS",
+                                                    "vote": "yes"
+                                                },
+                                                {
+                                                    "mpId": 233,
+                                                    "name": "Dorota Marek",
+                                                    "club": "KO",
+                                                    "vote": "yes"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nie ma takiego głosowania (albo import posłów go jeszcze nie pobrał).",
                         "headers": {},
                         "content": {
                             "application/json": {
@@ -1178,6 +1314,51 @@
                         "items": {
                             "$ref": "#/components/schemas/StageDto"
                         }
+                    },
+                    "votingKey": {
+                        "$ref": "#/components/schemas/VotingKeyDto"
+                    },
+                    "rapporteur": {
+                        "$ref": "#/components/schemas/RapporteurDto"
+                    }
+                }
+            },
+            "VotingKeyDto": {
+                "title": "VotingKeyDto",
+                "required": [
+                    "number",
+                    "sitting"
+                ],
+                "type": "object",
+                "properties": {
+                    "sitting": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "number": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "RapporteurDto": {
+                "title": "RapporteurDto",
+                "required": [
+                    "mpId",
+                    "name"
+                ],
+                "type": "object",
+                "properties": {
+                    "mpId": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
                     }
                 }
             },
@@ -1340,6 +1521,30 @@
                     "balance"
                 ]
             },
+            "SponsorDto": {
+                "title": "SponsorDto",
+                "required": [
+                    "name",
+                    "representative"
+                ],
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "mpId": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32",
+                        "nullable": true
+                    },
+                    "representative": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    }
+                }
+            },
             "ProcessDetail": {
                 "title": "ProcessDetail",
                 "required": [
@@ -1347,6 +1552,7 @@
                     "citedActs",
                     "osr",
                     "process",
+                    "sponsors",
                     "stages"
                 ],
                 "type": "object",
@@ -1386,6 +1592,13 @@
                     },
                     "osr": {
                         "$ref": "#/components/schemas/OsrDto"
+                    },
+                    "sponsors": {
+                        "title": "ArrayList<SponsorDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SponsorDto"
+                        }
                     }
                 }
             },
@@ -1660,10 +1873,223 @@
                 "type": "string",
                 "enum": [
                     "sejm",
+                    "mps",
                     "eli",
                     "budget",
                     "all"
                 ]
+            },
+            "VotingKindDto": {
+                "title": "VotingKindDto",
+                "type": "string",
+                "enum": [
+                    "electronic",
+                    "traditional",
+                    "on_list",
+                    "other"
+                ]
+            },
+            "VotingProcessDto": {
+                "title": "VotingProcessDto",
+                "required": [
+                    "number",
+                    "title"
+                ],
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "title": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                }
+            },
+            "ClubResultDto": {
+                "title": "ClubResultDto",
+                "required": [
+                    "absent",
+                    "abstain",
+                    "no",
+                    "onList",
+                    "yes"
+                ],
+                "type": "object",
+                "properties": {
+                    "club": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "yes": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "no": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "abstain": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "absent": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "onList": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "MpVoteDto": {
+                "title": "MpVoteDto",
+                "required": [
+                    "mpId",
+                    "name",
+                    "vote"
+                ],
+                "type": "object",
+                "properties": {
+                    "mpId": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "club": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "vote": {
+                        "$ref": "#/components/schemas/VoteDto"
+                    }
+                }
+            },
+            "VoteDto": {
+                "title": "VoteDto",
+                "type": "string",
+                "enum": [
+                    "yes",
+                    "no",
+                    "abstain",
+                    "absent",
+                    "on_list",
+                    "other"
+                ]
+            },
+            "VotingDetail": {
+                "title": "VotingDetail",
+                "required": [
+                    "clubs",
+                    "kind",
+                    "legislative",
+                    "notParticipating",
+                    "number",
+                    "processes",
+                    "result",
+                    "sitting",
+                    "sittingDay",
+                    "term",
+                    "title",
+                    "totalVoted",
+                    "votedAt",
+                    "votes"
+                ],
+                "type": "object",
+                "properties": {
+                    "term": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sitting": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "number": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sittingDay": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "votedAt": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/VotingKindDto"
+                    },
+                    "title": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "topic": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/VotingDto"
+                    },
+                    "notParticipating": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalVoted": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "legislative": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    },
+                    "processes": {
+                        "title": "ArrayList<VotingProcessDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VotingProcessDto"
+                        }
+                    },
+                    "clubs": {
+                        "title": "ArrayList<ClubResultDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClubResultDto"
+                        }
+                    },
+                    "votes": {
+                        "title": "ArrayList<MpVoteDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MpVoteDto"
+                        }
+                    }
+                }
             },
             "SourceFetch": {
                 "title": "SourceFetch",

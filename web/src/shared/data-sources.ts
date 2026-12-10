@@ -64,6 +64,25 @@ export const DATASETS = {
     method:
       'Tabelę z pkt 6 „Wpływ na sektor finansów publicznych” odczytujemy z PDF druku rządowego projektu. Kwoty w mln zł, przepisane bez przeliczeń. To prognoza rządu, nie wykonanie.',
   },
+  votings: {
+    id: 'glosowania',
+    source: 'sejm',
+    title: 'Głosowania imienne i posłowie',
+    endpoints: [
+      'https://api.sejm.gov.pl/sejm/term{kadencja}/votings/{posiedzenie}/{nr głosowania}',
+      'https://api.sejm.gov.pl/sejm/term{kadencja}/MP',
+    ],
+    method:
+      'Wszystkie głosowania kadencji z głosem każdego posła. Klub to klub posła w dniu głosowania, a nie dzisiejszy. Głosowanie przy etapie ustawy łączymy po numerze posiedzenia i głosowania z przebiegu procesu.',
+  },
+  sponsors: {
+    id: 'wnioskodawcy',
+    source: 'sejm',
+    title: 'Wnioskodawcy projektów poselskich',
+    endpoints: ['https://api.sejm.gov.pl/sejm/term{kadencja}/prints/{nr druku}/{nr druku}.pdf'],
+    method:
+      'Podpisy „(-) Imię Nazwisko” i upoważnionego przedstawiciela odczytujemy z pisma przewodniego w PDF druku. Druk zeskanowany bez tekstu nie ma listy podpisów.',
+  },
   acts: {
     id: 'akty',
     source: 'eli',

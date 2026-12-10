@@ -39,6 +39,7 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
 
     companion object {
         private const val SEJM = "https://api.sejm.gov.pl/sejm/term10"
+        private const val SEJM9 = "https://api.sejm.gov.pl/sejm/term9"
         private const val ELI = "https://api.sejm.gov.pl/eli/acts"
         private const val TREZOR = "https://trezor-api.mf.gov.pl/api/v1"
         const val SEJM_LIST = "$SEJM/processes?documentType=projekt%20ustawy&limit=5000"
@@ -88,7 +89,9 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
 
         /** Lista: 24 (zmieniony w 2024), 232 (zmieniony w 2026, etapy tylko w 2025), 3136 i 3137 (ustawy), 3245 (u Prezydenta), 611 (weto), 223 (bez nagrania: HTTP 500), 258 (HTML zamiast JSON); ELI dla obu ustaw.
          * Druki projektów bez ELI: 3245 z tekstem w DOCX (przywołuje obwieszczenie DU/2026/1263 z tekstem jednolitym ustawy o VAT DU/2004/535) i 611 bez `-ustawa.docx`.
-         * PDF-y druków z OSR dla projektów rządowych: 3136, 3137, 3245. */
+         * PDF-y druków: z OSR dla projektów rządowych 3136, 3137, 3245; projekt poselski 611 (pierwsze dwie strony, z podpisami).
+         * Posłowie, kluby i komisje kadencji 10 w całości; głosowania przycięte do 1/1 (na listę: wybór Marszałka) i 67/1, 67/50, 67/63
+         * (głosowania nad całością 3137 i 3136), lista dni z liczbą głosowań dopasowaną do tej próbki. */
         fun sejm2026() = RecordedSourceClient(
             mapOf(SEJM_LIST to "sejm/processes-term10.json") +
                 listOf("232", "3136", "3137", "3245", "611").associate { "$SEJM/processes/$it" to "sejm/process-term10-$it.json" } +
@@ -99,7 +102,34 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
                 listOf("3245", "611").associate { "$SEJM/prints/$it" to "sejm/print-term10-$it.json" } +
                 ("$SEJM/prints/3245/3245-ustawa.docx" to "sejm/print-term10-3245-ustawa.docx") +
                 listOf("DU/2026/1263", "DU/2004/535").associate { "$ELI/$it" to "eli/act-${it.replace('/', '-')}.json" } +
-                listOf("3136", "3137", "3245").associate { "$SEJM/prints/$it/$it.pdf" to "sejm/print-term10-$it.pdf" },
+                listOf("3136", "3137", "3245", "611").associate { "$SEJM/prints/$it/$it.pdf" to "sejm/print-term10-$it.pdf" } +
+                mps(SEJM, 10, listOf("1/1", "67/1", "67/50", "67/63")),
         )
+
+        /** Kadencja 9: posłowie, kluby i komisje w całości, jedno głosowanie (1/1, wybór Marszałka, elektroniczne). */
+        fun sejmTerm9() = RecordedSourceClient(mps(SEJM9, 9, listOf("1/1")))
+
+        /**
+         * Projekty poselskie dopisane do listy procesów kadencji 10 (pierwsze strony druków z podpisami): 3416 i 2872,
+         * który ma PDF tylko pod nazwą z autopoprawką (bez nagrania `2872.pdf`).
+         */
+        const val MP_BILLS_LIST = "sejm/processes-term10-mp-bills.json"
+        val MP_BILLS = mapOf(
+            "$SEJM/processes/3416" to "sejm/process-term10-3416.json",
+            "$SEJM/prints/3416" to "sejm/print-term10-3416.json",
+            "$SEJM/prints/3416/3416.pdf" to "sejm/print-term10-3416.pdf",
+            "$SEJM/processes/2872" to "sejm/process-term10-2872.json",
+            "$SEJM/prints/2872" to "sejm/print-term10-2872.json",
+            "$SEJM/prints/2872/2872%20%28z%20autopoprawk%C4%85%29.pdf" to "sejm/print-term10-2872-autopoprawka.pdf",
+        )
+
+        private fun mps(api: String, term: Int, votings: List<String>): Map<String, String> =
+            mapOf(
+                "$api/MP" to "sejm/mps-term$term.json",
+                "$api/clubs" to "sejm/clubs-term$term.json",
+                "$api/committees" to "sejm/committees-term$term.json",
+                "$api/votings" to "sejm/votings-term$term.json",
+            ) + votings.map { it.substringBefore('/') }.distinct().associate { "$api/votings/$it" to "sejm/voting-sitting-term$term-$it.json" } +
+                votings.associate { "$api/votings/$it" to "sejm/voting-term$term-${it.replace('/', '-')}.json" }
     }
 }

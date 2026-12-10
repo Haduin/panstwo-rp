@@ -44,6 +44,36 @@ _Avoid_: akt zmieniany (dopóki nie potwierdzi tego ELI)
 Interpretacja procesu legislacyjnego wygenerowana przez model językowy na określonej wersji źródeł: co się zmienia, kogo dotyczy, jaki ma wpływ na finanse publiczne. Każda teza wskazuje przepis lub punkt OSR, na którym się opiera; kwoty pochodzą ze źródeł, nie od modelu.
 _Avoid_: opinia, ocena, streszczenie (streszczenie to tylko jedna jej część)
 
+## Ludzie
+
+**Osoba**:
+Człowiek, którego dotyczą dane (poseł, a później senator, minister), z własnym kluczem w systemie. Do czasu łączenia osób między źródłami (#66) jeden mandat posła w kadencji to jedna osoba.
+_Avoid_: polityk, użytkownik
+
+**Rola**:
+Funkcja osoby w czasie: rodzaj (np. mandat posła), kadencja, daty od–do i identyfikator w źródle. Ta sama osoba może mieć wiele ról.
+_Avoid_: stanowisko (gdy chodzi o mandat), urząd
+
+**Mandat posła**:
+Rola posła w jednej kadencji Sejmu, z ID nadanym przez API Sejmu w tej kadencji (ta sama osoba ma w innej kadencji inne ID).
+_Avoid_: poseł jako osoba
+
+**Klub**:
+Klub albo koło poselskie. Klub posła w głosowaniu to klub z dnia głosowania, nie dzisiejszy.
+_Avoid_: partia (klub nie jest partią)
+
+**Głosowanie imienne**:
+Głosowanie Sejmu z głosem każdego posła (za, przeciw, wstrzymał się, nieobecny). Ustawowe, gdy prowadzi do niego etap procesu legislacyjnego; pozostałe to m.in. uchwały, wybory i wnioski formalne.
+_Avoid_: wynik (to tylko sumy)
+
+**Sprawozdawca**:
+Poseł, który przedstawia Sejmowi sprawozdanie komisji o projekcie ustawy.
+_Avoid_: autor projektu
+
+**Wnioskodawca**:
+Podpisany pod projektem ustawy; w projekcie poselskim posłowie z pisma przewodniego druku, a wśród nich upoważniony przedstawiciel wnioskodawców.
+_Avoid_: autor, inicjator
+
 ## Finanse
 
 **Budżet państwa**:

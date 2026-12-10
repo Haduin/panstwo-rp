@@ -14,7 +14,9 @@ import pl.panstworp.domain.Proposer
 import pl.panstworp.domain.Stage
 import pl.panstworp.domain.lawLabel
 import pl.panstworp.domain.Voting
+import pl.panstworp.domain.byClub
 import pl.panstworp.domain.finalVoting
+import pl.panstworp.persistence.StoredVoting
 import pl.panstworp.persistence.MonthlyTotal
 import pl.panstworp.persistence.PlanAndExecution
 import pl.panstworp.persistence.StoredBudgetLine
@@ -85,6 +87,79 @@ data class StageDto(
     val printNumber: String?,
     @EncodeDefault(NEVER) val voting: VotingDto? = null,
     val children: List<StageDto>,
+    /** Klucz głosowania z głosami imiennymi: `GET /api/votings/{term}/{sitting}/{number}`. */
+    @EncodeDefault(NEVER) val votingKey: VotingKeyDto? = null,
+    /** Poseł sprawozdawca komisji (etap `CommitteeReport`). */
+    @EncodeDefault(NEVER) val rapporteur: RapporteurDto? = null,
+)
+
+/** Posiedzenie Sejmu i numer głosowania na nim. */
+@Serializable
+data class VotingKeyDto(val sitting: Int, val number: Int)
+
+/** Poseł sprawozdawca; `mpId` to ID posła z API Sejmu w kadencji procesu. */
+@Serializable
+data class RapporteurDto(val mpId: Int, val name: String)
+
+/**
+ * Podpisany pod projektem poselskim, z pisma przewodniego w PDF druku. `mpId`: ID posła kadencji, null, gdy nazwiska
+ * nie dopasowano; `representative`: upoważniony do reprezentowania wnioskodawców.
+ */
+@Serializable
+data class SponsorDto(val name: String, @EncodeDefault(NEVER) val mpId: Int? = null, val representative: Boolean)
+
+/** Rodzaj głosowania: elektroniczne, tradycyjne (kartkami) albo na listę (wybór spośród kandydatów, np. Marszałka). */
+@Serializable
+enum class VotingKindDto { @SerialName("electronic") ELECTRONIC, @SerialName("traditional") TRADITIONAL, @SerialName("on_list") ON_LIST, @SerialName("other") OTHER }
+
+/** Głos posła; `on_list`: głos oddany w głosowaniu na listę (wybory kandydatów są poza tym kontraktem). */
+@Serializable
+enum class VoteDto {
+    @SerialName("yes") YES, @SerialName("no") NO, @SerialName("abstain") ABSTAIN, @SerialName("absent") ABSENT,
+    @SerialName("on_list") ON_LIST, @SerialName("other") OTHER,
+}
+
+/** Głosy klubu w chwili głosowania; `club` null: poseł bez oznaczenia klubu. `onList`: głosy oddane w głosowaniu na listę. */
+@Serializable
+data class ClubResultDto(
+    @EncodeDefault(NEVER) val club: String? = null,
+    val yes: Int,
+    val no: Int,
+    val abstain: Int,
+    val absent: Int,
+    val onList: Int,
+)
+
+/** Głos imienny: poseł (ID i imię z nazwiskiem z API Sejmu), klub w chwili głosowania i głos. */
+@Serializable
+data class MpVoteDto(val mpId: Int, val name: String, @EncodeDefault(NEVER) val club: String? = null, val vote: VoteDto)
+
+/** Proces legislacyjny, do którego etapu prowadzi głosowanie. */
+@Serializable
+data class VotingProcessDto(val number: String, val title: String)
+
+/**
+ * Głosowanie Sejmu z głosami imiennymi. `legislative`: głosowanie należy do procesu legislacyjnego (jest w etapach
+ * któregoś z `processes`); pozostałe to m.in. uchwały, wybory i wnioski formalne. `votedAt` w ISO 8601 (UTC).
+ */
+@Serializable
+data class VotingDetail(
+    val term: Int,
+    val sitting: Int,
+    val number: Int,
+    val sittingDay: Int,
+    val votedAt: String,
+    val kind: VotingKindDto,
+    val title: String,
+    @EncodeDefault(NEVER) val topic: String? = null,
+    @EncodeDefault(NEVER) val description: String? = null,
+    val result: VotingDto,
+    val notParticipating: Int,
+    val totalVoted: Int,
+    val legislative: Boolean,
+    val processes: List<VotingProcessDto>,
+    val clubs: List<ClubResultDto>,
+    val votes: List<MpVoteDto>,
 )
 
 /**
@@ -139,6 +214,7 @@ data class OsrDto(val status: OsrStatusDto, val years: List<Int>, val rows: List
  * Dla ustawy ogłoszonej: dane ogłoszenia z ELI (`publication`), etykieta (`lawLabel`) i akty zmieniane.
  * Dla projektu bez adresu ELI: akty przywołane w tekście projektu (`citedActs`), niepotwierdzone w ELI,
  * zawsze rozłączne z aktami zmienianymi. OSR z pkt 6 druku projektu rządowego (`osr`).
+ * Dla projektu poselskiego: podpisani wnioskodawcy z PDF druku (`sponsors`, puste dla innych i dla skanów bez tekstu).
  */
 @Serializable
 data class ProcessDetail(
@@ -150,6 +226,7 @@ data class ProcessDetail(
     val amendedActs: List<AmendedActDto>,
     val citedActs: List<LegalActDto>,
     val osr: OsrDto,
+    val sponsors: List<SponsorDto>,
 )
 
 @Serializable
@@ -158,9 +235,11 @@ data class ProcessPage(val items: List<ProcessSummary>, val total: Long, val pag
 @Serializable
 data class ImportError(val key: String, val message: String)
 
-/** Źródło wyzwalacza importu; `all` to sejm, eli i budget po kolei w jednym przebiegu. */
+/** Źródło wyzwalacza importu; `mps`: posłowie, kluby, komisje i głosowania; `all` to wszystkie po kolei w jednym przebiegu. */
 @Serializable
-enum class ImportSourceDto { @SerialName("sejm") SEJM, @SerialName("eli") ELI, @SerialName("budget") BUDGET, @SerialName("all") ALL }
+enum class ImportSourceDto {
+    @SerialName("sejm") SEJM, @SerialName("mps") MPS, @SerialName("eli") ELI, @SerialName("budget") BUDGET, @SerialName("all") ALL,
+}
 
 /**
  * Przebieg importu. `source`: sejm, eli, budget albo all;
@@ -200,8 +279,32 @@ fun StoredProcess.toDto(today: LocalDate) = ProcessSummary(
 
 fun Voting.toDto() = VotingDto(yes, no, abstain)
 
-fun Stage.toDto(): StageDto =
-    StageDto(date?.toString(), type, name, decision, printNumber, voting?.toDto(), children.map { it.toDto() })
+fun Stage.toDto(): StageDto = StageDto(
+    date?.toString(), type, name, decision, printNumber, voting?.toDto(), children.map { it.toDto() },
+    votingKey?.let { VotingKeyDto(it.sitting, it.number) }, rapporteur?.let { RapporteurDto(it.mpId, it.name) },
+)
+
+fun StoredVoting.toDto(): VotingDetail = VotingDetail(
+    term = record.term,
+    sitting = record.sitting,
+    number = record.number,
+    sittingDay = record.sittingDay,
+    votedAt = record.votedAt.toString(),
+    kind = VotingKindDto.entries.find { it.name == record.kind } ?: VotingKindDto.OTHER,
+    title = record.title,
+    topic = record.topic,
+    description = record.description,
+    result = record.result.toDto(),
+    notParticipating = record.notParticipating,
+    totalVoted = record.totalVoted,
+    legislative = processes.isNotEmpty(),
+    processes = processes.map { VotingProcessDto(it.number, it.title) },
+    clubs = record.byClub().map { ClubResultDto(it.club, it.yes, it.no, it.abstain, it.absent, it.other) },
+    votes = record.votes.map { v ->
+        val vote = if (v.vote == "VOTE_VALID") VoteDto.ON_LIST else VoteDto.entries.find { it.name == v.vote } ?: VoteDto.OTHER
+        MpVoteDto(v.mpId, names[v.mpId] ?: "poseł nr ${v.mpId}", v.club, vote)
+    }.sortedBy { it.name },
+)
 
 fun StoredProcessDetail.toDto(today: LocalDate): ProcessDetail {
     val process = stored.toDto(today)
@@ -214,6 +317,7 @@ fun StoredProcessDetail.toDto(today: LocalDate): ProcessDetail {
         amendedActs = amendments.map { AmendedActDto(it.act.toDto(), it.entryIntoForce?.toString()) },
         citedActs = citedActs.map { it.toDto() },
         osr = osrDto(),
+        sponsors = sponsors.map { SponsorDto(it.name, it.mpId, it.representative) },
     )
 }
 

@@ -1,7 +1,8 @@
 import { Text } from '@astryxdesign/core/Text';
-import type { StageDto } from '../../../api/generated';
 import { formatDate } from '../laws.utils';
 import { VoteBar } from '../vote-bar/vote-bar';
+import { VotingBreakdown } from '../voting-breakdown/voting-breakdown';
+import { finalReading } from './final-voting.utils';
 import { isNil } from '../../../shared/type-guards/type-guards';
 import type { FinalVotingProps } from './final-voting.props';
 import './final-voting.css';
@@ -11,7 +12,7 @@ export function FinalVoting({ detail }: FinalVotingProps) {
   if (isNil(v)) {
     return <Text as="p">Sejm nie głosował jeszcze nad całością projektu.</Text>;
   }
-  const reading = detail.stages.findLast((s: StageDto) => s.children.some((c) => c.voting && c.voting.yes === v.yes && c.voting.no === v.no));
+  const { reading, voting } = finalReading(detail);
   return (
     <>
       <Text as="p" color="secondary">
@@ -38,6 +39,7 @@ export function FinalVoting({ detail }: FinalVotingProps) {
           <dd>{v.abstain}</dd>
         </div>
       </dl>
+      {voting?.votingKey && <VotingBreakdown votingKey={voting.votingKey} />}
     </>
   );
 }

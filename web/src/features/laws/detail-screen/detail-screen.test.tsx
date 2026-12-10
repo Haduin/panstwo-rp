@@ -6,6 +6,9 @@ import { routeTree } from '../../../app/routes';
 // odpowiedzi GET /api/processes/10/{nr} z testu backendu na nagraniach API Sejmu i ELI
 import law3136 from '../fixtures/process-3136.json';
 import project3245 from '../fixtures/process-3245.json';
+import project611 from '../fixtures/process-611.json';
+// odpowiedź GET /api/votings/10/67/63 z testu backendu (głosowanie nad całością druku 3136)
+import voting6763 from '../fixtures/voting-67-63.json';
 
 afterEach(() => {
   cleanup();
@@ -32,7 +35,7 @@ function renderAt(path: string) {
 const section = (name: string) => within(screen.getByRole('region', { name }));
 
 test('a published law shows its course, final vote, amended acts, OSR forecast and links', async () => {
-  const fetchMock = stubApi(() => Response.json(law3136));
+  const fetchMock = stubApi((url) => Response.json(url.pathname === '/api/votings/10/67/63' ? voting6763 : law3136));
   renderAt('/ustawy/3136');
 
   expect(
@@ -62,11 +65,16 @@ test('a published law shows its course, final vote, amended acts, OSR forecast a
   const now = course.getByText('TU JEST TERAZ').closest('li')!;
   expect(now.textContent).toContain('Ogłoszono: Dz.U. 2026 poz. 1540');
   expect(steps.at(-1)!.textContent).toMatch(/01\.01\.2027.*Wejście w życie.*przed nami/);
+  expect(course.getByText('Sprawozdanie komisji: druk 3250, sprawozdawca: Dorota Marek')).toBeTruthy();
 
   const vote = section('Głosowanie nad całością');
   expect(vote.getByText('377')).toBeTruthy();
   expect(vote.getByText('59')).toBeTruthy();
   expect(vote.getByText(/głosowało 437 posłów/)).toBeTruthy();
+  // wynik według klubów z głosowania 67/63; klub z dnia głosowania, od najliczniejszego
+  const clubs = within(await vote.findByRole('table', { name: 'Głosy według klubów' }));
+  expect(clubs.getAllByRole('row')[1].textContent).toBe('KO148107');
+  expect(vote.getByRole('button', { name: 'Głosy imienne (460 posłów)' })).toBeTruthy();
 
   const amended = section('Na co wpływa: zmieniane ustawy');
   const excise = amended.getByRole('link', { name: /Ustawa z dnia 6 grudnia 2008 r\. o podatku akcyzowym/ });
@@ -95,7 +103,11 @@ test('a published law shows its course, final vote, amended acts, OSR forecast a
 });
 
 test('a project without ELI shows its status, where it is now and the cited acts as unconfirmed', async () => {
-  stubApi(() => Response.json(project3245));
+  stubApi((url) =>
+    url.pathname.startsWith('/api/votings/')
+      ? Response.json({ message: 'Nie ma głosowania.' }, { status: 404 })
+      : Response.json(project3245),
+  );
   renderAt('/ustawy/3245');
 
   expect(await screen.findByRole('heading', { level: 1, name: project3245.process.title })).toBeTruthy();
@@ -108,6 +120,7 @@ test('a project without ELI shows its status, where it is now and the cited acts
   expect(course.getAllByRole('listitem').at(-1)).toBe(now);
 
   expect(section('Głosowanie nad całością').getByText('437')).toBeTruthy();
+  expect(await section('Głosowanie nad całością').findByText(/Głosów imiennych z tego głosowania jeszcze nie pobraliśmy/)).toBeTruthy();
 
   expect(screen.queryByRole('region', { name: 'Na co wpływa: zmieniane ustawy' })).toBeNull();
   const cited = section('Akty przywołane');
@@ -115,6 +128,58 @@ test('a project without ELI shows its status, where it is now and the cited acts
   expect(cited.getByText(/Ustawa z dnia 11 marca 2004 r\. o podatku od towarów i usług/)).toBeTruthy();
 
   expect(section('Co ten projekt znaczy w praktyce')).toBeTruthy();
+});
+
+const votingsOf3136 = (votings: (url: URL) => Response | Promise<Response>) =>
+  stubApi((url) => (url.pathname.startsWith('/api/votings/') ? votings(url) : Response.json(law3136)));
+
+test('club results wait for the votes and the nominal list opens with each MP vote', async () => {
+  let answer: (r: Response) => void = () => {};
+  votingsOf3136(() => new Promise((resolve) => (answer = resolve)));
+  renderAt('/ustawy/3136');
+
+  const vote = within(await screen.findByRole('region', { name: 'Głosowanie nad całością' }));
+  expect(await vote.findByText('Wczytuję głosy według klubów…')).toBeTruthy();
+  answer(Response.json(voting6763));
+
+  fireEvent.click(await vote.findByRole('button', { name: 'Głosy imienne (460 posłów)' }));
+  const nominal = within(vote.getByRole('table', { name: 'Głosy imienne' }));
+  expect(nominal.getAllByRole('row')).toHaveLength(461);
+  expect(nominal.getByRole('row', { name: 'Adam Dziedzic PSL-TD za' })).toBeTruthy();
+});
+
+test('a failed load of votes says so and retries on request', async () => {
+  let calls = 0;
+  votingsOf3136(() => (++calls === 1 ? new Response(null, { status: 500 }) : Response.json(voting6763)));
+  renderAt('/ustawy/3136');
+
+  const alert = within(await screen.findByRole('alert'));
+  expect(alert.getByText('Nie udało się wczytać głosów według klubów.')).toBeTruthy();
+  fireEvent.click(alert.getByRole('button', { name: 'Spróbuj ponownie' }));
+  expect(await screen.findByRole('table', { name: 'Głosy według klubów' })).toBeTruthy();
+  expect(calls).toBe(2);
+});
+
+test('a voting not imported yet is named as missing, without a table', async () => {
+  votingsOf3136(() => Response.json({ message: 'Nie ma głosowania.' }, { status: 404 }));
+  renderAt('/ustawy/3136');
+
+  const vote = within(await screen.findByRole('region', { name: 'Głosowanie nad całością' }));
+  expect(await vote.findByText('Głosów imiennych z tego głosowania jeszcze nie pobraliśmy.')).toBeTruthy();
+  expect(vote.queryByRole('table', { name: 'Głosy według klubów' })).toBeNull();
+});
+
+test('an MP bill lists who signed it and who represents the sponsors', async () => {
+  stubApi((url) =>
+    url.pathname.startsWith('/api/votings/')
+      ? Response.json({ message: 'Nie ma głosowania.' }, { status: 404 })
+      : Response.json(project611),
+  );
+  renderAt('/ustawy/611');
+
+  expect(await screen.findByText('Projekt podpisało 110 posłów. Wnioskodawców reprezentuje: Dorota Łoboda, Anna Maria Żukowska.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Lista podpisanych' }));
+  expect(screen.getByText('Aleksandra Karolina Wiśniewska')).toBeTruthy();
 });
 
 test.each([

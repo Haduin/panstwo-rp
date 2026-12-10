@@ -11,6 +11,7 @@ import { courseSteps } from '../course/course.utils';
 import { FinalVoting } from '../final-voting/final-voting';
 import { formatDate, PROPOSER_LABEL } from '../laws.utils';
 import { OsrSection } from '../osr-section/osr-section';
+import { Sponsors } from '../sponsors/sponsors';
 import { StatusBadge } from '../status-badge/status-badge';
 import { SourceInfo } from '../../../shared/source-info/source-info';
 import { isNotEmpty } from '../../../shared/type-guards/type-guards';
@@ -53,6 +54,7 @@ export function ProcessRecord({ detail }: ProcessRecordProps) {
             <MetadataListItem label="Wpłynęła do Sejmu">{formatDate(process.receivedOn)}</MetadataListItem>
           )}
         </MetadataList>
+        <Sponsors sponsors={detail.sponsors} printNumber={process.number} />
         <p className="detail-links">
           <Link href={sejmUrl(process.number)}>Strona druku w Sejmie ↗</Link>
           {publication?.isapUrl && <Link href={publication.isapUrl}>Tekst w ISAP ↗</Link>}

@@ -1,6 +1,6 @@
 # import-sejm
 
-Import procesów legislacyjnych z API Sejmu oraz parser tabeli OSR z PDF druku.
+Import procesów legislacyjnych, posłów, klubów, komisji i głosowań z API Sejmu oraz parsery tabeli OSR i wnioskodawców z PDF druku.
 
 ## Co robi
 
@@ -14,6 +14,19 @@ Import procesów legislacyjnych z API Sejmu oraz parser tabeli OSR z PDF druku.
 3. `fetchBillTexts(runId, term)` ([SejmImport.kt:93](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L93)): uruchamiany po `derive`. Dla procesów bez adresu ELI pobiera druk (JSON z listą załączników) i załącznik `*-ustawa.docx`. Druk i DOCX zapisane wcześniej nie są pobierane ponownie; brakujący DOCX jest ponawiany. Druk bez takiego załącznika nie jest błędem. Z tego tekstu `import-eli` wyciąga akty przywołane (`SejmImport.billText`, [SejmImport.kt:197](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L197)).
 
 Kadencja jest parametrem wszystkich trzech metod. Nazwy zasobów budują funkcje w `companion object` ([SejmImport.kt:191](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L191)).
+
+### MpImport
+
+`MpImport` (posłowie, kluby, komisje, głosowania; źródło importu `mps`) też ma dwa kroki:
+
+1. `fetch(runId, term)`: `/MP`, `/clubs` i `/committees` w całości (po jednym zapytaniu, członkowie są w odpowiedzi), lista dni z głosowaniami `/votings`. Listę głosowań posiedzenia `/votings/{pos}` pobiera tylko wtedy, gdy liczba głosowań na liście dni różni się od zapisanej kopii, a głosowanie z głosami imiennymi `/votings/{pos}/{nr}` tylko wtedy, gdy nie ma jeszcze jego kopii. Pierwszy import kadencji 10 to ok. 5,7 tys. zapytań (kadencja 9: ok. 9,4 tys.), kolejne tylko nowe głosowania.
+2. `derive(runId, term, full)`: posłowie jako osoby z rolą `mp` (`person`, `person_role`), kluby z członkami, komisje z pełnym składem, głosowania z głosami (`voting`, `vote`). Głosowania tylko z kopią nowszą niż zapisana, chyba że `full` (`rederive=true`).
+
+Głosowanie jest ustawowe, gdy prowadzi do niego etap procesu: `SejmImport` zapisuje w `stage` klucz głosowania (`voting_sitting`, `voting_number`) i sprawozdawcę (`rapporteurID`, `rapporteurName`).
+
+### SponsorParser
+
+`parseSponsors(text, mps)`: dla projektu poselskiego `SejmImport` pobiera też PDF druku i z pisma przewodniego czyta podpisy „(-) Imię Nazwisko;” (nazwisko przełamane po łączniku jest sklejane) i przedstawicieli („upoważniamy panią poseł Annę Marię Żukowską”, także dwóch). Podpis dopasowuje do posła kadencji po imieniu i nazwisku, także bez drugiego imienia; przedstawiciela po formie w bierniku (`accusativeName`). Nazwisko bez dopasowania (np. zmiana nazwiska po podpisie) zostaje bez ID. Druk zeskanowany bez tekstu nie ma podpisów. Na próbie 15 losowych druków kadencji 10: 13 z kompletem dopasowań, 2 skany. Posłów kadencji musi najpierw wczytać `mps` (w `source=all` jest przed `sejm`).
 
 ### OsrParser
 
@@ -39,6 +52,12 @@ API Sejmu, `https://api.sejm.gov.pl` (parametr `baseUrl`, [SejmImport.kt:47](src
 | `/sejm/term{N}/prints/{nr}/{nr}.pdf` | PDF | `print/term{N}/{nr}/{nr}.pdf` |
 | `/sejm/term{N}/prints/{nr}` | JSON (druk, `attachments`) | `print/term{N}/{nr}` |
 | `/sejm/term{N}/prints/{nr}/{nr}-…-ustawa.docx` | DOCX | `bill-text/term{N}/{nr}` |
+| `/sejm/term{N}/MP` | JSON (lista) | `mp/term{N}` |
+| `/sejm/term{N}/clubs` | JSON (lista z członkami) | `clubs/term{N}` |
+| `/sejm/term{N}/committees` | JSON (lista ze składem) | `committees/term{N}` |
+| `/sejm/term{N}/votings` | JSON (dni z liczbą głosowań) | `votings/term{N}` |
+| `/sejm/term{N}/votings/{pos}` | JSON (głosowania posiedzenia) | `voting-sitting/term{N}/{pos}` |
+| `/sejm/term{N}/votings/{pos}/{nr}` | JSON (z głosami imiennymi) | `voting/term{N}/{pos}/{nr}` |
 
 Adresy: [SejmImport.kt:58](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L58), [SejmImport.kt:70](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L70), [SejmImport.kt:117](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L117), [SejmImport.kt:101](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L101), [SejmImport.kt:104](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L104).
 
@@ -49,7 +68,9 @@ Limity: kod nie zna limitu API Sejmu. Obowiązuje domyślny odstęp 200 ms z `Jd
 - `raw_response`: wszystkie odpowiedzi z tabeli wyżej (przez `RawFetcher`).
 - `legislative_process` i `stage` przez `Processes.upsert` ([Repositories.kt:185](../persistence/src/main/kotlin/pl/panstworp/persistence/Repositories.kt#L185); tabele [Tables.kt:41](../persistence/src/main/kotlin/pl/panstworp/persistence/Tables.kt#L41), [Tables.kt:57](../persistence/src/main/kotlin/pl/panstworp/persistence/Tables.kt#L57)). Etapy procesu są zastępowane w całości. Proces wskazuje swoją kopię (`raw_response_id`).
 - `osr` i `osr_row` przez `Processes.saveOsr` ([Repositories.kt:307](../persistence/src/main/kotlin/pl/panstworp/persistence/Repositories.kt#L307); tabele [Tables.kt:103](../persistence/src/main/kotlin/pl/panstworp/persistence/Tables.kt#L103), [Tables.kt:111](../persistence/src/main/kotlin/pl/panstworp/persistence/Tables.kt#L111)). `null` usuwa poprzedni OSR.
-- `import_error`: błędy rekordów z kluczem `druk {nr}` i ostrzeżenia OSR.
+- `sponsor` przez `Processes.saveSponsors`: podpisani pod projektem poselskim.
+- `person`, `person_role`, `club`, `club_member`, `committee`, `committee_member`, `voting`, `vote` przez repozytorium `Parliament` (`MpImport`).
+- `import_error`: błędy rekordów z kluczem `druk {nr}`, `posiedzenie {pos}`, `głosowanie {pos}/{nr}` i ostrzeżenia OSR.
 
 ## Jak uruchomić
 
@@ -57,12 +78,15 @@ Limity: kod nie zna limitu API Sejmu. Obowiązuje domyślny odstęp 200 ms z `Jd
 - Przeliczenie bez sieci: `&rederive=true` wykonuje tylko `derive` (potrzebny `pdftotext`, bo OSR jest liczony przy wyprowadzaniu).
 - Co noc o 3:00 czasu warszawskiego jako część `source=all` (`NightlyImport`, [NightlyImport.kt:19](../api/src/main/kotlin/pl/panstworp/api/NightlyImport.kt#L19)), kadencja 10, rok z `IMPORT_YEAR`.
 - Testy jednostkowe: `./gradlew :import-sejm:test`. `OsrParserTest` ([OsrParserTest.kt:16](src/test/kotlin/pl/panstworp/importsejm/OsrParserTest.kt#L16)) na fragmentach prawdziwego wyjścia `pdftotext` z druków 3136, 3137 i 3245 (`src/test/resources/osr/`).
-- Testy integracyjne w `backend/api`: `ProcessImportApiTest` i `ScheduledImportApiTest` (nagrania w `api/src/test/resources/recordings/sejm/`).
+- Posłowie i głosowania: `POST /api/import-runs?source=mps&term=10` (albo `term=9`).
+- Testy integracyjne w `backend/api`: `ProcessImportApiTest`, `MpImportApiTest` (kadencje 9 i 10) i `ScheduledImportApiTest` (nagrania w `api/src/test/resources/recordings/sejm/`).
 
 ## Ograniczenia i znane problemy
 
 - Przyrostowość ma dwa progi. Proces z `changeDate` sprzed roku `year` nie jest pobierany, a `derive` zapisuje tylko procesy z etapem w roku `year`. Tabela `legislative_process` nie obejmuje całej kadencji.
 - PDF druku i DOCX nie są pobierane ponownie, gdy już są. Zmiana pliku po stronie Sejmu nie zostanie zauważona.
+- Zapisane głosowanie nie jest pobierane ponownie; poprawka wyniku po stronie Sejmu nie zostanie zauważona.
+- Podkomisje (`subCommittees`) nie są importowane, tylko komisje z `/committees`.
 - OSR tylko dla projektów rządowych (po tytule). Projekty bez `-ustawa.docx` (część poselskich) nie mają tekstu ani aktów przywołanych.
 - `OsrParser`: kwota z separatorem tysięcy spacją („1 800”) jest czytana jako dwie liczby ([OsrParser.kt:32](src/main/kotlin/pl/panstworp/importsejm/OsrParser.kt#L32)); samokontrola sum to wykaże. Pierwsza linia „7.” w tekście kończy sekcję, nawet gdy to nie nagłówek pkt 7.
 - Przypadki brzegowe pokryte testami: lata kalendarzowe z nagłówka (3136), rok 0–10 z kwotami ujemnymi (3137), tabela bez lat kalendarzowych łamana na dwie strony (3245), pkt 6 bez tabeli (pusta lista wierszy), tekst bez pkt 6 (`null`) ([OsrParserTest.kt:52](src/test/kotlin/pl/panstworp/importsejm/OsrParserTest.kt#L52), [OsrParserTest.kt:78](src/test/kotlin/pl/panstworp/importsejm/OsrParserTest.kt#L78)). Starsze formaty OSR z poprzednich kadencji nie są przetestowane.

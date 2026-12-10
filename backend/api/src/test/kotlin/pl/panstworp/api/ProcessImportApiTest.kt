@@ -14,9 +14,13 @@ import org.testcontainers.postgresql.PostgreSQLContainer
 import pl.panstworp.importeli.EliImport
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.DbConfig
+import java.net.http.HttpTimeoutException
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -294,6 +298,40 @@ class ProcessImportApiTest {
         assertEquals(listOf("druk 223", "druk 258"), run.errors.map { it.key })
         assertEquals(2, source.requested.count { it == RecordedSourceClient.SEJM_LIST })
         assertEquals(2, source.requested.count { it.endsWith("/processes/3136") })
+    }
+
+    @Test
+    fun `a server that does not answer in time is not asked again, the record fails at once`() = testApplication {
+        val source = RecordedSourceClient.sejm2026()
+        source.dropConnection("https://api.sejm.gov.pl/sejm/term10/processes/3136", error = HttpTimeoutException("request timed out"))
+        application { module(dbConfig, source) }
+
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        val run = awaitFinishedRun(client)
+
+        assertEquals(1, source.requested.count { it.endsWith("/processes/3136") })
+        assertEquals(setOf("druk 223", "druk 258", "druk 3136"), run.errors.map { it.key }.toSet())
+        assertEquals("request timed out", run.errors.single { it.key == "druk 3136" }.message)
+    }
+
+    @Test
+    fun `HTTP 503 with Retry-After stops the run and blocks the server for that long, not the default hour`() = testApplication {
+        val source = RecordedSourceClient.sejm2026()
+        val unavailable = "https://api.sejm.gov.pl/sejm/term10/processes/3136"
+        source.respond(unavailable, 503, retryAfter = Duration.ofMinutes(10))
+        application { module(dbConfig, source) }
+
+        val before = Instant.now()
+        client.post("/api/import-runs?source=sejm&term=10&year=2026")
+        val run = awaitFinishedRun(client)
+        val after = Instant.now()
+
+        assertEquals(unavailable, source.requested.last())
+        val error = run.errors.single { it.key == "import" }
+        assertTrue(error.message.startsWith("api.sejm.gov.pl odpowiada HTTP 503; przebieg przerwany"), error.message)
+        val hour = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.of("Europe/Warsaw"))
+        val expected = setOf(hour.format(before + Duration.ofMinutes(10)), hour.format(after + Duration.ofMinutes(10)))
+        assertTrue(error.message.takeLast(5) in expected, "${error.message} nie kończy się na $expected")
     }
 
     @Test

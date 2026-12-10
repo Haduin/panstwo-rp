@@ -10,6 +10,7 @@ import pl.panstworp.persistence.RawResponse
 import pl.panstworp.persistence.RawResponses
 import java.io.IOException
 import java.net.URI
+import java.net.http.HttpTimeoutException
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -23,15 +24,10 @@ class SourceBlockedException(message: String) : Exception(message)
 
 /**
  * Pobiera zasób i zawsze zapisuje surową odpowiedź (także nieudaną), zanim ktokolwiek ją przetworzy (ADR-0001).
- * Zerwane połączenie ([IOException]) ponawia po przerwach [retryDelays]. Blokada (strona zapory „Request Rejected”, 429, 503)
- * kończy się [SourceBlockedException], a do hosta nie idzie żadne zapytanie przez `Retry-After` albo [blockPause].
+ * Zerwane połączenie ([IOException]) ponawia po przerwach [RETRY_DELAYS]. Blokada (strona zapory „Request Rejected”, 429, 503)
+ * kończy się [SourceBlockedException], a do hosta nie idzie żadne zapytanie przez `Retry-After` albo [BLOCK_PAUSE].
  */
-class RawFetcher(
-    private val client: SourceClient,
-    private val raw: RawResponses,
-    private val retryDelays: List<Duration> = listOf(Duration.ofSeconds(1), Duration.ofSeconds(5)),
-    private val blockPause: Duration = Duration.ofHours(1),
-) {
+class RawFetcher(private val client: SourceClient, private val raw: RawResponses) {
     private val blockedUntil = ConcurrentHashMap<String, Instant>()
     /** [json]: odpowiedź zapisana jako JSON (`body_json`), czyli widoczna dla kroku wyprowadzania. */
     class Fetched(val rawId: Long, val fetchedAt: Instant, val status: Int, val body: ByteArray, val json: Boolean) {
@@ -62,7 +58,7 @@ class RawFetcher(
             ),
         )
         blockReason(response)?.let { reason ->
-            val until = fetchedAt + (response.retryAfter ?: blockPause)
+            val until = fetchedAt + (response.retryAfter ?: BLOCK_PAUSE)
             blockedUntil[host] = until
             throw SourceBlockedException(blocked(host, reason, until))
         }
@@ -73,10 +69,12 @@ class RawFetcher(
 
     // API Sejmu zamyka część połączeń bez odpowiedzi („header parser received no bytes”); zwykle drugie podejście przechodzi
     private suspend fun getRetrying(url: String): SourceResponse {
-        for (pause in retryDelays) {
+        for (pause in RETRY_DELAYS) {
             try {
                 return client.get(url)
             } catch (e: IOException) {
+                // serwer, który nie odpowiada, nie odpowie i za drugim razem; ponowienie tylko potraja czekanie
+                if (e is HttpTimeoutException) throw e
                 log.warn("Zerwane połączenie z {}: {}; ponowienie za {} s", url, e.message, pause.toSeconds())
                 delay(pause.toMillis())
             }
@@ -88,6 +86,8 @@ class RawFetcher(
         "$host $reason; przebieg przerwany, kolejne zapytania do tego serwera najwcześniej o ${HOUR.format(until)}"
 
     private companion object {
+        val RETRY_DELAYS: List<Duration> = listOf(Duration.ofSeconds(1), Duration.ofSeconds(5))
+        val BLOCK_PAUSE: Duration = Duration.ofHours(1)
         val log = LoggerFactory.getLogger(RawFetcher::class.java)
         val HOUR: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.of("Europe/Warsaw"))
     }

@@ -20,7 +20,7 @@ Moduł nie zna adresów źródeł. Zasady ruchu sieciowego dotyczą wszystkich m
 
 - `User-Agent`: `panstwo-rp/0.1 (+https://github.com/Haduin/panstwo-rp)` ([SourceClient.kt:21](src/main/kotlin/pl/panstworp/importcore/SourceClient.kt#L21)).
 - Odstęp między zapytaniami: domyślnie 200 ms, dla wybranych hostów dłuższy (`hostIntervals`). Aplikacja ustawia 750 ms dla `trezor-api.mf.gov.pl` i 1 s dla `api.sejm.gov.pl` (`module` w `api/Main.kt`; przy 200 ms zapora Sejmu odrzucała zapytania po ok. 15 minutach).
-- Zerwane połączenie (`IOException`, np. „header parser received no bytes”): `RawFetcher` ponawia zapytanie dwa razy, po 1 s i po 5 s; dopiero potem błąd rekordu.
+- Zerwane połączenie (`IOException`, np. „header parser received no bytes”): `RawFetcher` ponawia zapytanie dwa razy, po 1 s i po 5 s; dopiero potem błąd rekordu. Przekroczenia limitu czasu (`HttpTimeoutException`) nie ponawia: od razu błąd rekordu.
 - Blokada: strona zapory „Request Rejected” (200, HTML), 429 albo 503. `RawFetcher` zapisuje kopię, rzuca `SourceBlockedException` i przez `Retry-After` (albo godzinę) nie wysyła do tego hosta żadnego zapytania. Blokadę pamięta do restartu aplikacji, także między przebiegami.
 - Timeout połączenia 20 s, timeout zapytania 3 min ([SourceClient.kt:33](src/main/kotlin/pl/panstworp/importcore/SourceClient.kt#L33), [SourceClient.kt:48](src/main/kotlin/pl/panstworp/importcore/SourceClient.kt#L48)).
 - Odpowiedź jest „JSON-em” tylko przy statusie 200 i `Content-Type` zawierającym `json` ([RawFetcher.kt:27](src/main/kotlin/pl/panstworp/importcore/RawFetcher.kt#L27)). Wtedy trafia do `body_json`, wszystko inne (PDF, DOCX, HTML, błędy) do `body_bytes`.

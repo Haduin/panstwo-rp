@@ -34,7 +34,9 @@ test('votings are grouped by sitting day, newest first, with the result and a li
   expect(rows).toHaveLength(20);
   const first = within(rows[0]);
   expect(first.getByText('nr 145')).toBeTruthy();
-  expect(first.getByRole('link').getAttribute('href')).toBe('/glosowania/71/145');
+  const link = first.getByRole('link');
+  expect(link.getAttribute('href')).toBe('/glosowania/71/145');
+  expect(link.textContent).toMatch(/, głosowanie nr 145, posiedzenie 71$/);
   expect(first.getByText(/^za \d+ · przeciw \d+ · wstrzymało się \d+$/)).toBeTruthy();
   expect(first.queryByText('ustawowe')).toBeNull();
   expect(within(rows[1]).getByText('ustawowe')).toBeTruthy();

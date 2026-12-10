@@ -1,6 +1,7 @@
 import type { TableColumn } from '@astryxdesign/core/Table';
 import type { VotingDetail } from '../../../api/generated';
 import type { TableRow } from '../../../shared/table/table.props';
+import { count } from '../../../shared/count';
 import { VOTE_LABEL, votingApiUrl } from '../../../shared/voting/voting.utils';
 import { formatDateTime, MAJORITY_LABEL } from '../votings.utils';
 
@@ -31,10 +32,20 @@ export const optionRows = (voting: VotingDetail): TableRow[] =>
 export const meta = (v: VotingDetail) =>
   `Posiedzenie ${v.sitting} · dzień ${v.sittingDay} · głosowanie nr ${v.number} · ${formatDateTime(v.votedAt)}`;
 
-/** „zwykła większość głosów, próg 60 głosów”; próg to `majorityVotes` z API Sejmu. */
+/**
+ * „zwykła większość głosów (więcej za niż przeciw): potrzeba co najmniej 60 głosów za”.
+ * `majorityVotes` z API Sejmu to najmniejsza liczba głosów za; przy zwykłej większości to „przeciw + 1”,
+ * więc bez dopisku 60 przy 437 głosujących wygląda na błąd.
+ */
 export function majorityText(v: VotingDetail) {
   if (!v.majority) return null;
-  return v.majorityVotes ? `${MAJORITY_LABEL[v.majority]}, próg ${v.majorityVotes} głosów` : MAJORITY_LABEL[v.majority];
+  const label = v.majority === 'simple' ? `${MAJORITY_LABEL.simple} (więcej za niż przeciw)` : MAJORITY_LABEL[v.majority];
+  if (!v.majorityVotes) return label;
+  const forms =
+    v.kind === 'on_list'
+      ? { one: 'głos', few: 'głosy', many: 'głosów' }
+      : { one: 'głos za', few: 'głosy za', many: 'głosów za' };
+  return `${label}: potrzeba co najmniej ${count(v.majorityVotes, forms)}`;
 }
 
 export const votingPdfUrl = (v: VotingDetail) => `${votingApiUrl(v.sitting, v.number)}/pdf`;

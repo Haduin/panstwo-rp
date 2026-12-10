@@ -3,6 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { Text } from '@astryxdesign/core/Text';
+import { useDocumentTitle } from '../../../shared/document-title/document-title.hook';
 import { ErrorPanel } from '../../../shared/error-panel/error-panel';
 import { CrumbLink } from '../../../shared/crumb-link/crumb-link';
 import { ProcessRecord } from '../process-record/process-record';
@@ -12,6 +13,7 @@ import './detail-screen.css';
 
 export function DetailScreen() {
   const { printNumber, detail, notFound } = useDetailScreen();
+  useDocumentTitle(notFound ? `Nie ma druku ${printNumber}` : `Druk ${printNumber} · Ustawy`);
 
   return (
     <>

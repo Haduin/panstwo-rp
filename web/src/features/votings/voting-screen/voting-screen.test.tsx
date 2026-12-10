@@ -31,7 +31,8 @@ test('a voting shows what it was about, the result, the hall, clubs and votes ot
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Głosowanie nad całością projektu' })).toBeTruthy();
   expect(screen.getByText('Posiedzenie 67 · dzień 3 · głosowanie nr 63 · 22.10.2026, 17:55')).toBeTruthy();
-  expect(screen.getByText('zwykła większość głosów, próg 60 głosów')).toBeTruthy();
+  expect(screen.getByText('zwykła większość głosów (więcej za niż przeciw): potrzeba co najmniej 60 głosów za')).toBeTruthy();
+  expect(document.title).toBe('Głosowanie nad całością projektu · głosowanie 63, posiedzenie 67 · Państwo RP');
   expect(screen.getByRole('link', { name: /Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym/ }).getAttribute('href')).toBe('/ustawy/3136');
 
   expect(section('Wynik').getByText('377')).toBeTruthy();
@@ -67,6 +68,7 @@ test('a voting on a list shows options instead of yes and no, and skips the club
   expect(await screen.findByRole('heading', { level: 1, name: 'Wybór Marszałka Sejmu RP' })).toBeTruthy();
   const options = within(section('Wynik').getByRole('table', { name: 'Głosy według opcji' }));
   expect(options.getByRole('row', { name: 'HOŁOWNIA SZYMON 265' })).toBeTruthy();
+  expect(screen.getByText('bezwzględna większość głosów: potrzeba co najmniej 230 głosów')).toBeTruthy();
   expect(section('Inaczej niż większość klubu').getByText('Nie dotyczy głosowania na liście.')).toBeTruthy();
   expect(screen.getByText('Nie należy do etapu procesu legislacyjnego ustawy.')).toBeTruthy();
 });

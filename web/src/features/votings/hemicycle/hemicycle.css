@@ -32,6 +32,13 @@
   stroke: var(--color-text-secondary);
 }
 
+/* pusty obrys na sali: stała grubość w pikselach, bo w skali rysunku na telefonie ma ułamek piksela */
+.hemicycle > svg circle[data-vote='absent'],
+.hemicycle > svg circle[data-vote='other'] {
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
 .hemicycle-border {
   stroke: var(--color-text-primary);
   stroke-width: 0.008;

@@ -38,6 +38,7 @@
 
 /* pełny tytuł punktu bywa bardzo długi; całość jest na stronie głosowania */
 .voting-row-title {
+  max-width: 75ch;
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;

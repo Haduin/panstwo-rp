@@ -4,14 +4,17 @@ import { Link } from '@astryxdesign/core/Link';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { Text } from '@astryxdesign/core/Text';
 import { CrumbLink } from '../../../shared/crumb-link/crumb-link';
+import { useDocumentTitle } from '../../../shared/document-title/document-title.hook';
 import { ErrorPanel } from '../../../shared/error-panel/error-panel';
 import { VotingRecord } from '../voting-record/voting-record';
+import { votingHeading } from '../votings.utils';
 import { useVotingScreen } from './voting-screen.hook';
 import './voting-screen.css';
 
 export function VotingScreen() {
   const { params, voting, search, setSearch } = useVotingScreen();
   const name = `głosowanie ${params.number}, posiedzenie ${params.sitting}`;
+  useDocumentTitle(voting.data ? `${votingHeading(voting.data)} · ${name}` : `Głosowanie ${params.number}, posiedzenie ${params.sitting}`);
 
   return (
     <>

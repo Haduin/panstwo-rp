@@ -15,7 +15,7 @@ export function Hemicycle({ voting }: HemicycleProps) {
   const hatch = `${id}-hatch`;
 
   return (
-    <figure className="hemicycle" aria-labelledby={`${id}-caption`}>
+    <figure className="hemicycle">
       <svg viewBox="-1.25 -1.2 2.5 1.25" role="img" aria-labelledby={`${id}-caption`}>
         <defs>
           <pattern id={hatch} width="0.012" height="0.012" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">

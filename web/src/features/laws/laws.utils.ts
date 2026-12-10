@@ -1,7 +1,7 @@
 import type { ProjectStatusDto, ProposerDto } from '../../api/generated';
 
-// shortcut: adres rekordu nie ma kadencji, a lista pokazuje tylko 10. kadencję; dodać kadencję do trasy, gdy dojdą wcześniejsze
-export const TERM = 10;
+// kadencja jest wspólna z głosowaniami; tu, żeby komponenty ustaw brały ją z jednego miejsca swojej funkcji
+export { TERM } from '../../shared/poc-term';
 
 export const formatDate = (iso: string) => iso.split('-').reverse().join('.');
 

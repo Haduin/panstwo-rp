@@ -4,7 +4,7 @@ import { Link } from '@astryxdesign/core/Link';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { Text } from '@astryxdesign/core/Text';
 import { ErrorPanel } from '../../../shared/error-panel/error-panel';
-import { CrumbLink } from '../crumb-link/crumb-link';
+import { CrumbLink } from '../../../shared/crumb-link/crumb-link';
 import { ProcessRecord } from '../process-record/process-record';
 import { TERM } from '../laws.utils';
 import { useDetailScreen } from './detail-screen.hook';

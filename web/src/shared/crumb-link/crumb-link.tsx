@@ -1,4 +1,4 @@
-import { AnchorThroughRouter } from '../../../shared/anchor-through-router/anchor-through-router';
+import { AnchorThroughRouter } from '../anchor-through-router/anchor-through-router';
 import type { CrumbLinkProps } from './crumb-link.props';
 
 // motyw nie sięga do linku wewnątrz BreadcrumbItem; w propozycji A link okruszka jest podkreślony jak każdy inny

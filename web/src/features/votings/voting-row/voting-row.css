@@ -1,0 +1,56 @@
+.voting-row {
+  display: grid;
+  gap: var(--spacing-1);
+  padding-block: var(--spacing-4);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+:where(.voting-row > *) {
+  margin: 0;
+}
+
+.voting-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1) var(--spacing-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.voting-row-meta strong {
+  color: var(--color-text-primary);
+}
+
+/* znacznik tekstem i ramką, nie kolorem */
+.voting-row-tag {
+  padding-inline: var(--spacing-2);
+  border: 2px solid var(--color-text-secondary);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.voting-row-link {
+  justify-self: start;
+  font-weight: var(--font-weight-bold);
+}
+
+/* pełny tytuł punktu bywa bardzo długi; całość jest na stronie głosowania */
+.voting-row-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.voting-row-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2) var(--spacing-4);
+}
+
+.voting-row-result .vote-bar {
+  flex: 1 1 10rem;
+}

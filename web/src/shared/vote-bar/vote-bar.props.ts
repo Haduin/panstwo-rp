@@ -1,4 +1,4 @@
-import type { VotingDto } from '../../../api/generated';
+import type { VotingDto } from '../../api/generated';
 
 export interface VoteBarProps {
   voting: VotingDto;

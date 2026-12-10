@@ -26,6 +26,9 @@ POST {{baseUrl}}/api/import-runs?source=mps&term=10
 ### Głosowanie z wynikiem według klubów i głosami imiennymi (druk 3136, III czytanie)
 GET {{baseUrl}}/api/votings/10/67/63
 
+### Lista głosowań kadencji: tylko ustawowe, z frazą
+GET {{baseUrl}}/api/votings/10?legislative=true&q=akcyz
+
 ### Uruchom import ELI (ustawy z nowym adresem ELI i akty przywołane)
 POST {{baseUrl}}/api/import-runs?source=eli&term=10
 

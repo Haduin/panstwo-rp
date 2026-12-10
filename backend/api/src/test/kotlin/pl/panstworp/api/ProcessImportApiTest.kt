@@ -116,7 +116,7 @@ class ProcessImportApiTest {
         val firstReading = law.stages[2]
         assertEquals("2026-10-08", firstReading.date)
         assertEquals(VotingDto(57, 380, 1), firstReading.children.single { it.type == "Voting" }.voting)
-        assertEquals(StageDto("2026-10-21", "CommitteeReport", "Sprawozdanie komisji", null, "3250", null, emptyList()), law.stages[3].children.single())
+        assertEquals(StageDto("2026-10-21", "CommitteeReport", "Sprawozdanie komisji", null, "3250", null, emptyList(), rapporteur = RapporteurDto(233, "Dorota Marek")), law.stages[3].children.single())
         assertEquals("skierowano ponownie do komisji w celu przedstawienia sprawozdania", law.stages[4].decision)
         assertEquals(null, law.stages.last().date)
 

@@ -46,10 +46,12 @@ import pl.panstworp.importcore.RawFetcher
 import pl.panstworp.importcore.SourceClient
 import pl.panstworp.importeli.EliImport
 import pl.panstworp.importbudget.TrezorImport
+import pl.panstworp.importsejm.MpImport
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.Budget
 import pl.panstworp.persistence.DbConfig
 import pl.panstworp.persistence.ImportRuns
+import pl.panstworp.persistence.Parliament
 import pl.panstworp.persistence.Processes
 import pl.panstworp.persistence.RawResponses
 import pl.panstworp.persistence.isUp
@@ -97,11 +99,13 @@ fun Application.module(
             single { RawResponses(get()) }
             single { Processes(get()) }
             single { RawFetcher(sourceClient, get()) }
-            single { SejmImport(get(), get(), get(), get()) }
+            single { Parliament(get()) }
+            single { SejmImport(get(), get(), get(), get(), get()) }
+            single { MpImport(get(), get(), get(), get()) }
             single { EliImport(get(), get(), get(), get(), clock = clock) }
             single { Budget(get()) }
             single { TrezorImport(get(), get(), get(), get()) }
-            single { ImportService(get(), get(), get(), get(), app, clock) }
+            single { ImportService(get(), get(), get(), get(), get(), app, clock) }
             single { clock }
             single { NightlyImport(get(), clock, importTerm, importYear) }
         })
@@ -167,6 +171,7 @@ fun Application.module(
         processRoutes()
         budgetRoutes()
         importRoutes()
+        votingRoutes()
         sourceRoutes()
     }
 }

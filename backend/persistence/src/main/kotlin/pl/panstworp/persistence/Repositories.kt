@@ -13,13 +13,16 @@ import pl.panstworp.domain.OsrSection
 import pl.panstworp.domain.ProjectStatus
 import pl.panstworp.domain.Proposer
 import pl.panstworp.domain.Stage
+import pl.panstworp.domain.Rapporteur
+import pl.panstworp.domain.Sponsor
 import pl.panstworp.domain.Voting
+import pl.panstworp.domain.VotingKey
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 
-private fun Instant.odt(): OffsetDateTime = atOffset(ZoneOffset.UTC)
+internal fun Instant.odt(): OffsetDateTime = atOffset(ZoneOffset.UTC)
 
 data class ImportErrorRecord(val key: String, val message: String)
 
@@ -136,13 +139,23 @@ class RawResponses(private val db: Database) {
         latest(source, resourcePrefix, t.bodyBytes.isNotNull()).map { StoredFile(it[t.id], it[t.resource], it[t.bodyBytes]!!) }
     }
 
-    private fun latest(source: String, resourcePrefix: String, hasBody: Op<Boolean>): List<ResultRow> {
+    /** Id najnowszej udanej odpowiedzi JSON każdego zasobu z prefiksem, bez treści: do sprawdzenia, czego brakuje albo co się zmieniło. */
+    fun latestJsonIds(source: String, resourcePrefix: String): Map<String, Long> = transaction(db) {
+        latestIds(source, resourcePrefix, RawResponseTable.bodyJson.isNotNull())
+    }
+
+    private fun latestIds(source: String, resourcePrefix: String, hasBody: Op<Boolean>): Map<String, Long> {
         val t = RawResponseTable
         val maxId = t.id.max()
-        val ids = t.select(t.resource, maxId)
+        return t.select(t.resource, maxId)
             .where { (t.sourceName eq source) and (t.resource like LikePattern(escapeLike(resourcePrefix) + "%", '\\')) and (t.status eq 200) and hasBody }
             .groupBy(t.resource)
-            .mapNotNull { it[maxId] }
+            .associate { it[t.resource] to it[maxId]!! }
+    }
+
+    private fun latest(source: String, resourcePrefix: String, hasBody: Op<Boolean>): List<ResultRow> {
+        val t = RawResponseTable
+        val ids = latestIds(source, resourcePrefix, hasBody).values
         if (ids.isEmpty()) return emptyList()
         return t.selectAll().where { t.id inList ids }.orderBy(t.id).toList()
     }
@@ -175,7 +188,8 @@ data class Page<T>(val items: List<T>, val total: Long)
 /**
  * [publication]: ustawa w ELI (gdy proces ma adres ELI i import ELI ją pobrał), [amendments]: akty zmieniane,
  * [citedActs]: akty przywołane w tekście projektu bez adresu ELI (niepotwierdzone),
- * [osr]: null, gdy nie ma OSR z pkt 6 (projekt nierządowy, PDF bez OSR albo niepobrany).
+ * [osr]: null, gdy nie ma OSR z pkt 6 (projekt nierządowy, PDF bez OSR albo niepobrany),
+ * [sponsors]: podpisani pod projektem poselskim (puste dla innych projektów i dla druku bez warstwy tekstowej).
  */
 data class StoredProcessDetail(
     val stored: StoredProcess,
@@ -184,6 +198,7 @@ data class StoredProcessDetail(
     val amendments: List<Amendment> = emptyList(),
     val citedActs: List<LegalAct> = emptyList(),
     val osr: Osr? = null,
+    val sponsors: List<Sponsor> = emptyList(),
 )
 
 /** Akt prawny razem z surową odpowiedzią ELI, z której go wyprowadzono. */
@@ -227,6 +242,10 @@ class Processes(private val db: Database) {
                 it[votingYes] = s.voting?.yes
                 it[votingNo] = s.voting?.no
                 it[votingAbstain] = s.voting?.abstain
+                it[votingSitting] = s.votingKey?.sitting
+                it[votingNumber] = s.votingKey?.number
+                it[rapporteurMpId] = s.rapporteur?.mpId
+                it[rapporteurName] = s.rapporteur?.name
             } get StageTable.id
             insertStages(term, number, id, s.children)
         }
@@ -270,6 +289,8 @@ class Processes(private val db: Database) {
                 printNumber = it[StageTable.printNumber],
                 voting = it[StageTable.votingYes]?.let { yes -> Voting(yes, it[StageTable.votingNo]!!, it[StageTable.votingAbstain]!!) },
                 children = tree(it[StageTable.id]),
+                votingKey = it[StageTable.votingSitting]?.let { sitting -> VotingKey(sitting, it[StageTable.votingNumber]!!) },
+                rapporteur = it[StageTable.rapporteurMpId]?.let { mpId -> Rapporteur(mpId, it[StageTable.rapporteurName]!!) },
             )
         }
         val acts = LegalActTable
@@ -282,7 +303,11 @@ class Processes(private val db: Database) {
             .where { (CitationTable.term eq term) and (CitationTable.number eq number) }
             .orderBy(acts.eli)
             .map { it.toLegalAct() }
-        StoredProcessDetail(stored, tree(null), publication, amendments, cited, osr(term, number))
+        val sponsors = SponsorTable.selectAll()
+            .where { (SponsorTable.term eq term) and (SponsorTable.number eq number) }
+            .orderBy(SponsorTable.position)
+            .map { Sponsor(it[SponsorTable.name], it[SponsorTable.mpId], it[SponsorTable.representative]) }
+        StoredProcessDetail(stored, tree(null), publication, amendments, cited, osr(term, number), sponsors)
     }
 
     /** Adresy ELI procesów kadencji, które je mają: numer druku → adres. */
@@ -308,6 +333,21 @@ class Processes(private val db: Database) {
                     it[CitationTable.number] = number
                     it[eli] = source.act.eli
                 }
+            }
+        }
+    }
+
+    /** Zastępuje podpisanych pod projektem poselskim. Proces musi już być zapisany. */
+    fun saveSponsors(term: Int, number: String, sponsors: List<Sponsor>) {
+        transaction(db) {
+            SponsorTable.deleteWhere { (SponsorTable.term eq term) and (SponsorTable.number eq number) }
+            SponsorTable.batchInsert(sponsors.withIndex()) { (index, s) ->
+                this[SponsorTable.term] = term
+                this[SponsorTable.number] = number
+                this[SponsorTable.position] = index
+                this[SponsorTable.name] = s.name
+                this[SponsorTable.mpId] = s.mpId
+                this[SponsorTable.representative] = s.representative
             }
         }
     }
@@ -420,4 +460,4 @@ class Processes(private val db: Database) {
     }
 }
 
-private fun escapeLike(s: String) = s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+internal fun escapeLike(s: String) = s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

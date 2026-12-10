@@ -8,25 +8,27 @@ import kotlinx.coroutines.withContext
 import org.slf4j.LoggerFactory
 import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.importeli.EliImport
+import pl.panstworp.importsejm.MpImport
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.ImportRuns
 import java.time.Clock
 import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Źródło importu; [ALL] to Sejm, ELI i budżet po kolei w jednym przebiegu. */
-enum class ImportSource { SEJM, ELI, BUDGET, ALL;
+/** Źródło importu; [MPS]: posłowie, kluby, komisje i głosowania; [ALL] to wszystkie po kolei w jednym przebiegu. */
+enum class ImportSource { SEJM, MPS, ELI, BUDGET, ALL;
     val key get() = name.lowercase()
 }
 
 /**
  * Uruchamia import w tle aplikacji; jednocześnie działa co najwyżej jeden import (Sejm i ELI zapisują te same procesy).
- * Sejm: procesy ze zmienionym `changeDate`, PDF-y z OSR i teksty projektów; ELI: akty, których jeszcze nie ma;
+ * Sejm: procesy ze zmienionym `changeDate`, PDF-y druków i teksty projektów; posłowie: posłowie, kluby, komisje i nowe głosowania; ELI: akty, których jeszcze nie ma;
  * budżet: kolejne nieopublikowane miesiące Trezora (za zamknięty rok tylko grudzień). `rederive` przelicza dane domenowe z surowych kopii bez zapytań do źródeł.
  */
 class ImportService(
     private val runs: ImportRuns,
     private val sejm: SejmImport,
+    private val mps: MpImport,
     private val eli: EliImport,
     private val trezor: TrezorImport,
     private val scope: CoroutineScope,
@@ -55,7 +57,8 @@ class ImportService(
             try {
                 count = if (source == ImportSource.ALL) {
                     // błąd jednego źródła nie zatrzymuje pozostałych
-                    listOf(ImportSource.SEJM, ImportSource.ELI, ImportSource.BUDGET).sumOf { step ->
+                    // posłowie przed procesami: wnioskodawców projektów poselskich dopasowujemy do posłów kadencji
+                    listOf(ImportSource.MPS, ImportSource.SEJM, ImportSource.ELI, ImportSource.BUDGET).sumOf { step ->
                         withContext(MDCContext(mdc + ("source" to step.key))) {
                             try {
                                 run(step, runId, term, year, mode == "rederive")
@@ -86,6 +89,10 @@ class ImportService(
             if (!rederive) stage("pobieranie") { sejm.fetch(runId, term, year) }
             stage("wyprowadzanie") { sejm.derive(runId, term, year) }
                 .also { if (!rederive) stage("teksty projektów") { sejm.fetchBillTexts(runId, term) } }
+        }
+        ImportSource.MPS -> {
+            if (!rederive) stage("pobieranie") { mps.fetch(runId, term) }
+            stage("wyprowadzanie") { mps.derive(runId, term, full = rederive) }
         }
         ImportSource.ELI -> {
             if (!rederive) stage("pobieranie") { eli.fetch(runId, term) }

@@ -130,6 +130,45 @@ test('a project without ELI shows its status, where it is now and the cited acts
   expect(section('Co ten projekt znaczy w praktyce')).toBeTruthy();
 });
 
+const votingsOf3136 = (votings: (url: URL) => Response | Promise<Response>) =>
+  stubApi((url) => (url.pathname.startsWith('/api/votings/') ? votings(url) : Response.json(law3136)));
+
+test('club results wait for the votes and the nominal list opens with each MP vote', async () => {
+  let answer: (r: Response) => void = () => {};
+  votingsOf3136(() => new Promise((resolve) => (answer = resolve)));
+  renderAt('/ustawy/3136');
+
+  const vote = within(await screen.findByRole('region', { name: 'Głosowanie nad całością' }));
+  expect(await vote.findByText('Wczytuję głosy według klubów…')).toBeTruthy();
+  answer(Response.json(voting6763));
+
+  fireEvent.click(await vote.findByRole('button', { name: 'Głosy imienne (460 posłów)' }));
+  const nominal = within(vote.getByRole('table', { name: 'Głosy imienne' }));
+  expect(nominal.getAllByRole('row')).toHaveLength(461);
+  expect(nominal.getByRole('row', { name: 'Adam Dziedzic PSL-TD za' })).toBeTruthy();
+});
+
+test('a failed load of votes says so and retries on request', async () => {
+  let calls = 0;
+  votingsOf3136(() => (++calls === 1 ? new Response(null, { status: 500 }) : Response.json(voting6763)));
+  renderAt('/ustawy/3136');
+
+  const alert = within(await screen.findByRole('alert'));
+  expect(alert.getByText('Nie udało się wczytać głosów według klubów.')).toBeTruthy();
+  fireEvent.click(alert.getByRole('button', { name: 'Spróbuj ponownie' }));
+  expect(await screen.findByRole('table', { name: 'Głosy według klubów' })).toBeTruthy();
+  expect(calls).toBe(2);
+});
+
+test('a voting not imported yet is named as missing, without a table', async () => {
+  votingsOf3136(() => Response.json({ message: 'Nie ma głosowania.' }, { status: 404 }));
+  renderAt('/ustawy/3136');
+
+  const vote = within(await screen.findByRole('region', { name: 'Głosowanie nad całością' }));
+  expect(await vote.findByText('Głosów imiennych z tego głosowania jeszcze nie pobraliśmy.')).toBeTruthy();
+  expect(vote.queryByRole('table', { name: 'Głosy według klubów' })).toBeNull();
+});
+
 test('an MP bill lists who signed it and who represents the sponsors', async () => {
   stubApi((url) =>
     url.pathname.startsWith('/api/votings/')

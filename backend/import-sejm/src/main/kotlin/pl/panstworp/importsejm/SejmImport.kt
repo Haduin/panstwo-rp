@@ -31,10 +31,12 @@ import pl.panstworp.persistence.MpName
 import pl.panstworp.persistence.Parliament
 import pl.panstworp.persistence.Processes
 import pl.panstworp.persistence.RawResponses
+import java.net.URLEncoder
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.zip.ZipInputStream
+import kotlin.text.Charsets.UTF_8
 import org.slf4j.LoggerFactory
 
 const val SEJM = "sejm"
@@ -122,8 +124,24 @@ class SejmImport(
         if (!hasActivityIn(parseStages(process["stages"] as? JsonArray), year)) return
         val resource = printPdfResource(term, number)
         if (raw.latestBytes(SEJM, resource)?.body?.isPdf() == true) return
-        val pdf = fetcher.fetch(runId, SEJM, resource, "$baseUrl/sejm/term$term/prints/$number/$number.pdf")
+        val pdf = try {
+            fetcher.fetch(runId, SEJM, resource, "$baseUrl/sejm/term$term/prints/$number/$number.pdf")
+        } catch (e: SourceException) {
+            // druk z autopoprawką ma PDF pod inną nazwą, np. „2872 (z autopoprawką).pdf”; projekt budżetu nie ma jednego PDF
+            val name = printPdfName(runId, term, number) ?: return
+            if (name == "$number.pdf") throw e
+            fetcher.fetch(runId, SEJM, resource, "$baseUrl/sejm/term$term/prints/$number/${URLEncoder.encode(name, UTF_8).replace("+", "%20")}")
+        }
         if (!pdf.body.isPdf()) throw SourceException("PDF druku nie jest PDF-em: ${pdf.body.decodeToString().take(80)}")
+    }
+
+    /** Nazwa PDF druku z listy załączników: `{nr}.pdf` albo jedyny PDF z autopoprawką; null, gdy druk nie ma takiego PDF. */
+    private suspend fun printPdfName(runId: Long, term: Int, number: String): String? {
+        val print = raw.latestJson(SEJM, printResource(term, number)).singleOrNull { it.resource == printResource(term, number) }
+            ?.let { Json.parseToJsonElement(it.body) }
+            ?: fetcher.fetch(runId, SEJM, printResource(term, number), "$baseUrl/sejm/term$term/prints/$number").requireJson("odpowiedź druku")
+        val pdfs = (print.jsonObject["attachments"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }.filter { it.endsWith(".pdf") }
+        return pdfs.firstOrNull { it == "$number.pdf" } ?: pdfs.singleOrNull { "autopoprawk" in it }
     }
 
     /** Wyprowadza procesy z aktywnością w [year] z najnowszych zapisanych odpowiedzi; zwraca ich liczbę. */

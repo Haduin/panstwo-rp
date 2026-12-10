@@ -963,10 +963,10 @@
                                             "sitting": 67,
                                             "number": 63,
                                             "sittingDay": 3,
-                                            "votedAt": "2026-10-22T09:41:12Z",
+                                            "votedAt": "2026-10-22T15:55:12Z",
                                             "kind": "electronic",
-                                            "title": "Pkt. 12 Sprawozdanie Komisji Finansów Publicznych o rządowym projekcie ustawy o zmianie ustawy o podatku akcyzowym…",
-                                            "topic": "głosowanie nad całością projektu",
+                                            "title": "Pkt. 21 Sprawozdanie Komisji o rządowym projekcie ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (druki nr 3136, 3250 i 3250-A)",
+                                            "topic": "głosowanie nad całością projektu.",
                                             "result": {
                                                 "yes": 377,
                                                 "no": 59,
@@ -984,18 +984,10 @@
                                             "clubs": [
                                                 {
                                                     "club": "KO",
-                                                    "yes": 150,
-                                                    "no": 0,
+                                                    "yes": 148,
+                                                    "no": 1,
                                                     "abstain": 0,
-                                                    "absent": 4,
-                                                    "onList": 0
-                                                },
-                                                {
-                                                    "club": "PiS",
-                                                    "yes": 130,
-                                                    "no": 0,
-                                                    "abstain": 1,
-                                                    "absent": 18,
+                                                    "absent": 7,
                                                     "onList": 0
                                                 }
                                             ],

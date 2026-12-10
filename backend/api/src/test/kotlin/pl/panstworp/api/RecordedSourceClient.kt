@@ -109,11 +109,18 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
         /** Kadencja 9: posłowie, kluby i komisje w całości, jedno głosowanie (1/1, wybór Marszałka, elektroniczne). */
         fun sejmTerm9() = RecordedSourceClient(mps(SEJM9, 9, listOf("1/1")))
 
-        /** Projekt poselski 3416 (pierwsza strona druku z podpisami) dopisany do listy procesów kadencji 10. */
-        const val PRINT_3416_LIST = "sejm/processes-term10-with-3416.json"
-        val PRINT_3416 = mapOf(
+        /**
+         * Projekty poselskie dopisane do listy procesów kadencji 10 (pierwsze strony druków z podpisami): 3416 i 2872,
+         * który ma PDF tylko pod nazwą z autopoprawką (bez nagrania `2872.pdf`).
+         */
+        const val MP_BILLS_LIST = "sejm/processes-term10-mp-bills.json"
+        val MP_BILLS = mapOf(
             "$SEJM/processes/3416" to "sejm/process-term10-3416.json",
+            "$SEJM/prints/3416" to "sejm/print-term10-3416.json",
             "$SEJM/prints/3416/3416.pdf" to "sejm/print-term10-3416.pdf",
+            "$SEJM/processes/2872" to "sejm/process-term10-2872.json",
+            "$SEJM/prints/2872" to "sejm/print-term10-2872.json",
+            "$SEJM/prints/2872/2872%20%28z%20autopoprawk%C4%85%29.pdf" to "sejm/print-term10-2872-autopoprawka.pdf",
         )
 
         private fun mps(api: String, term: Int, votings: List<String>): Map<String, String> =

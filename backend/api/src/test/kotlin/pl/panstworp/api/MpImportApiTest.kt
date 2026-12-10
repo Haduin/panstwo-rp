@@ -81,12 +81,13 @@ class MpImportApiTest {
     @Test
     fun `Sejm import links stages to the rapporteur and the voting, which becomes legislative, and reads sponsors of an MP bill`() = testApplication {
         val source = RecordedSourceClient.sejm2026()
-        RecordedSourceClient.PRINT_3416.forEach { (url, path) -> source.record(url, path) }
-        source.record(RecordedSourceClient.SEJM_LIST, RecordedSourceClient.PRINT_3416_LIST)
+        RecordedSourceClient.MP_BILLS.forEach { (url, path) -> source.record(url, path) }
+        source.record(RecordedSourceClient.SEJM_LIST, RecordedSourceClient.MP_BILLS_LIST)
         application { module(dbConfig, source) }
 
         startAndAwait(client, "mps", 10)
-        startAndAwait(client, "sejm", 10)
+        val run = startAndAwait(client, "sejm", 10)
+        assertEquals(listOf("druk 223", "druk 258"), run.errors.map { it.key })
 
         val detail = Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/3136").bodyAsText())
         val stages = detail.stages.flatMap { listOf(it) + it.children }
@@ -106,6 +107,10 @@ class MpImportApiTest {
         assertEquals(listOf(SponsorDto("Anna Maria Żukowska", 460, true)), sponsors.filter { it.representative })
         assertTrue(sponsors.all { it.mpId != null }, sponsors.filter { it.mpId == null }.toString())
         assertTrue(SponsorDto("Agnieszka Dziemianowicz-Bąk", 76, false) in sponsors)
+
+        // 2872: no 2872.pdf, the PDF is listed among print attachments under a name with the amendment.
+        val amended = Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/2872").bodyAsText()).sponsors
+        assertTrue(amended.size >= 8 && amended.any { it.representative }, amended.toString())
 
         // 611: two representatives, signatures over two pages of the print.
         val veto = Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/611").bodyAsText()).sponsors

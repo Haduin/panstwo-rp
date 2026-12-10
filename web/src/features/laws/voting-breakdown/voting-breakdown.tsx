@@ -15,6 +15,7 @@ export function VotingBreakdown({ votingKey }: VotingBreakdownProps) {
   const source = (
     <SourceInfo
       dataset="votings"
+      trigger="Źródło głosów imiennych"
       links={[
         {
           label: `API Sejmu, posiedzenie ${votingKey.sitting}, głosowanie ${votingKey.number}`,

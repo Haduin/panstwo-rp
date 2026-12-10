@@ -1,12 +1,13 @@
 import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { Text } from '@astryxdesign/core/Text';
+import { SourceInfo } from '../../../shared/source-info/source-info';
 import { isEmpty, isNotEmpty } from '../../../shared/type-guards/type-guards';
-import { representatives, signedText } from './sponsors.utils';
+import { printApiUrl, representatives, signedText } from './sponsors.utils';
 import type { SponsorsProps } from './sponsors.props';
 import './sponsors.css';
 
 /** Wnioskodawcy projektu poselskiego: liczba podpisów, przedstawiciel i rozwijana lista podpisanych. */
-export function Sponsors({ sponsors }: SponsorsProps) {
+export function Sponsors({ sponsors, printNumber }: SponsorsProps) {
   if (isEmpty(sponsors)) return null;
   const reps = representatives(sponsors);
   return (
@@ -22,6 +23,7 @@ export function Sponsors({ sponsors }: SponsorsProps) {
           ))}
         </ul>
       </Collapsible>
+      <SourceInfo dataset="sponsors" links={[{ label: `API Sejmu, druk ${printNumber} i jego PDF`, href: printApiUrl(printNumber) }]} />
     </div>
   );
 }

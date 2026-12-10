@@ -14,12 +14,15 @@ export const VOTE_LABEL: Record<VoteDto, string> = {
 
 const NO_CLUB = 'bez klubu';
 
+const COUNT = { type: 'pixel', value: 96 } as const;
+
 export const CLUB_COLUMNS: TableColumn<TableRow>[] = [
-  { key: 'club', header: 'Klub' },
-  { key: 'yes', header: 'Za', align: 'end' },
-  { key: 'no', header: 'Przeciw', align: 'end' },
-  { key: 'abstain', header: 'Wstrzymało się', align: 'end' },
-  { key: 'absent', header: 'Nieobecni', align: 'end' },
+  // skróty klubów z API (np. „Konfederacja_KP”) nie łamią się; węższa kolumna ucinała je na telefonie
+  { key: 'club', header: 'Klub', width: { type: 'pixel', value: 150 } },
+  { key: 'yes', header: 'Za', align: 'end', width: COUNT },
+  { key: 'no', header: 'Przeciw', align: 'end', width: COUNT },
+  { key: 'abstain', header: 'Wstrzymało się', align: 'end', width: COUNT },
+  { key: 'absent', header: 'Nieobecni', align: 'end', width: COUNT },
 ];
 
 export const VOTE_COLUMNS: TableColumn<TableRow>[] = [

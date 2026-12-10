@@ -54,7 +54,7 @@ export function ProcessRecord({ detail }: ProcessRecordProps) {
             <MetadataListItem label="Wpłynęła do Sejmu">{formatDate(process.receivedOn)}</MetadataListItem>
           )}
         </MetadataList>
-        <Sponsors sponsors={detail.sponsors} />
+        <Sponsors sponsors={detail.sponsors} printNumber={process.number} />
         <p className="detail-links">
           <Link href={sejmUrl(process.number)}>Strona druku w Sejmie ↗</Link>
           {publication?.isapUrl && <Link href={publication.isapUrl}>Tekst w ISAP ↗</Link>}

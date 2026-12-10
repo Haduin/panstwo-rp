@@ -11,4 +11,6 @@ export interface SourceInfoProps {
   links: SourceLink[];
   /** czas pobrania rekordu (ISO 8601); bez niego pokazujemy ostatnie pobranie ze źródła */
   fetchedAt?: string;
+  /** widoczny podpis przycisku, gdy w jednej sekcji są dwa źródła; domyślnie „Źródło danych” */
+  trigger?: string;
 }

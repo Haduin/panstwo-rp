@@ -117,7 +117,7 @@ Szczegóły w `docs/koncepcja-prawo-jak-git.md`. W skrócie:
 - [ ] Porównanie „prognoza OSR a wykonanie”: zestawić prognozę z wykonaniem dochodów/wydatków z MF (zbiór 163) dla właściwego podatku lub działu w kolejnych latach.
 
 ### Dane budżetowe
-- [ ] Dochody samorządów (udziały w PIT/CIT): źródło wskazane w researchu (dane.gov.pl, zbiory 3313 i 1878, oraz 872 dla Rb-27S/Rb-28S), do weryfikacji. Bez nich skutki ustaw podatkowych dla budżetu państwa są niepełne (np. PIT 2025).
+- [ ] Dochody samorządów (udziały w PIT/CIT), ustalone 2026-12-11. Sumy krajowe są już w Rb-27 (rozdziały 75621/75622/75623/75640/75634, kwoty ujemne): PIT i CIT brutto i udziały w #64; sektor JST razem ze zbioru 4315 w #29, sekcja „Samorządy” w #79. Dane per JST (3313/1878, Rb-27S z 872, GUS BDL, klucz TERYT) w #80. Fakty: research §3.5 i §3.8.
 - [ ] Miesięczne szacunki wykonania z gov.pl (PDF) do bieżącego śledzenia roku.
 - [ ] Podział projektu budżetu na działy (tylko PDF z załącznikami do druku).
 

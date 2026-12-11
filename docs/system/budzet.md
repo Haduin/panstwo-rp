@@ -8,11 +8,11 @@ Strona `/budzet` pokazuje budżet państwa w bieżącym roku (2026) i w latach 2
 - Kafelki: dochody, wydatki, deficyt lub nadwyżka, w mld zł i jako procent planu.
 - Wykonanie narastająco, miesiąc po miesiącu: wykres z linią planu. Dla części miesięcy (w 2026 r. styczeń–marzec) Ministerstwo Finansów nie podaje planu i wykres to zaznacza.
 - Dochody według tytułów: VAT, akcyza, CIT, PIT i pozostałe. PIT i CIT są tu po przekazaniu udziałów samorządom.
-- PIT i CIT: ile trafia do samorządów. Przy każdym z tych podatków trzy kwoty: wszystkie wpływy, część przekazana gminom, powiatom i województwom oraz to, co zostaje w budżecie państwa, z planem dla tej ostatniej kwoty. W roku w toku reszta może być ujemna, bo zwroty z rozliczeń rocznych obniżają wpływy, a udziały płyną co miesiąc.
+- PIT i CIT: ile trafia do samorządów. Przy każdym z tych podatków trzy kwoty: wszystkie wpływy, część przekazana gminom, powiatom i województwom oraz to, co zostaje w budżecie państwa, z planem dla tej ostatniej kwoty. W roku w toku reszta może być ujemna, bo zwroty z rozliczeń rocznych obniżają wpływy.
 - Wydatki według działów: 15 największych działów i reszta razem.
 - Komu budżet przekazuje pieniądze: dotacje do FUS (ZUS), KRUS, funduszu emerytur pomostowych, NFZ, świadczenia zlecone oraz subwencja i dotacje dla samorządów. Nota przypomina, że NFZ i ZUS utrzymują się głównie ze składek, nie z budżetu.
-- Budżet państwa w latach 2015–2026: wykres i tabela dochodów, wydatków, wyniku i planu oraz VAT i akcyzy.
-- PIT i CIT w latach 2015–2026: te same trzy kwoty co wyżej, rok po roku. W 2025 r. z PIT wpłynęło 202,8 mld zł, samorządy dostały 174,1 mld zł, a w budżecie państwa zostało 28,8 mld zł. Rok w toku jest wyróżniony, bo nie jest zamknięty. Kwoty są nominalne, bez inflacji.
+- Budżet państwa w latach 2015–2026: wykres i tabela dochodów, wydatków, wyniku i planu oraz VAT i akcyzy. Rok w toku jest wyróżniony, bo nie jest zamknięty. Kwoty są nominalne, bez inflacji.
+- PIT i CIT w latach 2015–2026: te same trzy kwoty co wyżej, rok po roku. W 2025 r. z PIT wpłynęło 202,8 mld zł, samorządy dostały 174,1 mld zł, a w budżecie państwa zostało 28,8 mld zł.
 - Wydatki według działów w latach: „–” oznacza, że dział nie miał wydatków albo jeszcze nie istniał.
 
 ## Skąd są dane

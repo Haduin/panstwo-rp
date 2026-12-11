@@ -56,3 +56,12 @@ internal object BudgetTransferView : Table("budget_transfer") {
     val plan = decimal("plan", 18, 2)
     val executed = decimal("executed", 18, 2)
 }
+
+internal object BudgetJstTaxShareView : Table("budget_jst_tax_share") {
+    val year = integer("year")
+    val month = integer("month")
+    val tax = text("tax")
+    val level = text("level")
+    val plan = decimal("plan", 18, 2)
+    val executed = decimal("executed", 18, 2)
+}

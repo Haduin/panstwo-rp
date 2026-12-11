@@ -104,6 +104,18 @@ _Avoid_: źródło, źródło dochodu (słowo „źródło” jest zarezerwowane
 Wpływy budżetu z podatków, opłat i innych tytułów, niebędące zaciąganiem długu.
 _Avoid_: przychody (w nomenklaturze MF przychody to finansowanie, głównie dług)
 
+**Udziały JST w PIT/CIT**:
+Część wpływów z PIT i CIT należna gminom, powiatom, województwom i związkowi metropolitalnemu. Budżet państwa przekazuje ją co miesiąc i w Rb-27 księguje jako ujemne dochody (rozdziały 75621, 75622, 75623, 75634, 75640).
+_Avoid_: dotacja, subwencja (to inne przepływy z budżetu do samorządów)
+
+**Wpływy brutto**:
+Wszystko, co wpłynęło z danego podatku, przed odjęciem udziałów JST.
+_Avoid_: dochody budżetu państwa (to kwota po odjęciu udziałów)
+
+**Dochody budżetu państwa z PIT/CIT (netto)**:
+Wpływy brutto minus udziały JST, czyli to, co z podatku zostaje w budżecie państwa. Do tej kwoty odnosi się plan MF. W trakcie roku może być ujemna, bo zwroty z rozliczeń rocznych obniżają wpływy, a udziały płyną co miesiąc.
+_Avoid_: PIT, CIT (bez dopowiedzenia, o którą kwotę chodzi)
+
 ## Dane
 
 **Źródło danych**:

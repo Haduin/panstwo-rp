@@ -65,6 +65,22 @@
             "planAfterChanges": 341500000000.0,
             "executed": 244086456720.0
           }
+        },
+        {
+          "code": "pit",
+          "name": "Podatek dochodowy od osób fizycznych (PIT)",
+          "amounts": {
+            "planAfterChanges": 32036796000.0,
+            "executed": 156814096870.04
+          }
+        },
+        {
+          "code": "pit_jst_share",
+          "name": "Udziały samorządów w PIT",
+          "amounts": {
+            "planAfterChanges": 0.0,
+            "executed": -163945204167.0
+          }
         }
       ],
       "expenditureByDivision": [

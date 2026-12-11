@@ -91,9 +91,8 @@ export function HistoryChart({ years }: HistoryChartProps) {
         </BarChart>
       </div>
       <Text as="p" type="supporting" color="secondary" textWrap="pretty">
-        To dochody budżetu państwa. Udziały samorządów w PIT i CIT do niego nie trafiają, a od 2025 r. samorządy dostają
-        znacznie większą część PIT. Dlatego spadek PIT w budżecie państwa nie oznacza, że podatnicy zapłacili mniej. Kwoty nie
-        uwzględniają inflacji.
+        To dochody budżetu państwa. Część wpływów z PIT i CIT należy do samorządów, a od 2025 r. samorządy dostają znacznie
+        większą część PIT: ile trafia do nich w każdym roku, pokazuje sekcja „PIT i CIT w latach”. Kwoty nie uwzględniają inflacji.
       </Text>
       <DataTable
         label={`Budżet państwa w latach ${range}, wykonanie i plan po zmianach, mld zł`}

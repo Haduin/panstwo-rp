@@ -32,6 +32,9 @@ export const ON_LIST_CLUB_COLUMNS: TableColumn<TableRow>[] = [
   { key: 'absent', header: 'Nieobecni', align: 'end', width: COUNT },
 ];
 
+/** głosów imiennych na stronę tabeli (Sejm ma 460 posłów) */
+export const VOTES_PAGE_SIZE = 25;
+
 export const VOTE_COLUMNS: TableColumn<TableRow>[] = [
   { key: 'name', header: 'Poseł' },
   { key: 'club', header: 'Klub' },

@@ -5,7 +5,7 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import type { VoteDto } from '../../../api/generated';
 import { Table } from '../../../shared/table/table';
 import { isEmpty } from '../../../shared/type-guards/type-guards';
-import { VOTE_COLUMNS, voteRows } from '../../../shared/voting/voting.utils';
+import { VOTE_COLUMNS, VOTES_PAGE_SIZE, voteRows } from '../../../shared/voting/voting.utils';
 import { ALL, clubOptions, filterVotes, voteOptions } from './nominal-votes.utils';
 import type { NominalVotesProps } from './nominal-votes.props';
 import './nominal-votes.css';
@@ -48,7 +48,7 @@ export function NominalVotes({ voting, search, onSearch }: NominalVotesProps) {
         </div>
       ) : (
         <>
-          <Table label="Głosy imienne" rows={voteRows({ ...voting, votes: shown })} columns={VOTE_COLUMNS} />
+          <Table label="Głosy imienne" rows={voteRows({ ...voting, votes: shown })} columns={VOTE_COLUMNS} pageSize={VOTES_PAGE_SIZE} />
           {hasFilters && (
             <Button
               label="Wyczyść filtry"

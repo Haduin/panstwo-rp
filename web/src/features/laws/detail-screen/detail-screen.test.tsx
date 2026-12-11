@@ -145,8 +145,9 @@ test('club results wait for the votes and the nominal list opens with each MP vo
 
   fireEvent.click(await vote.findByRole('button', { name: 'Głosy imienne (460 posłów)' }));
   const nominal = within(vote.getByRole('table', { name: 'Głosy imienne' }));
-  expect(nominal.getAllByRole('row')).toHaveLength(461);
-  expect(nominal.getByRole('row', { name: 'Adam Dziedzic PSL-TD za' })).toBeTruthy();
+  // 25 na stronę plus nagłówek
+  expect(nominal.getAllByRole('row')).toHaveLength(26);
+  expect(vote.getByRole('navigation', { name: 'Strony: Głosy imienne' })).toBeTruthy();
   expect(vote.getByRole('link', { name: /^Szczegóły głosowania/ }).getAttribute('href')).toBe('/glosowania/67/63');
 });
 

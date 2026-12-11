@@ -2,7 +2,7 @@ package pl.panstworp.api.models
 
 import kotlinx.serialization.Serializable
 
-/** Źródło danych (`sejm`, `eli`, `trezor`) i czas ostatniej udanej odpowiedzi z niego (ISO 8601). */
+/** Źródło danych (`sejm`, `eli`, `trezor`, `mf-series`) i czas ostatniej udanej odpowiedzi z niego (ISO 8601). */
 @Serializable
 data class SourceFetch(val source: String, val lastFetchedAt: String)
 

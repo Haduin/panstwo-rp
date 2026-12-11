@@ -9,6 +9,7 @@ import pl.panstworp.api.routes.governmentRoutes
 import pl.panstworp.api.routes.healthRoutes
 import pl.panstworp.api.routes.importRoutes
 import pl.panstworp.api.routes.processRoutes
+import pl.panstworp.api.routes.publicFinanceRoutes
 import pl.panstworp.api.routes.sourceRoutes
 import pl.panstworp.api.routes.votingRoutes
 
@@ -22,5 +23,6 @@ fun Application.configureRouting() {
         votingRoutes()
         sourceRoutes()
         governmentRoutes()
+        publicFinanceRoutes()
     }
 }

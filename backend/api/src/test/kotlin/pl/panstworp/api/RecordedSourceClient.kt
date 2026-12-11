@@ -52,6 +52,7 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
             path.endsWith(".html") -> "text/html"
             path.endsWith(".pdf") -> "application/pdf"
             path.endsWith(".docx") -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            path.endsWith(".xlsx") -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             else -> "application/json"
         }
         return SourceResponse(url, 200, type, body)
@@ -64,11 +65,19 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
         private const val TREZOR = "https://trezor-api.mf.gov.pl/api/v1"
         const val SEJM_LIST = "$SEJM/processes?documentType=projekt%20ustawy&limit=5000"
 
-        /** Sejm, ELI (z postanowieniami o składzie rządu) i Trezor razem, do pełnego importu. */
+        /** Sejm, ELI (z postanowieniami o składzie rządu), Trezor i szeregi MF razem, do pełnego importu. */
         fun all2026(): RecordedSourceClient {
             val trezor = trezor2026()
-            return RecordedSourceClient(government2026().recordings + trezor.recordings, trezor.noContent)
+            return RecordedSourceClient(government2026().recordings + trezor.recordings + publicFinance().recordings, trezor.noContent)
         }
+
+        const val SERIES_LIST = "https://api.dane.gov.pl/1.4/datasets/4315/resources?sort=-data_date&per_page=10"
+        const val SERIES_FILE = "https://api.dane.gov.pl/media/resources/20261102/Szeregi_czasowe__finanse_publiczne.xlsx"
+
+        /** Szeregi czasowe MF (dane.gov.pl, zbiór 4315): lista zasobów przycięta do pliku z 2026-11-02 i sam plik (I kw. 2004 – II kw. 2026). */
+        fun publicFinance() = RecordedSourceClient(
+            mapOf(SERIES_LIST to "dane-gov/datasets-4315-resources.json", SERIES_FILE to "dane-gov/szeregi-4315-2026-11-02.xlsx"),
+        )
 
         /**
          * Próbka styczeń–wrzesień 2026 (Rb-27: część 77, rozdziały 75690 i 75652, oraz część 23; Rb-28: część 23, we wrześniu także transfery do FUS, KRUS, NFZ i JST, z NFZ powtórzonym w sprawozdaniu zbiorczym),

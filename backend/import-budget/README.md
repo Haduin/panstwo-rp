@@ -1,6 +1,6 @@
 # import-budget
 
-Import budżetu państwa (dochody i wydatki, plan i wykonanie) z Trezor API Ministerstwa Finansów.
+Import budżetu państwa (dochody i wydatki, plan i wykonanie) z Trezor API Ministerstwa Finansów oraz szeregów czasowych MF sektora finansów publicznych (budżet państwa, JST, FUS, FER, FP, NFZ, fundusze BGK) z dane.gov.pl. Opis szeregów: [Szeregi czasowe MF](#szeregi-czasowe-mf-danegovpl-zbiór-4315).
 
 ## Co robi
 
@@ -61,4 +61,23 @@ Widok `budget_transfer` ([V8__budget_transfer.sql](../persistence/src/main/resou
 - Przerwany w połowie miesiąc zostawia w `raw_response` część stron. Kontrola kompletu w `derive` zgłosi wtedy błąd „brak strony sprawozdania” albo „niepełne stronicowanie”.
 - Słowniki są pobierane w całości przy każdym przebiegu.
 - Widok nazw działów zakłada, że słownik działów mieści się na jednej stronie ([V7__budget.sql:76](../persistence/src/main/resources/db/migration/V7__budget.sql#L76)).
-- Tylko budżet państwa (Rb-27, Rb-28). Bez samorządów, funduszy i pierwotnego planu z ustawy budżetowej.
+- Trezor to tylko budżet państwa (Rb-27, Rb-28), bez pierwotnego planu z ustawy budżetowej. Samorządy i fundusze w ujęciu zbiorczym dają szeregi MF (niżej).
+
+## Szeregi czasowe MF (dane.gov.pl, zbiór 4315)
+
+`PublicFinanceSeriesImport` ([PublicFinanceSeriesImport.kt:28](src/main/kotlin/pl/panstworp/importbudget/PublicFinanceSeriesImport.kt#L28)), źródło `mf-series`, też w dwóch krokach (ADR 0001). Plik XLSX czyta Apache POI (ADR 0002).
+
+1. `fetch(runId)` ([PublicFinanceSeriesImport.kt:36](src/main/kotlin/pl/panstworp/importbudget/PublicFinanceSeriesImport.kt#L36)): pobiera listę zasobów zbioru (`https://api.dane.gov.pl/1.4/datasets/4315/resources?sort=-data_date&per_page=10`, zasób `dataset/4315/resources`) i bierze pierwszy plik XLSX. MF przy każdej publikacji wstawia nowy zasób z nowym adresem i `data_date`, więc plik zapisujemy jako `series/{data_date}/{id zasobu}` i pobieramy tylko wtedy, gdy takiego jeszcze nie ma ([PublicFinanceSeriesImport.kt:45](src/main/kotlin/pl/panstworp/importbudget/PublicFinanceSeriesImport.kt#L45)). Odpowiedź, która nie jest ZIP-em (np. strona HTML z kodem 200), to błąd rekordu, a następny przebieg pobierze plik ponownie.
+2. `derive(runId)` ([PublicFinanceSeriesImport.kt:53](src/main/kotlin/pl/panstworp/importbudget/PublicFinanceSeriesImport.kt#L53)): bez zapytań. Z najnowszego zapisanego pliku (najpóźniejsza `data_date`) czyta arkusze z nagłówkiem „podmiot | wyszczególnienie | jednostka | I kw. RRRR …” ([PublicFinanceSeriesImport.kt:120](src/main/kotlin/pl/panstworp/importbudget/PublicFinanceSeriesImport.kt#L120)) i zastępuje całą tabelę `public_finance_series` w jednej transakcji (plik ma zawsze pełną historię). Potem samokontrola udziałów JST (niżej). Plik ma ok. 135 kB, więc `derive` idzie przy każdym przebiegu, także bez nowego pliku.
+
+Plik (stan z 2026-11-02): arkusze BP (od I kw. 2004, mln zł), JST (od I kw. 2008, mld zł), FUS, FER, FP, NFZ (od I kw. 2009, mln zł), BGK (6 funduszy, od I kw. 2020, mln zł). **Wartości są kwartalne, nie narastające**: rok to suma czterech kwartałów (NFZ 2025: przychody 213,66 mld zł, składki 170,19 mld zł; JST 2025: udział w PIT 173,45 mld zł). „b.d.” to brak rekordu, nie zero.
+
+Arkusz JST ma pozycje: dochody ogółem, dochody własne, podatek dochodowy od osób prawnych, podatek dochodowy od osób fizycznych (to udziały JST w CIT i PIT), dotacje celowe, dotacje rozwojowe, dotacje §§ 205 i 625, subwencja ogólna, wydatki ogółem, wydatki majątkowe, wydatki bieżące, w tym wynagrodzenia z pochodnymi, wynik.
+
+Zapis: `public_finance_series` (podmiot = nazwa arkusza, `position` = numer wiersza, kwartał, wartość w jednostce ze źródła, `raw_response_id`; migracja `V12__public_finance_series.sql`). API: `GET /api/public-finance/entities/{entity}`. Ręcznie: `POST /api/import-runs?source=public_finance`; co noc w `source=all` po budżecie.
+
+### Samokontrola udziałów JST w PIT i CIT
+
+`jstShareMismatches` ([PublicFinanceSeriesImport.kt:100](src/main/kotlin/pl/panstworp/importbudget/PublicFinanceSeriesImport.kt#L100)) porównuje udziały przekazane według Rb-27 budżetu państwa (rozdziały 75621, 75622, 75623, 75640; § 001x = PIT, § 002x = CIT; narastająco do końca marca, czerwca, września, grudnia) z sumą kwartałów arkusza JST. Tolerancja 0,1 mld zł, bo arkusz jest w mld zł. Rozbieżność idzie do logu jako ostrzeżenie (nie do przebiegu ani interfejsu): oznacza zwykle zmianę rozdziałów udziałów w klasyfikacji (np. 75640 od 2025 r.). Okres bez kompletu kwartałów w szeregach jest pomijany.
+
+Metropolia (rozdział 75634) jest poza porównaniem: MF nie liczy jej do JST w szeregach. Różnica PIT 2018–2025 to dokładnie jej udział (2025: 0,615 mld zł). Na danych 2015 – III kw. 2026 (sprawdzone 2026-12-11) bez metropolii wszystkie 26 okresów zgadza się co do 0,012 mld zł.

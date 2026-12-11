@@ -44,6 +44,12 @@ POST {{baseUrl}}/api/import-runs?source=budget&year=2026
 ### Budżet państwa 2026: plan po zmianach i wykonanie
 GET {{baseUrl}}/api/budget/2026
 
+### Uruchom import szeregów czasowych MF (dane.gov.pl, zbiór 4315; plik pobierany tylko, gdy MF opublikował nowy)
+POST {{baseUrl}}/api/import-runs?source=public_finance
+
+### Samorządy (JST): dochody, udziały w PIT i CIT, wydatki, wynik; wartości kwartalne w mld zł
+GET {{baseUrl}}/api/public-finance/entities/JST
+
 ### Nieznane źródło (400)
 POST {{baseUrl}}/api/import-runs?source=gus
 

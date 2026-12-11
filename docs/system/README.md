@@ -12,6 +12,7 @@ Serwis jest w wersji próbnej. Obejmuje 10. kadencję Sejmu i budżet państwa z
 | [Głosowania](glosowania.md) | głosowania Sejmu, wyniki według klubów, głosy posłów | `/glosowania` |
 | [Rada Ministrów](rzad.md) | skład rządu dziś i wcześniej | `/rzad` |
 | [Budżet państwa](budzet.md) | wykonanie budżetu w roku, historia od 2015 r., przekazy do funduszy i samorządów | `/budzet` |
+| [Finanse publiczne](finanse-publiczne.md) | samorządy, NFZ, fundusze ZUS, KRUS i BGK, kwartalnie | na razie tylko API |
 | [Pobieranie danych](pobieranie-danych.md) | skąd i jak często przychodzą dane, co się dzieje przy awarii źródła | `/zrodla`, `/stan` |
 
 ## Jak dane się łączą
@@ -22,6 +23,7 @@ Serwis jest w wersji próbnej. Obejmuje 10. kadencję Sejmu i budżet państwa z
 | PDF druku z API Sejmu | tabela OSR „Wpływ na sektor finansów publicznych”, pismo przewodnie | strona ustawy: prognoza kosztów, przedstawiciel rządu |
 | API ELI (Dziennik Ustaw, Monitor Polski) | ustawy ogłoszone, akty przez nie zmieniane, postanowienia o składzie rządu | strona ustawy: „Na co wpływa”; Rada Ministrów |
 | Trezor API Ministerstwa Finansów | sprawozdania Rb-27 (dochody) i Rb-28 (wydatki) budżetu państwa | budżet |
+| dane.gov.pl, szeregi czasowe MF (zbiór 4315) | kwartalne dochody, wydatki i wynik samorządów, NFZ i funduszy | na razie tylko API |
 
 Połączenia między ekranami:
 

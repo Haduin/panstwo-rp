@@ -7,8 +7,8 @@
 
 ## Jak działa pobieranie
 
-- Codziennie ok. 3:00 serwis pobiera po kolei: posłów i głosowania, procesy legislacyjne, akty z ELI, skład rządu i budżet.
-- Pobierane jest tylko to, co się zmieniło: procesy ze zmianą od początku roku, nowe głosowania, akty, których jeszcze nie mamy, nowe postanowienia o składzie rządu, nowe miesiące budżetu.
+- Codziennie ok. 3:00 serwis pobiera po kolei: posłów i głosowania, procesy legislacyjne, akty z ELI, skład rządu, budżet i szeregi czasowe MF z dane.gov.pl.
+- Pobierane jest tylko to, co się zmieniło: procesy ze zmianą od początku roku, nowe głosowania, akty, których jeszcze nie mamy, nowe postanowienia o składzie rządu, nowe miesiące budżetu, nowa publikacja szeregów MF.
 - Każdą odpowiedź źródła zapisujemy w niezmienionej postaci, z datą pobrania i adresem. Wszystko, co widać w serwisie, liczymy z tej kopii, więc da się to odtworzyć, nawet gdy źródło się zmieni.
 - Błąd jednego źródła nie zatrzymuje pozostałych.
 

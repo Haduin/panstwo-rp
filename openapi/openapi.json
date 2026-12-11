@@ -849,7 +849,7 @@
                     {
                         "name": "source",
                         "in": "query",
-                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), government (skład Rady Ministrów z postanowień Prezydenta w M.P.), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)",
+                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), government (skład Rady Ministrów z postanowień Prezydenta w M.P.), budget (budżet państwa z Trezora), public_finance (szeregi czasowe MF: budżet państwa, JST, FUS, FER, FP, NFZ, fundusze BGK; dane.gov.pl, zbiór 4315) albo all (wszystkie po kolei)",
                         "required": true,
                         "deprecated": false,
                         "explode": false,
@@ -1312,6 +1312,90 @@
                                             }
                                         ]
                                     }
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/public-finance/entities/{entity}": {
+            "get": {
+                "tags": [
+                    "public-finance"
+                ],
+                "summary": "Szeregi kwartalne podmiotu sektora finansów publicznych: przychody, koszty i wynik (MF, dane.gov.pl, zbiór 4315)",
+                "description": "Wartości za kwartał, nie narastająco (rok = suma czterech kwartałów), w jednostce wiersza: `mln zł` (BP, FUS, FER, FP, NFZ, BGK) albo `mld zł` (JST). Ujęcia się różnią: budżet państwa i JST kasowo, fundusze według planów finansowych. Podmiotów nie należy sumować: dotacje z budżetu są też przychodem funduszy i JST. Wiersze w kolejności arkusza MF; podpozycje („w tym”, „ze składek”) bez wcięć.",
+                "operationId": "getPublicFinanceEntity",
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "description": "Arkusz MF: BP, JST, FUS, FER, FP, NFZ albo BGK (wielkość liter bez znaczenia)",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pozycje podmiotu z wartościami kwartalnymi od najstarszego kwartału.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicFinanceEntity"
+                                },
+                                "examples": {
+                                    "NFZ, 2025": {
+                                        "value": {
+                                            "entity": "NFZ",
+                                            "sourceUrl": "https://api.dane.gov.pl/media/resources/20261102/Szeregi_czasowe__finanse_publiczne.xlsx",
+                                            "fetchedAt": "2026-12-11T03:20:00Z",
+                                            "rows": [
+                                                {
+                                                    "subject": "Narodowy Fundusz Zdrowia",
+                                                    "item": "Przychody",
+                                                    "unit": "mln zł",
+                                                    "values": [
+                                                        {
+                                                            "year": 2025,
+                                                            "quarter": 4,
+                                                            "value": 56046.79085
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "subject": "Narodowy Fundusz Zdrowia",
+                                                    "item": "ze składek",
+                                                    "unit": "mln zł",
+                                                    "values": [
+                                                        {
+                                                            "year": 2025,
+                                                            "quarter": 4,
+                                                            "value": 43714.99509
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nieznany podmiot albo szeregów jeszcze nie zaimportowano.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2198,6 +2282,7 @@
                     "eli",
                     "government",
                     "budget",
+                    "public_finance",
                     "all"
                 ]
             },
@@ -2670,6 +2755,94 @@
                     "source": {
                         "title": "String",
                         "type": "string"
+                    }
+                }
+            },
+            "PublicFinanceRow": {
+                "title": "PublicFinanceRow",
+                "required": [
+                    "item",
+                    "subject",
+                    "unit",
+                    "values"
+                ],
+                "type": "object",
+                "properties": {
+                    "subject": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "item": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "unit": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "values": {
+                        "title": "ArrayList<QuarterValue>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuarterValue"
+                        }
+                    }
+                }
+            },
+            "QuarterValue": {
+                "title": "QuarterValue",
+                "required": [
+                    "quarter",
+                    "value",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "year": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "quarter": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "value": {
+                        "title": "Double",
+                        "type": "number",
+                        "format": "double"
+                    }
+                }
+            },
+            "PublicFinanceEntity": {
+                "title": "PublicFinanceEntity",
+                "required": [
+                    "entity",
+                    "fetchedAt",
+                    "rows",
+                    "sourceUrl"
+                ],
+                "type": "object",
+                "properties": {
+                    "entity": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "sourceUrl": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fetchedAt": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "rows": {
+                        "title": "ArrayList<PublicFinanceRow>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicFinanceRow"
+                        }
                     }
                 }
             }

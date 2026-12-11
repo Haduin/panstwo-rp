@@ -43,7 +43,7 @@ fun Route.importRoutes() {
         summary = "Uruchamia import w tle (tylko z localhost): jedno źródło albo pełny, przyrostowo; albo samo przeliczenie z surowych kopii"
         request {
             queryParameter<ImportSourceDto>("source") {
-                description = "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), government (skład Rady Ministrów z postanowień Prezydenta w M.P.), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)"
+                description = "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), government (skład Rady Ministrów z postanowień Prezydenta w M.P.), budget (budżet państwa z Trezora), public_finance (szeregi czasowe MF: budżet państwa, JST, FUS, FER, FP, NFZ, fundusze BGK; dane.gov.pl, zbiór 4315) albo all (wszystkie po kolei)"
                 required = true
             }
             queryParameter<Int>("term") { description = "Kadencja Sejmu (domyślnie $DEFAULT_TERM; sejm, mps, eli, all)"; required = false }
@@ -68,7 +68,7 @@ fun Route.importRoutes() {
         }
         val params = call.request.queryParameters
         val source = params["source"]?.let { decodeEnum<ImportSourceDto>(it) }
-            ?: throw BadRequestException("Nieznane źródło: ${params["source"]}. Dostępne: sejm, mps, eli, budget, all.")
+            ?: throw BadRequestException("Nieznane źródło: ${params["source"]}. Dostępne: sejm, mps, eli, government, budget, public_finance, all.")
         val term = params["term"]?.toIntOrNull() ?: DEFAULT_TERM
         val year = params["year"]?.toIntOrNull() ?: LocalDate.now(clock).year
         val mode = if (params["rederive"] == "true") ImportMode.REDERIVE else ImportMode.MANUAL

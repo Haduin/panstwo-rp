@@ -1,5 +1,6 @@
 package pl.panstworp.api
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -65,6 +66,8 @@ class ImportService(
                         withContext(MDCContext(mdc + ("source" to step.key))) {
                             try {
                                 run(step, runId, term, year, mode == "rederive")
+                            } catch (e: CancellationException) {
+                                throw e // zamknięcie aplikacji kończy cały przebieg, a nie tylko ten krok
                             } catch (e: Exception) {
                                 log.error("Import {} przerwany", step.key, e)
                                 runCatching { runs.addError(runId, "import ${step.key}", e.message ?: e.toString()) }
@@ -75,6 +78,10 @@ class ImportService(
                 } else {
                     run(source, runId, term, year, mode == "rederive")
                 }
+            } catch (e: CancellationException) {
+                log.warn("Import anulowany (zamknięcie aplikacji)")
+                runCatching { runs.addError(runId, "import", "Import anulowany przy zamknięciu aplikacji.") }
+                throw e
             } catch (e: Exception) {
                 log.error("Import przerwany", e)
                 runCatching { runs.addError(runId, "import", e.message ?: e.toString()) }

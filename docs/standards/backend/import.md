@@ -11,9 +11,9 @@
 **Dlaczego:** jedno miejsce na limity i User-Agent oraz punkt podstawienia nagrań w testach.
 
 ### Błąd rekordu nie przerywa importu
-**Rób:** `try/catch` wokół pojedynczego rekordu i `runs.addError(log, runId, "druk $number", e)`; klucz błędu czytelny dla człowieka. Wyjątek: blokada źródła (`SourceBlockedException`) przerywa cały przebieg, a `addError` sam ją przepuszcza.
-**Unikaj:** jednego wyjątku, który kończy cały przebieg, i cichego pomijania rekordu.
-**Dlaczego:** źródła mają pojedyncze zepsute rekordy, a operator musi je widzieć w `/api/import-runs`.
+**Rób:** `try/catch` wokół pojedynczego rekordu i `runs.addError(log, runId, "druk $number", e)`; klucz błędu czytelny dla człowieka. Wyjątki: blokada źródła (`SourceBlockedException`) i anulowanie korutyny (`CancellationException`, np. zamknięcie aplikacji) przerywają cały przebieg, a `addError` sam je przepuszcza. Własny `catch (e: Exception)` w kodzie `suspend` (jak w `ImportService.start`) przepuszcza `CancellationException` osobnym `catch` przed nim.
+**Unikaj:** jednego wyjątku, który kończy cały przebieg, cichego pomijania rekordu i łapania anulowania jako błędu.
+**Dlaczego:** źródła mają pojedyncze zepsute rekordy, a operator musi je widzieć w `/api/import-runs`; złapane anulowanie zapisałoby błąd dla każdego kolejnego rekordu zamiast zakończyć przebieg.
 
 ### 200 to jeszcze nie sukces
 **Rób:** sprawdzaj typ treści (`Fetched.json`); HTML zamiast JSON (np. przerwa techniczna) zgłaszaj jako błąd rekordu.

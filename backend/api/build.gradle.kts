@@ -37,8 +37,12 @@ tasks.test {
     systemProperty("openapi.spec", openApiSpec)
     inputs.file(openApiSpec).optional()
     // ./gradlew :api:test -PupdateOpenApi zapisuje spec z tras do openapi/openapi.json
-    if (project.hasProperty("updateOpenApi")) systemProperty("openapi.update", "true")
-    outputs.upToDateWhen { !project.hasProperty("updateOpenApi") }
+    // właściwość czytana przy konfiguracji: configuration cache nie pozwala sięgać po `project` w trakcie wykonania
+    val updateOpenApi = project.hasProperty("updateOpenApi")
+    if (updateOpenApi) systemProperty("openapi.update", "true")
+    outputs.upToDateWhen { !updateOpenApi }
+    // zapis openapi.json to efekt uboczny spoza wyjść zadania: wynik z build cache by go pominął
+    outputs.cacheIf { !updateOpenApi }
 }
 
 // Lokalnie zmienne z ../.env (poza repo); zmienne już ustawione w powłoce mają pierwszeństwo.

@@ -1,7 +1,7 @@
 package pl.panstworp.importsejm
 
 import pl.panstworp.domain.Sponsor
-import pl.panstworp.persistence.MpName
+import pl.panstworp.persistence.repositories.MpName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

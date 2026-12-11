@@ -1,8 +1,9 @@
-package pl.panstworp.persistence
+package pl.panstworp.persistence.repositories
 
 import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.*
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import pl.panstworp.persistence.database.dbQuery
+import pl.panstworp.persistence.tables.*
 import pl.panstworp.domain.Amendment
 import pl.panstworp.domain.AuthorizedOffice
 import pl.panstworp.domain.GovernmentRepresentative
@@ -24,194 +25,9 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 
-internal fun Instant.odt(): OffsetDateTime = atOffset(ZoneOffset.UTC)
-
-data class ImportErrorRecord(val key: String, val message: String)
-
-data class ImportRunRecord(
-    val id: Long,
-    val source: String,
-    val mode: String,
-    val startedAt: Instant,
-    val finishedAt: Instant?,
-    val recordCount: Int?,
-    val errors: List<ImportErrorRecord>,
-)
-
-/** Przebiegi importu: start, błędy pojedynczych rekordów, koniec z liczbą rekordów. */
-class ImportRuns(private val db: Database) {
-    fun start(source: String, mode: String, at: Instant = Instant.now()): Long = transaction(db) {
-        ImportRunTable.insert {
-            it[ImportRunTable.sourceName] = source
-            it[ImportRunTable.mode] = mode
-            it[startedAt] = at.odt()
-        } get ImportRunTable.id
-    }
-
-    fun addError(runId: Long, key: String, message: String) {
-        transaction(db) {
-            ImportErrorTable.insert {
-                it[ImportErrorTable.runId] = runId
-                it[ImportErrorTable.key] = key
-                it[ImportErrorTable.message] = message
-            }
-        }
-    }
-
-    fun finish(runId: Long, recordCount: Int?, at: Instant = Instant.now()) {
-        transaction(db) {
-            ImportRunTable.update({ ImportRunTable.id eq runId }) {
-                it[finishedAt] = at.odt()
-                it[ImportRunTable.recordCount] = recordCount
-            }
-        }
-    }
-
-    fun latest(limit: Int = 50): List<ImportRunRecord> = transaction(db) {
-        records(ImportRunTable.selectAll().orderBy(ImportRunTable.id, SortOrder.DESC).limit(limit).toList())
-    }
-
-    fun get(id: Long): ImportRunRecord? = transaction(db) {
-        records(ImportRunTable.selectAll().where { ImportRunTable.id eq id }.toList()).firstOrNull()
-    }
-
-    private fun records(runs: List<ResultRow>): List<ImportRunRecord> {
-        val errors = ImportErrorTable.selectAll()
-            .where { ImportErrorTable.runId inList runs.map { it[ImportRunTable.id] } }
-            .orderBy(ImportErrorTable.id)
-            .groupBy({ it[ImportErrorTable.runId] }, { ImportErrorRecord(it[ImportErrorTable.key], it[ImportErrorTable.message]) })
-        return runs.map {
-            ImportRunRecord(
-                id = it[ImportRunTable.id],
-                source = it[ImportRunTable.sourceName],
-                mode = it[ImportRunTable.mode],
-                startedAt = it[ImportRunTable.startedAt].toInstant(),
-                finishedAt = it[ImportRunTable.finishedAt]?.toInstant(),
-                recordCount = it[ImportRunTable.recordCount],
-                errors = errors[it[ImportRunTable.id]].orEmpty(),
-            )
-        }
-    }
-}
-
-/** Surowa odpowiedź źródła: JSON trafia do `body_json`, pliki do `body_bytes` (ADR-0001). */
-class RawResponse(
-    val source: String,
-    val resource: String,
-    val url: String,
-    val fetchedAt: Instant,
-    val status: Int,
-    val contentType: String?,
-    val bodyJson: String?,
-    val bodyBytes: ByteArray?,
-)
-
-data class StoredJson(val id: Long, val resource: String, val fetchedAt: Instant, val body: String)
-
-/** Surowa odpowiedź zapisana jako bajty (DOCX, PDF). */
-class StoredFile(val id: Long, val resource: String, val body: ByteArray)
-class StoredBytes(val id: Long, val fetchedAt: Instant, val body: ByteArray)
-
-class RawResponses(private val db: Database) {
-    fun save(runId: Long?, r: RawResponse): Long = transaction(db) {
-        RawResponseTable.insert {
-            it[RawResponseTable.runId] = runId
-            it[sourceName] = r.source
-            it[resource] = r.resource
-            it[url] = r.url
-            it[fetchedAt] = r.fetchedAt.odt()
-            it[status] = r.status
-            it[contentType] = r.contentType
-            it[bodyJson] = r.bodyJson
-            it[bodyBytes] = r.bodyBytes
-        } get RawResponseTable.id
-    }
-
-    /** Najnowsza udana odpowiedź JSON dla każdego zasobu zaczynającego się od [resourcePrefix]. */
-    fun latestJson(source: String, resourcePrefix: String): List<StoredJson> = transaction(db) {
-        val t = RawResponseTable
-        latest(source, resourcePrefix, t.bodyJson.isNotNull()).map {
-            StoredJson(it[t.id], it[t.resource], it[t.fetchedAt].toInstant(), it[t.bodyJson]!!)
-        }
-    }
-
-    /** Najnowsza udana odpowiedź z bajtami (plik) dla każdego zasobu zaczynającego się od [resourcePrefix]. */
-    fun latestFiles(source: String, resourcePrefix: String): List<StoredFile> = transaction(db) {
-        val t = RawResponseTable
-        latest(source, resourcePrefix, t.bodyBytes.isNotNull()).map { StoredFile(it[t.id], it[t.resource], it[t.bodyBytes]!!) }
-    }
-
-    /** Id najnowszej udanej odpowiedzi JSON każdego zasobu z prefiksem, bez treści: do sprawdzenia, czego brakuje albo co się zmieniło. */
-    fun latestJsonIds(source: String, resourcePrefix: String): Map<String, Long> = transaction(db) {
-        latestIds(source, resourcePrefix, RawResponseTable.bodyJson.isNotNull())
-    }
-
-    private fun latestIds(source: String, resourcePrefix: String, hasBody: Op<Boolean>): Map<String, Long> {
-        val t = RawResponseTable
-        val maxId = t.id.max()
-        return t.select(t.resource, maxId)
-            .where { (t.sourceName eq source) and (t.resource like LikePattern(escapeLike(resourcePrefix) + "%", '\\')) and (t.status eq 200) and hasBody }
-            .groupBy(t.resource)
-            .associate { it[t.resource] to it[maxId]!! }
-    }
-
-    private fun latest(source: String, resourcePrefix: String, hasBody: Op<Boolean>): List<ResultRow> {
-        val t = RawResponseTable
-        val ids = latestIds(source, resourcePrefix, hasBody).values
-        if (ids.isEmpty()) return emptyList()
-        return t.selectAll().where { t.id inList ids }.orderBy(t.id).toList()
-    }
-
-    /** Czas ostatniej udanej odpowiedzi każdego źródła (sejm, eli, trezor): kiedy ostatnio pobraliśmy z niego dane. */
-    fun lastFetched(): Map<String, Instant> = transaction(db) {
-        val t = RawResponseTable
-        val last = t.fetchedAt.max()
-        // shortcut: pełny przegląd raw_response, wystarcza przy tysiącach wierszy; przy wolnym zapytaniu indeks (source, fetched_at)
-        t.select(t.sourceName, last).where { t.status eq 200 }.groupBy(t.sourceName)
-            .associate { it[t.sourceName] to it[last]!!.toInstant() }
-    }
-
-    /** Najnowsza udana odpowiedź z plikiem (PDF, DOCX) dla zasobu [resource]. */
-    fun latestBytes(source: String, resource: String): StoredBytes? = transaction(db) {
-        val t = RawResponseTable
-        t.selectAll()
-            .where { (t.sourceName eq source) and (t.resource eq resource) and (t.status eq 200) and t.bodyBytes.isNotNull() }
-            .orderBy(t.id, SortOrder.DESC).limit(1)
-            .map { StoredBytes(it[t.id], it[t.fetchedAt].toInstant(), it[t.bodyBytes]!!) }
-            .singleOrNull()
-    }
-}
-
-/** [entryDates]: dni wejścia w życie ustawy (zmian, a gdy ELI ich nie podaje, samej ustawy); puste, dopóki ustawy nie ma w ELI. */
-data class StoredProcess(val process: LegislativeProcess, val fetchedAt: Instant, val entryDates: List<LocalDate> = emptyList())
-
-data class Page<T>(val items: List<T>, val total: Long)
-
-/**
- * [publication]: ustawa w ELI (gdy proces ma adres ELI i import ELI ją pobrał), [amendments]: akty zmieniane,
- * [citedActs]: akty przywołane w tekście projektu bez adresu ELI (niepotwierdzone),
- * [osr]: null, gdy nie ma OSR z pkt 6 (projekt nierządowy, PDF bez OSR albo niepobrany),
- * [sponsors]: podpisani pod projektem poselskim (puste dla innych projektów i dla druku bez warstwy tekstowej),
- * [representatives]: urzędy upoważnione do przedstawiania stanowiska Rządu (projekt rządowy) z osobami w dniu wpłynięcia.
- */
-data class StoredProcessDetail(
-    val stored: StoredProcess,
-    val stages: List<Stage>,
-    val publication: LegalAct? = null,
-    val amendments: List<Amendment> = emptyList(),
-    val citedActs: List<LegalAct> = emptyList(),
-    val osr: Osr? = null,
-    val sponsors: List<Sponsor> = emptyList(),
-    val representatives: List<GovernmentRepresentative> = emptyList(),
-)
-
-/** Akt prawny razem z surową odpowiedzią ELI, z której go wyprowadzono. */
-data class LegalActSource(val act: LegalAct, val rawResponseId: Long)
-
-class Processes(private val db: Database) {
-    /** Zapisuje proces razem z drzewem etapów; poprzednie etapy procesu są zastępowane. */
-    fun upsert(p: LegislativeProcess, stages: List<Stage>, rawResponseId: Long, fetchedAt: Instant) {
-        transaction(db) {
+class ExposedProcessRepository(private val db: Database) : ProcessRepository {
+    override suspend fun upsert(p: LegislativeProcess, stages: List<Stage>, rawResponseId: Long, fetchedAt: Instant) {
+        db.dbQuery {
             LegislativeProcessTable.upsert {
                 it[term] = p.term
                 it[number] = p.number
@@ -255,14 +71,10 @@ class Processes(private val db: Database) {
         }
     }
 
-    /**
-     * Lista od ostatnio zmienionych; [query] szuka w tytule bez względu na wielkość liter.
-     * [law] = true: tylko ustawy (bez statusu), false: tylko projekty ustaw; [status] zawęża projekty.
-     */
-    fun search(query: String?, law: Boolean?, status: ProjectStatus?, offset: Long, limit: Int): Page<StoredProcess> = transaction(db) {
+    override suspend fun search(query: String?, law: Boolean?, status: ProjectStatus?, offset: Long, limit: Int): Page<StoredProcess> = db.dbQuery {
         val t = LegislativeProcessTable
         val conditions = listOfNotNull(
-            query?.takeIf { it.isNotBlank() }?.let { t.title.lowerCase() like LikePattern("%" + escapeLike(it.trim().lowercase()) + "%", '\\') },
+            query?.takeIf { it.isNotBlank() }?.let { t.title.lowerCase() like containsPattern(it) },
             law?.let { if (it) t.status.isNull() else t.status.isNotNull() },
             status?.let { t.status eq it.name },
         )
@@ -275,11 +87,11 @@ class Processes(private val db: Database) {
         Page(items.withEntryDates(), total)
     }
 
-    fun get(term: Int, number: String): StoredProcessDetail? = transaction(db) {
+    override suspend fun get(term: Int, number: String): StoredProcessDetail? = db.dbQuery {
         val t = LegislativeProcessTable
         val stored = t.selectAll().where { (t.term eq term) and (t.number eq number) }.singleOrNull()?.toStoredProcess()
             ?.let { listOf(it).withEntryDates().single() }
-            ?: return@transaction null
+            ?: return@dbQuery null
         val rows = StageTable.selectAll()
             .where { (StageTable.term eq term) and (StageTable.number eq number) }
             .orderBy(StageTable.position)
@@ -291,10 +103,10 @@ class Processes(private val db: Database) {
                 name = it[StageTable.name],
                 decision = it[StageTable.decision],
                 printNumber = it[StageTable.printNumber],
-                voting = it[StageTable.votingYes]?.let { yes -> Voting(yes, it[StageTable.votingNo]!!, it[StageTable.votingAbstain]!!) },
+                voting = it[StageTable.votingYes]?.let { yes -> Voting(yes, it.required(StageTable.votingNo), it.required(StageTable.votingAbstain)) },
                 children = tree(it[StageTable.id]),
-                votingKey = it[StageTable.votingSitting]?.let { sitting -> VotingKey(sitting, it[StageTable.votingNumber]!!) },
-                rapporteur = it[StageTable.rapporteurMpId]?.let { mpId -> Rapporteur(mpId, it[StageTable.rapporteurName]!!) },
+                votingKey = it[StageTable.votingSitting]?.let { sitting -> VotingKey(sitting, it.required(StageTable.votingNumber)) },
+                rapporteur = it[StageTable.rapporteurMpId]?.let { mpId -> Rapporteur(mpId, it.required(StageTable.rapporteurName)) },
             )
         }
         val acts = LegalActTable
@@ -327,27 +139,24 @@ class Processes(private val db: Database) {
         val p = PersonTable
         return r.join(p, JoinType.INNER, r.personId, p.id).select(p.firstLastName, r.sourceId)
             .where {
-                (r.kind eq MINISTER) and (r.office eq office) and (r.startedOn.isNull() or (r.startedOn lessEq day)) and
+                (r.kind eq MINISTER_ROLE) and (r.office eq office) and (r.startedOn.isNull() or (r.startedOn lessEq day)) and
                     (r.endedOn.isNull() or (r.endedOn greater day))
             }
             .map { it[p.firstLastName] to it[r.sourceId] }
     }
 
-    /** Adresy ELI procesów kadencji, które je mają: numer druku → adres. */
-    fun eliAddresses(term: Int): Map<String, String> = transaction(db) {
+    override suspend fun eliAddresses(term: Int): Map<String, String> = db.dbQuery {
         val t = LegislativeProcessTable
-        t.select(t.number, t.eli).where { (t.term eq term) and t.eli.isNotNull() }.associate { it[t.number] to it[t.eli]!! }
+        t.select(t.number, t.eli).where { (t.term eq term) and t.eli.isNotNull() }.associate { it[t.number] to it.required(t.eli) }
     }
 
-    /** Numery druków procesów kadencji bez adresu ELI (projekty ustaw i ustawy jeszcze nieogłoszone). */
-    fun numbersWithoutEli(term: Int): Set<String> = transaction(db) {
+    override suspend fun numbersWithoutEli(term: Int): Set<String> = db.dbQuery {
         val t = LegislativeProcessTable
         t.select(t.number).where { (t.term eq term) and t.eli.isNull() }.map { it[t.number] }.toSet()
     }
 
-    /** Zapisuje akty przywołane w tekście projektu; poprzednie akty przywołane procesu są zastępowane. */
-    fun saveCitations(term: Int, number: String, cited: List<LegalActSource>) {
-        transaction(db) {
+    override suspend fun saveCitations(term: Int, number: String, cited: List<LegalActSource>) {
+        db.dbQuery {
             cited.forEach { upsertAct(it) }
             CitationTable.deleteWhere { (CitationTable.term eq term) and (CitationTable.number eq number) }
             cited.distinctBy { it.act.eli }.forEach { source ->
@@ -360,9 +169,8 @@ class Processes(private val db: Database) {
         }
     }
 
-    /** Zastępuje podpisanych pod projektem poselskim. Proces musi już być zapisany. */
-    fun saveSponsors(term: Int, number: String, sponsors: List<Sponsor>) {
-        transaction(db) {
+    override suspend fun saveSponsors(term: Int, number: String, sponsors: List<Sponsor>) {
+        db.dbQuery {
             SponsorTable.deleteWhere { (SponsorTable.term eq term) and (SponsorTable.number eq number) }
             SponsorTable.batchInsert(sponsors.withIndex()) { (index, s) ->
                 this[SponsorTable.term] = term
@@ -375,9 +183,8 @@ class Processes(private val db: Database) {
         }
     }
 
-    /** Zastępuje urzędy upoważnione przy projekcie rządowym. Proces musi już być zapisany. */
-    fun saveAuthorizedOffices(term: Int, number: String, offices: List<AuthorizedOffice>) {
-        transaction(db) {
+    override suspend fun saveAuthorizedOffices(term: Int, number: String, offices: List<AuthorizedOffice>) {
+        db.dbQuery {
             val g = GovernmentRepresentativeTable
             g.deleteWhere { (g.term eq term) and (g.number eq number) }
             g.batchInsert(offices.withIndex()) { (index, o) ->
@@ -390,11 +197,10 @@ class Processes(private val db: Database) {
         }
     }
 
-    /** Zastępuje OSR procesu; null usuwa poprzedni. Proces musi już być zapisany. */
-    fun saveOsr(term: Int, number: String, osr: Osr?) {
-        transaction(db) {
+    override suspend fun saveOsr(term: Int, number: String, osr: Osr?) {
+        db.dbQuery {
             OsrTable.deleteWhere { (OsrTable.term eq term) and (OsrTable.number eq number) }
-            if (osr == null) return@transaction
+            if (osr == null) return@dbQuery
             OsrTable.insert {
                 it[OsrTable.term] = term
                 it[OsrTable.number] = number
@@ -413,9 +219,8 @@ class Processes(private val db: Database) {
         }
     }
 
-    /** Zapisuje ustawę i akty zmieniane (każdy akt raz, wspólny dla procesów); poprzednie akty zmieniane procesu są zastępowane. */
-    fun saveLaw(term: Int, number: String, law: LegalActSource, amended: List<Pair<LegalActSource, LocalDate?>>) {
-        transaction(db) {
+    override suspend fun saveLaw(term: Int, number: String, law: LegalActSource, amended: List<Pair<LegalActSource, LocalDate?>>) {
+        db.dbQuery {
             (listOf(law) + amended.map { it.first }).forEach { upsertAct(it) }
             AmendmentTable.deleteWhere { (AmendmentTable.term eq term) and (AmendmentTable.number eq number) }
             // ogłoszona ustawa ma akty zmieniane z ELI, więc przywołania z tekstu projektu przestają obowiązywać
@@ -463,7 +268,7 @@ class Processes(private val db: Database) {
         val a = AmendmentTable
         val amendmentDates = a.select(a.term, a.number, a.entryIntoForce)
             .where { (a.number inList map { it.process.number }) and a.entryIntoForce.isNotNull() }
-            .groupBy({ it[a.term] to it[a.number] }, { it[a.entryIntoForce]!! })
+            .groupBy({ it[a.term] to it[a.number] }, { it.required(a.entryIntoForce) })
         return map { s ->
             val eli = s.process.eli
             if (eli == null || eli !in lawDates) s
@@ -497,5 +302,3 @@ class Processes(private val db: Database) {
         )
     }
 }
-
-internal fun escapeLike(s: String) = s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

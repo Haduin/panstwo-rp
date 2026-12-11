@@ -1,7 +1,7 @@
 package pl.panstworp.importsejm
 
 import pl.panstworp.domain.Sponsor
-import pl.panstworp.persistence.MpName
+import pl.panstworp.persistence.repositories.MpName
 
 private val SIGNATURE = Regex("""\(\s*[-–]\s*\)\s*([^;().]+)""")
 private val REPRESENTATIVES = Regex("""upoważniamy\s+(.+?)\.""")
@@ -19,7 +19,7 @@ fun parseSponsors(text: String, mps: List<MpName>): List<Sponsor> {
     val flat = letter.replace(Regex("""-\s*\n\s*"""), "-").replace(Regex("""\s+"""), " ")
     val byName = mps.associateBy { it.firstLastName }
     val byShortName = mps.groupBy { it.firstLastName.split(' ').let { p -> "${p.first()} ${p.last()}" } }
-    val byAccusative = mps.filter { it.accusativeName != null }.associateBy { it.accusativeName!! }
+    val byAccusative = mps.mapNotNull { mp -> mp.accusativeName?.let { it to mp } }.toMap()
     val representatives = REPRESENTATIVES.find(flat)?.groupValues?.get(1).orEmpty()
         .split(NEXT_REPRESENTATIVE).map { it.trim().replace(TITLE, "") }.filter { it.isNotEmpty() }
         .mapNotNull { byAccusative[it]?.id }.toSet()

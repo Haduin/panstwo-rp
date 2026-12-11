@@ -6,8 +6,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.coroutines.delay
 import org.slf4j.LoggerFactory
-import pl.panstworp.persistence.RawResponse
-import pl.panstworp.persistence.RawResponses
+import pl.panstworp.persistence.repositories.RawResponse
+import pl.panstworp.persistence.repositories.RawResponseRepository
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpTimeoutException
@@ -27,7 +27,7 @@ class SourceBlockedException(message: String) : Exception(message)
  * Zerwane połączenie ([IOException]) ponawia po przerwach [RETRY_DELAYS]. Blokada (strona zapory „Request Rejected”, 429, 503)
  * kończy się [SourceBlockedException], a do hosta nie idzie żadne zapytanie przez `Retry-After` albo [BLOCK_PAUSE].
  */
-class RawFetcher(private val client: SourceClient, private val raw: RawResponses) {
+class RawFetcher(private val client: SourceClient, private val raw: RawResponseRepository) {
     private val blockedUntil = ConcurrentHashMap<String, Instant>()
     /** [json]: odpowiedź zapisana jako JSON (`body_json`), czyli widoczna dla kroku wyprowadzania. */
     class Fetched(val rawId: Long, val fetchedAt: Instant, val status: Int, val body: ByteArray, val json: Boolean) {

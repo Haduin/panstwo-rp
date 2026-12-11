@@ -1,5 +1,6 @@
 package pl.panstworp.api
 
+import pl.panstworp.api.plugins.OPENAPI_PATH
 import com.atlassian.oai.validator.OpenApiInteractionValidator
 import com.atlassian.oai.validator.model.Request
 import com.atlassian.oai.validator.model.SimpleResponse

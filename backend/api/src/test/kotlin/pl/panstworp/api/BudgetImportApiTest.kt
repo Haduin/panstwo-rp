@@ -1,5 +1,6 @@
 package pl.panstworp.api
 
+import pl.panstworp.api.models.*
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -12,7 +13,7 @@ import org.koin.core.Koin
 import org.koin.ktor.ext.getKoin
 import org.testcontainers.postgresql.PostgreSQLContainer
 import pl.panstworp.importbudget.TrezorImport
-import pl.panstworp.persistence.DbConfig
+import pl.panstworp.persistence.database.DatabaseConfig
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -23,7 +24,7 @@ import kotlin.test.assertTrue
 
 class BudgetImportApiTest {
     private val postgres = PostgreSQLContainer("postgres:19").apply { start() }
-    private val dbConfig get() = DbConfig(postgres.jdbcUrl, postgres.username, postgres.password)
+    private val dbConfig get() = DatabaseConfig(postgres.jdbcUrl, postgres.username, postgres.password)
 
     @AfterTest
     fun stop() = postgres.stop()

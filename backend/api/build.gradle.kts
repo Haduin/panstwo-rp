@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-application { mainClass = "pl.panstworp.api.MainKt" }
+application { mainClass = "pl.panstworp.api.ApplicationKt" }
 
 dependencies {
     implementation(project(":domain"))

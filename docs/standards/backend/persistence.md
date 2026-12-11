@@ -6,9 +6,19 @@
 **Dlaczego:** baza deweloperska i testowa muszą dojść do tego samego stanu.
 
 ### Tabele Exposed są `internal`, na zewnątrz wychodzą repozytoria
-**Rób:** `internal object XTable` w `Tables.kt`; klasa repozytorium (`Processes`, `RawResponses`) z `transaction(db)` w środku i zwykłymi typami (`LegislativeProcess`, rekordy `*Record`) na wyjściu.
-**Unikaj:** `ResultRow` i obiektów tabel poza modułem `persistence`.
-**Dlaczego:** import i API nie zależą od kształtu tabel.
+**Rób:** `internal object XTable` w `tables/<Obszar>Tables.kt`; interfejs `XRepository` z rekordami (`StoredProcess`, `ImportRunRecord`) w `repositories/XRepository.kt`, implementacja `ExposedXRepository` obok. Na wyjściu zwykłe typy (`LegislativeProcess`, rekordy `*Record`/`Stored*`).
+**Unikaj:** `ResultRow` i obiektów tabel poza modułem `persistence` oraz zależności od `ExposedXRepository` poza `di/AppModule.kt`.
+**Dlaczego:** import i API nie zależą od kształtu tabel ani od Exposed, a test może podstawić prostą implementację interfejsu.
+
+### Metody repozytorium są `suspend`, transakcja przez `dbQuery`
+**Rób:** `override suspend fun x(...) = db.dbQuery { ... }` (`database/Transactions.kt`: `suspendTransaction` na `Dispatchers.IO`); jedna operacja domenowa (np. `replaceMonth`) to jedna transakcja.
+**Unikaj:** `transaction(db)` i `withContext(Dispatchers.IO)` poza `dbQuery`, `!!` na kolumnach (zamiast tego `ResultRow.required` z komunikatem).
+**Dlaczego:** JDBC blokuje, więc nie może zajmować wątków Ktora; wspólny punkt wejścia pilnuje dispatchera i transakcji.
+
+### Pula i migracje z `DatabaseFactory`
+**Rób:** `DatabaseFactory.dataSource(config)` (Hikari: `maximumPoolSize`, `isAutoCommit = false`, `READ_COMMITTED`, `validate()`), potem `runMigrations(dataSource)` i `DatabaseFactory.connect`; w aplikacji przez `configureDatabase` (`api/plugins/Database.kt`), które zamyka pulę przy zatrzymaniu.
+**Unikaj:** `Database.connect(url)` bez puli i osobnej konfiguracji Hikari w innych modułach.
+**Dlaczego:** jedna pula na proces i te same migracje w aplikacji i testach.
 
 ### Czas w UTC, daty bez strefy
 **Rób:** `Instant` w kodzie, `timestamptz` w bazie (konwersja `odt()`); daty etapów jako `LocalDate`. Czas z API Sejmu (bez strefy) interpretuj jako `Europe/Warsaw`.

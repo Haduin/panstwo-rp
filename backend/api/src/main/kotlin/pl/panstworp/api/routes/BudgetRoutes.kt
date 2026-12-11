@@ -1,16 +1,23 @@
-package pl.panstworp.api
+package pl.panstworp.api.routes
 
 import io.github.smiley4.ktoropenapi.get
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.plugins.NotFoundException
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.koin.ktor.ext.inject
-import pl.panstworp.persistence.Budget
+import pl.panstworp.api.models.BudgetAmounts
+import pl.panstworp.api.models.BudgetHistory
+import pl.panstworp.api.models.BudgetLine
+import pl.panstworp.api.models.BudgetMonth
+import pl.panstworp.api.models.BudgetTransfers
+import pl.panstworp.api.models.BudgetYear
+import pl.panstworp.api.models.Problem
+import pl.panstworp.api.models.StateBudget
+import pl.panstworp.api.services.BudgetService
 
 fun Route.budgetRoutes() {
-    val budget by inject<Budget>()
+    val budget by inject<BudgetService>()
 
     get("/api/budget/history", {
         operationId = "getBudgetHistory"
@@ -25,18 +32,7 @@ fun Route.budgetRoutes() {
             }
         }
     }) {
-        val history = withContext(Dispatchers.IO) {
-            budget.yearlyTotals().map { (year, total) ->
-                BudgetYear(
-                    year,
-                    total.month,
-                    total.toDto(),
-                    budget.revenueBySource(year, total.month).map { it.toRevenueDto() },
-                    budget.expenditureByDivision(year, total.month).map { it.toDivisionDto() },
-                )
-            }
-        }
-        call.respond(BudgetHistory(history))
+        call.respond(budget.history())
     }
 
     get("/api/budget/{year}", {
@@ -56,22 +52,8 @@ fun Route.budgetRoutes() {
             code(HttpStatusCode.NotFound) { description = "Brak zaimportowanych danych za ten rok."; body<Problem>() }
         }
     }) {
-        val year = call.parameters["year"]?.toIntOrNull()
-        val result = year?.let {
-            withContext(Dispatchers.IO) {
-                val months = budget.monthlyTotals(it)
-                val latest = months.lastOrNull() ?: return@withContext null
-                StateBudget(
-                    year = it,
-                    latestMonth = latest.month,
-                    summary = latest.toDto(),
-                    months = months.map { m -> m.toDto() },
-                    revenueBySource = budget.revenueBySource(it, latest.month).map { l -> l.toRevenueDto() },
-                    expenditureByDivision = budget.expenditureByDivision(it, latest.month).map { l -> l.toDivisionDto() },
-                )
-            }
-        } ?: return@get call.respond(HttpStatusCode.NotFound, Problem("Brak danych budżetu państwa za rok ${call.parameters["year"]}."))
-        call.respond(result)
+        val year = call.parameters["year"]
+        call.respond(year?.toIntOrNull()?.let { budget.year(it) } ?: throw NotFoundException("Brak danych budżetu państwa za rok $year."))
     }
 
     get("/api/budget/{year}/transfers", {
@@ -92,14 +74,8 @@ fun Route.budgetRoutes() {
             code(HttpStatusCode.NotFound) { description = "Brak zaimportowanych danych za ten rok."; body<Problem>() }
         }
     }) {
-        val year = call.parameters["year"]?.toIntOrNull()
-        val result = year?.let {
-            withContext(Dispatchers.IO) {
-                val month = budget.monthlyTotals(it).lastOrNull()?.month ?: return@withContext null
-                BudgetTransfers(it, month, budget.transfers(it, month).map { l -> l.toTransferDto() })
-            }
-        } ?: return@get call.respond(HttpStatusCode.NotFound, Problem("Brak danych budżetu państwa za rok ${call.parameters["year"]}."))
-        call.respond(result)
+        val year = call.parameters["year"]
+        call.respond(year?.toIntOrNull()?.let { budget.transfers(it) } ?: throw NotFoundException("Brak danych budżetu państwa za rok $year."))
     }
 }
 

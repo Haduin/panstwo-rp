@@ -1,4 +1,4 @@
-package pl.panstworp.api
+package pl.panstworp.api.services
 
 import kotlinx.coroutines.delay
 import java.time.Clock
@@ -26,7 +26,7 @@ class NightlyImport(
             log.info("Następny import nocny: {}", next)
             sleep(Duration.between(now, next))
             // przebieg nocny pomija się, gdy trwa import ręczny
-            imports.start(ImportSource.ALL, term, year, "nightly")
+            imports.start(ImportSource.ALL, term, year, ImportMode.NIGHTLY)
         }
     }
 

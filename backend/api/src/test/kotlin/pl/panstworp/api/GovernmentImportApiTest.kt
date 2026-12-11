@@ -1,5 +1,6 @@
 package pl.panstworp.api
 
+import pl.panstworp.api.models.*
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -9,7 +10,7 @@ import io.ktor.server.testing.testApplication
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import org.testcontainers.postgresql.PostgreSQLContainer
-import pl.panstworp.persistence.DbConfig
+import pl.panstworp.persistence.database.DatabaseConfig
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -19,7 +20,7 @@ import kotlin.test.assertEquals
 
 class GovernmentImportApiTest {
     private val postgres = PostgreSQLContainer("postgres:19").apply { start() }
-    private val dbConfig get() = DbConfig(postgres.jdbcUrl, postgres.username, postgres.password)
+    private val dbConfig get() = DatabaseConfig(postgres.jdbcUrl, postgres.username, postgres.password)
     private val clock = Clock.fixed(Instant.parse("2026-12-10T10:00:00Z"), ZoneId.of("Europe/Warsaw"))
 
     @AfterTest

@@ -85,7 +85,11 @@ const val DEFAULT_IMPORT_YEAR = 2026
 fun Application.module(
     dbConfig: DbConfig,
     // Trezor: 200 zapytań na minutę i 5000 na godzinę; 750 ms daje 80 na minutę i 4800 na godzinę.
-    sourceClient: SourceClient = JdkSourceClient(hostIntervals = mapOf("trezor-api.mf.gov.pl" to Duration.ofMillis(750))),
+    // API Sejmu: przy 200 ms zapora odrzucała zapytania po ok. 15 minutach (2026-12-09).
+    // shortcut: 1 s bez pomiaru granicy zapory; gdy blokada wróci przy pełnej kadencji, wydłużyć i zmierzyć na spokojnym przebiegu
+    sourceClient: SourceClient = JdkSourceClient(
+        hostIntervals = mapOf("trezor-api.mf.gov.pl" to Duration.ofMillis(750), "api.sejm.gov.pl" to Duration.ofSeconds(1)),
+    ),
     clock: Clock = Clock.system(ZoneId.of("Europe/Warsaw")),
     importYear: Int = DEFAULT_IMPORT_YEAR,
     importTerm: Int = DEFAULT_TERM,

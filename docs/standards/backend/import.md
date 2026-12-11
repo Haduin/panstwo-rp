@@ -11,7 +11,7 @@
 **Dlaczego:** jedno miejsce na limity i User-Agent oraz punkt podstawienia nagrań w testach.
 
 ### Błąd rekordu nie przerywa importu
-**Rób:** `try/catch` wokół pojedynczego rekordu i `runs.addError(runId, "druk $number", ...)`; klucz błędu czytelny dla człowieka.
+**Rób:** `try/catch` wokół pojedynczego rekordu i `runs.addError(log, runId, "druk $number", e)`; klucz błędu czytelny dla człowieka. Wyjątek: blokada źródła (`SourceBlockedException`) przerywa cały przebieg, a `addError` sam ją przepuszcza.
 **Unikaj:** jednego wyjątku, który kończy cały przebieg, i cichego pomijania rekordu.
 **Dlaczego:** źródła mają pojedyncze zepsute rekordy, a operator musi je widzieć w `/api/import-runs`.
 

@@ -61,7 +61,7 @@ API Sejmu, `https://api.sejm.gov.pl` (parametr `baseUrl`, [SejmImport.kt:47](src
 
 Adresy: [SejmImport.kt:58](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L58), [SejmImport.kt:70](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L70), [SejmImport.kt:117](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L117), [SejmImport.kt:101](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L101), [SejmImport.kt:104](src/main/kotlin/pl/panstworp/importsejm/SejmImport.kt#L104).
 
-Limity: kod nie zna limitu API Sejmu. Obowiązuje domyślny odstęp 200 ms z `JdkSourceClient` (zob. [import-core](../import-core/README.md)).
+Limity: API Sejmu nie publikuje limitu, ale ma zaporę: przy odstępie 200 ms po ok. 15 minutach odpowiadała stroną „Request Rejected” (2026-12-09). Aplikacja ustawia 1 s, a blokada przerywa przebieg (zob. [import-core](../import-core/README.md)).
 
 ## Co zapisuje
 

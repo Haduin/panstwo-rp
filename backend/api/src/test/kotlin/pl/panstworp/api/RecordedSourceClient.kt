@@ -2,6 +2,8 @@ package pl.panstworp.api
 
 import pl.panstworp.importcore.SourceClient
 import pl.panstworp.importcore.SourceResponse
+import java.io.IOException
+import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -18,6 +20,22 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
         recordings[url] = path
     }
 
+    private val drops = ConcurrentHashMap<String, Pair<Int, IOException>>()
+    private val statuses = ConcurrentHashMap<String, Pair<Int, Duration?>>()
+
+    /**
+     * Serwer zamyka połączenie bez odpowiedzi przy [times] kolejnych zapytaniach o adres, potem odpowiada nagraniem.
+     * [error]: wyjątek klienta, np. `HttpTimeoutException`, gdy serwer nie odpowiada w limicie czasu.
+     */
+    fun dropConnection(url: String, times: Int = 1, error: IOException = IOException("HTTP/1.1 header parser received no bytes")) {
+        drops[url] = times to error
+    }
+
+    /** Adres odpowiada pustą treścią ze statusem [status] (np. 503) i nagłówkiem `Retry-After` [retryAfter]. */
+    fun respond(url: String, status: Int, retryAfter: Duration? = null) {
+        statuses[url] = status to retryAfter
+    }
+
     /** Usuwa nagranie adresu: odtąd źródło odpowiada na nie HTTP 500. */
     fun forget(url: String) {
         recordings.remove(url)
@@ -25,6 +43,8 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
 
     override suspend fun get(url: String): SourceResponse {
         requested += url
+        drops.computeIfPresent(url) { _, (n, error) -> (n - 1 to error).takeIf { n > 0 } }?.let { throw it.second }
+        statuses[url]?.let { (status, retryAfter) -> return SourceResponse(url, status, "text/html", ByteArray(0), retryAfter) }
         if (url in noContent) return SourceResponse(url, 204, "application/json; charset=utf-8", ByteArray(0))
         val path = recordings[url] ?: return SourceResponse(url, 500, "text/plain", "brak nagrania".toByteArray())
         val body = javaClass.getResourceAsStream("/recordings/$path")?.readBytes() ?: error("brak pliku nagrania $path")

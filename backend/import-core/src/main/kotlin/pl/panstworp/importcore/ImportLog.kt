@@ -6,8 +6,10 @@ import pl.panstworp.persistence.ImportRuns
 /**
  * Błąd rekordu: do przebiegu (źródło prawdy dla UI) i do logu ze stack trace'em (diagnostyka).
  * Bez [runId] (przeliczenie poza przebiegiem) tylko log.
+ * Blokada źródła ([SourceBlockedException]) to nie błąd rekordu: idzie dalej i przerywa przebieg jednym błędem.
  */
 fun ImportRuns.addError(log: Logger, runId: Long?, key: String, e: Exception, prefix: String = "") {
+    if (e is SourceBlockedException) throw e
     val message = prefix + (e.message ?: e.toString())
     log.warn("{}: {}", key, message, e)
     if (runId != null) addError(runId, key, message)

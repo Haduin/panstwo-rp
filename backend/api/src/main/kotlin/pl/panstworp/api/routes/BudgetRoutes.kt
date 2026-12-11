@@ -9,6 +9,7 @@ import org.koin.ktor.ext.inject
 import pl.panstworp.api.models.BudgetAmounts
 import pl.panstworp.api.models.BudgetHistory
 import pl.panstworp.api.models.BudgetLine
+import pl.panstworp.api.models.JstTaxShare
 import pl.panstworp.api.models.BudgetMonth
 import pl.panstworp.api.models.BudgetTransfers
 import pl.panstworp.api.models.BudgetYear
@@ -40,14 +41,16 @@ fun Route.budgetRoutes() {
         tags = listOf("budget")
         summary = "Budżet państwa w roku: plan po zmianach i wykonanie narastająco (Trezor MF, Rb-27 i Rb-28)"
         description = "Kwoty w zł. Plan to plan po zmianach, a nie plan z ustawy budżetowej. Wykonanie jest częściowe: " +
-            "do końca miesiąca `latestMonth`, najnowszego z oboma sprawozdaniami. Deficyt = dochody − wydatki (ujemny przy deficycie)."
+            "do końca miesiąca `latestMonth`, najnowszego z oboma sprawozdaniami. Deficyt = dochody − wydatki (ujemny przy deficycie). " +
+            "PIT i CIT to wpływy brutto, a udziały samorządów (`pit_jst_share`, `cit_jst_share`, ujemne) są osobnymi źródłami; " +
+            "`jstTaxShares` rozbija je na szczeble samorządu."
         request {
             pathParameter<Int>("year") { description = "Rok budżetowy, np. 2026" }
         }
         response {
             code(HttpStatusCode.OK) {
-                description = "Podsumowanie, przebieg miesięczny, dochody według źródeł i wydatki według działów."
-                body<StateBudget> { example("2026, styczeń") { value = EXAMPLE_BUDGET } }
+                description = "Podsumowanie, przebieg miesięczny, dochody według źródeł, udziały samorządów w PIT i CIT oraz wydatki według działów."
+                body<StateBudget> { example("2026, styczeń–wrzesień") { value = EXAMPLE_BUDGET } }
             }
             code(HttpStatusCode.NotFound) { description = "Brak zaimportowanych danych za ten rok."; body<Problem>() }
         }
@@ -102,9 +105,18 @@ private val EXAMPLE_BUDGET = StateBudget(
     latestMonth = 9,
     summary = EXAMPLE_SEPTEMBER,
     months = listOf(EXAMPLE_SEPTEMBER),
-    revenueBySource = listOf(BudgetLine("vat", "Podatek od towarów i usług (VAT)", BudgetAmounts(341_500_000_000.0, 244_086_456_720.0))),
+    revenueBySource = listOf(
+        BudgetLine("vat", "Podatek od towarów i usług (VAT)", BudgetAmounts(341_500_000_000.0, 244_086_456_720.0)),
+        // PIT brutto 156,8 mld zł minus udziały samorządów 163,9 mld zł: w budżecie państwa zostaje −7,1 mld zł (plan 32,0 mld zł)
+        BudgetLine("pit", "Podatek dochodowy od osób fizycznych (PIT)", BudgetAmounts(32_036_796_000.0, 156_814_096_870.04)),
+        BudgetLine("pit_jst_share", "Udziały samorządów w PIT", BudgetAmounts(0.0, -163_945_204_167.0)),
+    ),
     expenditureByDivision = listOf(
         BudgetLine("753", "Obowiązkowe ubezpieczenia społeczne", BudgetAmounts(190_971_660_176.0, 131_873_452_937.41)),
+    ),
+    jstTaxShares = listOf(
+        JstTaxShare("pit", "municipalities", "Gminy", BudgetAmounts(0.0, -74_572_855_115.0)),
+        JstTaxShare("pit", "cities_with_county_rights", "Miasta na prawach powiatu", BudgetAmounts(0.0, -61_629_739_127.0)),
     ),
 )
 

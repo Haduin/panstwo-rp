@@ -5,11 +5,13 @@ import { Section } from '../../../shared/section/section';
 import { SourceInfo } from '../../../shared/source-info/source-info';
 import { Breakdown } from '../breakdown/breakdown';
 import { BudgetTile } from '../budget-tile/budget-tile';
-import { millions, MONTHS, MONTHS_GENITIVE, plan } from '../budget.utils';
+import { millions, MONTHS, MONTHS_GENITIVE, netSources, plan } from '../budget.utils';
 import { DataTable } from '../data-table/data-table';
 import { DivisionHistory } from '../division-history/division-history';
 import { HistoryChart } from '../history-chart/history-chart';
 import { MonthlyChart } from '../monthly-chart/monthly-chart';
+import { TaxSplit } from '../tax-split/tax-split';
+import { TaxSplitHistory } from '../tax-split-history/tax-split-history';
 import { foldTail, sortSources, TOP_DIVISIONS } from './budget-report.utils';
 import type { BudgetReportProps } from './budget-report.props';
 import './budget-report.css';
@@ -68,12 +70,13 @@ export function BudgetReport({ budget, transfers, transfersFailed, history, hist
         <Breakdown
           id="budget-revenue"
           title="Dochody według tytułów"
-          note={`mld zł, wykonanie z planu po zmianach, ${untilMonth}`}
-          lines={sortSources(budget.revenueBySource)}
+          note={`mld zł, wykonanie z planu po zmianach, ${untilMonth}. PIT i CIT po przekazaniu udziałów samorządom.`}
+          lines={sortSources(netSources(budget.revenueBySource))}
           tableLabel={`Dochody według tytułów, mln zł, ${until}`}
           withCode={false}
           source={<SourceInfo dataset="revenue" links={[rb27]} />}
         />
+        <TaxSplit lines={budget.revenueBySource} until={untilMonth} source={<SourceInfo dataset="revenue" links={[rb27]} />} />
         <Breakdown
           id="budget-expenditure"
           title="Wydatki według działów"
@@ -107,6 +110,7 @@ export function BudgetReport({ budget, transfers, transfersFailed, history, hist
       {history && history.length > 1 && (
         <>
           <HistoryChart years={history} />
+          <TaxSplitHistory years={history} />
           <DivisionHistory years={history} />
         </>
       )}

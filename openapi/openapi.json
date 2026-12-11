@@ -530,6 +530,22 @@
                                                                 "planAfterChanges": 3.415E11,
                                                                 "executed": 2.4408645672E11
                                                             }
+                                                        },
+                                                        {
+                                                            "code": "pit",
+                                                            "name": "Podatek dochodowy od osób fizycznych (PIT)",
+                                                            "amounts": {
+                                                                "planAfterChanges": 3.2036796E10,
+                                                                "executed": 1.5681409687004E11
+                                                            }
+                                                        },
+                                                        {
+                                                            "code": "pit_jst_share",
+                                                            "name": "Udziały samorządów w PIT",
+                                                            "amounts": {
+                                                                "planAfterChanges": 0.0,
+                                                                "executed": -1.63945204167E11
+                                                            }
                                                         }
                                                     ],
                                                     "expenditureByDivision": [
@@ -560,7 +576,7 @@
                     "budget"
                 ],
                 "summary": "Budżet państwa w roku: plan po zmianach i wykonanie narastająco (Trezor MF, Rb-27 i Rb-28)",
-                "description": "Kwoty w zł. Plan to plan po zmianach, a nie plan z ustawy budżetowej. Wykonanie jest częściowe: do końca miesiąca `latestMonth`, najnowszego z oboma sprawozdaniami. Deficyt = dochody − wydatki (ujemny przy deficycie).",
+                "description": "Kwoty w zł. Plan to plan po zmianach, a nie plan z ustawy budżetowej. Wykonanie jest częściowe: do końca miesiąca `latestMonth`, najnowszego z oboma sprawozdaniami. Deficyt = dochody − wydatki (ujemny przy deficycie). PIT i CIT to wpływy brutto, a udziały samorządów (`pit_jst_share`, `cit_jst_share`, ujemne) są osobnymi źródłami; `jstTaxShares` rozbija je na szczeble samorządu.",
                 "operationId": "getStateBudget",
                 "parameters": [
                     {
@@ -579,7 +595,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Podsumowanie, przebieg miesięczny, dochody według źródeł i wydatki według działów.",
+                        "description": "Podsumowanie, przebieg miesięczny, dochody według źródeł, udziały samorządów w PIT i CIT oraz wydatki według działów.",
                         "headers": {},
                         "content": {
                             "application/json": {
@@ -587,7 +603,7 @@
                                     "$ref": "#/components/schemas/StateBudget"
                                 },
                                 "examples": {
-                                    "2026, styczeń": {
+                                    "2026, styczeń–wrzesień": {
                                         "value": {
                                             "year": 2026,
                                             "latestMonth": 9,
@@ -631,6 +647,22 @@
                                                         "planAfterChanges": 3.415E11,
                                                         "executed": 2.4408645672E11
                                                     }
+                                                },
+                                                {
+                                                    "code": "pit",
+                                                    "name": "Podatek dochodowy od osób fizycznych (PIT)",
+                                                    "amounts": {
+                                                        "planAfterChanges": 3.2036796E10,
+                                                        "executed": 1.5681409687004E11
+                                                    }
+                                                },
+                                                {
+                                                    "code": "pit_jst_share",
+                                                    "name": "Udziały samorządów w PIT",
+                                                    "amounts": {
+                                                        "planAfterChanges": 0.0,
+                                                        "executed": -1.63945204167E11
+                                                    }
                                                 }
                                             ],
                                             "expenditureByDivision": [
@@ -640,6 +672,26 @@
                                                     "amounts": {
                                                         "planAfterChanges": 1.90971660176E11,
                                                         "executed": 1.3187345293741E11
+                                                    }
+                                                }
+                                            ],
+                                            "jstTaxShares": [
+                                                {
+                                                    "tax": "pit",
+                                                    "level": "municipalities",
+                                                    "name": "Gminy",
+                                                    "amounts": {
+                                                        "planAfterChanges": 0.0,
+                                                        "executed": -7.4572855115E10
+                                                    }
+                                                },
+                                                {
+                                                    "tax": "pit",
+                                                    "level": "cities_with_county_rights",
+                                                    "name": "Miasta na prawach powiatu",
+                                                    "amounts": {
+                                                        "planAfterChanges": 0.0,
+                                                        "executed": -6.1629739127E10
                                                     }
                                                 }
                                             ]
@@ -2044,10 +2096,38 @@
                     }
                 }
             },
+            "JstTaxShare": {
+                "title": "JstTaxShare",
+                "required": [
+                    "amounts",
+                    "level",
+                    "name",
+                    "tax"
+                ],
+                "type": "object",
+                "properties": {
+                    "tax": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "level": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "amounts": {
+                        "$ref": "#/components/schemas/BudgetAmounts"
+                    }
+                }
+            },
             "StateBudget": {
                 "title": "StateBudget",
                 "required": [
                     "expenditureByDivision",
+                    "jstTaxShares",
                     "latestMonth",
                     "months",
                     "revenueBySource",
@@ -2088,6 +2168,13 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/BudgetLine"
+                        }
+                    },
+                    "jstTaxShares": {
+                        "title": "ArrayList<JstTaxShare>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/JstTaxShare"
                         }
                     }
                 }

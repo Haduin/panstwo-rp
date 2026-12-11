@@ -34,6 +34,7 @@ class BudgetService(private val budget: BudgetRepository) {
             months = months.map { it.toDto() },
             revenueBySource = budget.revenueBySource(year, latest.month).map { it.toRevenueDto() },
             expenditureByDivision = budget.expenditureByDivision(year, latest.month).map { it.toDivisionDto() },
+            jstTaxShares = budget.jstTaxShares(year, latest.month).map { it.toDto() },
         )
     }
 

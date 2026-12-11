@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import pl.panstworp.persistence.repositories.MonthlyTotal
 import pl.panstworp.persistence.repositories.PlanAndExecution
 import pl.panstworp.persistence.repositories.StoredBudgetLine
+import pl.panstworp.persistence.repositories.StoredJstTaxShare
 
 /** Kwoty w zł narastająco od początku roku; `planAfterChanges` to plan po zmianach, nie plan z ustawy budżetowej. */
 @Serializable
@@ -13,7 +14,12 @@ data class BudgetAmounts(val planAfterChanges: Double, val executed: Double)
 @Serializable
 data class BudgetMonth(val month: Int, val revenue: BudgetAmounts, val expenditure: BudgetAmounts, val deficit: BudgetAmounts)
 
-/** Wiersz zestawienia: źródło dochodów (vat, excise, cit, pit, other), dział klasyfikacji budżetowej albo odbiorca transferu. */
+/**
+ * Wiersz zestawienia: źródło dochodów, dział klasyfikacji budżetowej albo odbiorca transferu.
+ * Źródła dochodów: vat, excise, cit, pit, pit_jst_share, cit_jst_share, other. `pit` i `cit` to wpływy brutto;
+ * `pit_jst_share` i `cit_jst_share` to udziały samorządów, ujemne jak w Rb-27. Plan `pit` i `cit` MF podaje po odjęciu
+ * udziałów, więc porównuje się go z wpływami pomniejszonymi o udziały.
+ */
 @Serializable
 data class BudgetLine(val code: String, val name: String, val amounts: BudgetAmounts)
 
@@ -24,7 +30,17 @@ data class BudgetLine(val code: String, val name: String, val amounts: BudgetAmo
 @Serializable
 data class BudgetTransfers(val year: Int, val month: Int, val transfers: List<BudgetLine>)
 
-/** Budżet państwa z Trezora: podsumowanie za najnowszy miesiąc, przebieg miesięczny i zestawienia za najnowszy miesiąc. */
+/**
+ * Udział samorządów jednego szczebla w podatku (`tax`: pit, cit) za miesiące 1–n, ujemny jak w Rb-27.
+ * `level`: municipalities, counties, voivodeships, cities_with_county_rights, metropolitan_union.
+ */
+@Serializable
+data class JstTaxShare(val tax: String, val level: String, val name: String, val amounts: BudgetAmounts)
+
+/**
+ * Budżet państwa z Trezora: podsumowanie za najnowszy miesiąc, przebieg miesięczny i zestawienia za najnowszy miesiąc.
+ * `jstTaxShares` rozbija źródła `pit_jst_share` i `cit_jst_share` na szczeble samorządu.
+ */
 @Serializable
 data class StateBudget(
     val year: Int,
@@ -33,6 +49,7 @@ data class StateBudget(
     val months: List<BudgetMonth>,
     val revenueBySource: List<BudgetLine>,
     val expenditureByDivision: List<BudgetLine>,
+    val jstTaxShares: List<JstTaxShare>,
 )
 
 /**
@@ -57,6 +74,8 @@ private val REVENUE_SOURCE_NAMES = mapOf(
     "excise" to "Podatek akcyzowy",
     "cit" to "Podatek dochodowy od osób prawnych (CIT)",
     "pit" to "Podatek dochodowy od osób fizycznych (PIT)",
+    "pit_jst_share" to "Udziały samorządów w PIT",
+    "cit_jst_share" to "Udziały samorządów w CIT",
     "other" to "Pozostałe dochody",
 )
 
@@ -79,3 +98,13 @@ private val TRANSFER_RECIPIENT_NAMES = mapOf(
 )
 
 fun StoredBudgetLine.toTransferDto() = BudgetLine(code, TRANSFER_RECIPIENT_NAMES[code] ?: code, amounts.toDto())
+
+private val JST_LEVEL_NAMES = mapOf(
+    "municipalities" to "Gminy",
+    "counties" to "Powiaty",
+    "voivodeships" to "Województwa",
+    "cities_with_county_rights" to "Miasta na prawach powiatu",
+    "metropolitan_union" to "Związek metropolitalny",
+)
+
+fun StoredJstTaxShare.toDto() = JstTaxShare(tax, level, JST_LEVEL_NAMES[level] ?: level, amounts.toDto())

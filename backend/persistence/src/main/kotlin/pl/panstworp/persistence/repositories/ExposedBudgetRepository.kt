@@ -79,6 +79,13 @@ class ExposedBudgetRepository(private val db: Database) : BudgetRepository {
             StoredBudgetLine(it[v.recipient], null, PlanAndExecution(it[v.plan], it[v.executed]))
         }
     }
+
+    override suspend fun jstTaxShares(year: Int, month: Int): List<StoredJstTaxShare> = db.dbQuery {
+        val v = BudgetJstTaxShareView
+        v.selectAll().where { (v.year eq year) and (v.month eq month) }.orderBy(v.tax to SortOrder.DESC, v.executed to SortOrder.ASC).map {
+            StoredJstTaxShare(it[v.tax], it[v.level], PlanAndExecution(it[v.plan], it[v.executed]))
+        }
+    }
 }
 
 private val BudgetReport.code get() = name.lowercase()

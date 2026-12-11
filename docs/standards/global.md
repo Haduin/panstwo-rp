@@ -35,3 +35,9 @@
 **Rób:** `feature/NN-<slug>` od `main`, nazwa od pliku w `.scratch/<funkcja>/issues/`, merge przez PR.
 **Unikaj:** commitów prosto do `main`.
 **Dlaczego:** każda zmiana ma ślad i przegląd.
+
+### Zgłoszenie dopisuje dokumentację systemu dla człowieka
+
+**Rób:** w tym samym PR dodaj notkę `docs/system/zmiany/<nr>-<slug>.md` (co się zmieniło, co to daje czytelnikowi, nowe połączenia danych, czego nie zrobiono, link do PR; po scaleniu jej nie zmieniasz) i popraw stronę obszaru w `docs/system/` tak, żeby opisywała stan po zmianie. Tekst przepuść przez skill `humanizer`. Zmiana bez wpływu na działanie systemu (refaktor, testy, sama dokumentacja) notki nie potrzebuje.
+**Unikaj:** nazw klas, tabel i plików oraz opisu implementacji w tej dokumentacji; wpisów do jednego wspólnego pliku zmian.
+**Dlaczego:** człowiek ma się dowiedzieć, co system dziś robi i jak łączą się dane, bez czytania kodu; osobne notki nie dają konfliktów między równoległymi gałęziami.

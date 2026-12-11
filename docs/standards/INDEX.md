@@ -4,7 +4,7 @@ Przeczytaj plik, zanim zaczniesz pracę w danym obszarze. Reguła ma nagłówek 
 
 | Plik                                             | Kiedy czytać                                                     |
 | ------------------------------------------------ | ---------------------------------------------------------------- |
-| [global.md](global.md)                           | zawsze: język, komentarze, skróty, zakres zmian, gałęzie         |
+| [global.md](global.md)                           | zawsze: język, komentarze, skróty, zakres zmian, gałęzie, dokumentacja systemu |
 | [backend/import.md](backend/import.md)           | pobieranie ze źródeł (Sejm, ELI, MF, GUS), nowy moduł `import-*` |
 | [backend/persistence.md](backend/persistence.md) | tabele Exposed, repozytoria, migracje Flyway                     |
 | [backend/api.md](backend/api.md)                 | trasy Ktor, DTO, kontrakt OpenAPI                                |

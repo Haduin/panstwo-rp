@@ -29,3 +29,18 @@
 **Rób:** rejestracja w `appModule` (`di/AppModule.kt`), repozytoria jako interfejs (`single<ProcessRepository> { ExposedProcessRepository(get()) }`), `by inject<...>()` w trasach; `SourceClient` i `Clock` jako parametry `module` do podmiany w testach.
 **Unikaj:** tworzenia repozytoriów i klientów w trasach.
 **Dlaczego:** jeden graf zależności i proste testy.
+
+### Moduł `api` składany z funkcji `configure*`
+**Rób:** `Application.module` (`Application.kt`) tylko wywołuje funkcje z `plugins/` (`configureDatabase`, `configureDI`, `configureSerialization`, `configureMonitoring`, `configureStatusPages`, `configureOpenApi`, `configureRouting`). Nowa wtyczka Ktora to `fun Application.configureX()` w `plugins/X.kt`. Nowy obszar to `fun Route.xRoutes()` w `routes/XRoutes.kt` z `by inject<...>()` na górze funkcji, dopisany w `configureRouting`, plus serwis w `services/` i DTO w `models/`, zarejestrowane w `appModule`.
+**Unikaj:** `install(...)` w trasach i logiki w `Application.module`.
+**Dlaczego:** test (`testApplication { application { module(...) } }`) i aplikacja składają ten sam serwer, a nowy obszar ma jedno miejsce na każdą część.
+
+### Konfiguracja ze zmiennych środowiskowych przez `AppConfig`
+**Rób:** nową zmienną czytaj w `AppConfig.fromEnv` (`config/AppConfig.kt`) z domyślną wartością w jednym miejscu (`DEFAULT_TERM`, `DEFAULT_IMPORT_YEAR`), a do serwisów przekazuj ją parametrem `module`/`appModule` (np. `NightlyImportSettings`). Zła wartość to błąd przy starcie (`error("Zmienna $name nie jest liczbą…")`).
+**Unikaj:** `System.getenv` poza `AppConfig` i `DatabaseConfig.fromEnv` oraz pliku `application.yaml`/`HOCON`.
+**Dlaczego:** testy podają konfigurację wprost przez parametry `module`, a `.env` zostaje jedynym plikiem z ustawieniami lokalnymi.
+
+### Praca w tle w zasięgu aplikacji
+**Rób:** długie zadania uruchamiaj na `scope` przekazanym do `appModule` (zasięg `Application`), jak `ImportService.start` (`scope.launch(Dispatchers.IO + MDCContext(mdc))`) i `launch { nightly.run() }` w `Application.module`. Pętla w tle kończy się przez anulowanie zasięgu, a `CancellationException` przepuszczasz (reguła w `import.md`).
+**Unikaj:** `GlobalScope`, `runBlocking` w kodzie produkcyjnym i własnych wątków.
+**Dlaczego:** zatrzymanie aplikacji (i koniec testu) anuluje import, zamiast zostawiać go w tle z otwartą pulą bazy.

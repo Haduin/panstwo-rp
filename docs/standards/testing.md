@@ -5,6 +5,11 @@
 **Unikaj:** mocków repozytoriów i H2.
 **Dlaczego:** sprawdzamy migracje, SQL i kontrakt naraz.
 
+### Logika bez wejścia-wyjścia testowana jednostkowo w `kotlin.test`
+**Rób:** parsery i reguły domenowe testuj bez bazy i bez HTTP: `kotlin.test` (`@Test`, `assertEquals`), dane z plików w `src/test/resources` (`OsrParserTest`, `CabinetParserTest`) albo zbudowane w teście (`OffClubVotesTest`). Kod `suspend` w takim teście przez `runBlocking` (`ImportLogTest`).
+**Unikaj:** Kotest, MockK i nowych bibliotek testowych bez decyzji; testowania parsera przez cały import, gdy wystarczy funkcja.
+**Dlaczego:** jedna biblioteka w całym backendzie, a przypadek brzegowy parsera ma krótki test, który wskazuje wiersz danych.
+
 ### Źródła tylko z nagrań
 **Rób:** `RecordedSourceClient` z plikami w `src/test/resources/recordings/<źródło>/`; brak nagrania = HTTP 500. Nagraj też przypadki brzegowe (HTML zamiast JSON, brak rekordu).
 **Unikaj:** zapytań na żywo do API w testach.

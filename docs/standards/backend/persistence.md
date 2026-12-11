@@ -6,8 +6,8 @@
 **Dlaczego:** baza deweloperska i testowa muszą dojść do tego samego stanu.
 
 ### Tabele Exposed są `internal`, na zewnątrz wychodzą repozytoria
-**Rób:** `internal object XTable` w `tables/<Obszar>Tables.kt`; interfejs `XRepository` z rekordami (`StoredProcess`, `ImportRunRecord`) w `repositories/XRepository.kt`, implementacja `ExposedXRepository` obok. Na wyjściu zwykłe typy (`LegislativeProcess`, rekordy `*Record`/`Stored*`).
-**Unikaj:** `ResultRow` i obiektów tabel poza modułem `persistence` oraz zależności od `ExposedXRepository` poza `di/AppModule.kt`.
+**Rób:** `internal object XTable` w `tables/<Obszar>Tables.kt`, zapytania w DSL Exposed (`selectAll().where { ... }`, `upsert`, `batchInsert`); interfejs `XRepository` z rekordami (`StoredProcess`, `ImportRunRecord`) w `repositories/XRepository.kt`, implementacja `ExposedXRepository` obok. Na wyjściu zwykłe typy (`LegislativeProcess`, rekordy `*Record`/`Stored*`).
+**Unikaj:** encji DAO (`IntEntity`, `Entity`), `ResultRow` i obiektów tabel poza modułem `persistence` oraz zależności od `ExposedXRepository` poza `di/AppModule.kt`.
 **Dlaczego:** import i API nie zależą od kształtu tabel ani od Exposed, a test może podstawić prostą implementację interfejsu.
 
 ### Metody repozytorium są `suspend`, transakcja przez `dbQuery`

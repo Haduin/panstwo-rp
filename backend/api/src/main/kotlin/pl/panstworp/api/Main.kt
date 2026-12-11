@@ -177,6 +177,7 @@ fun Application.module(
         importRoutes()
         votingRoutes()
         sourceRoutes()
+        governmentRoutes()
     }
 }
 

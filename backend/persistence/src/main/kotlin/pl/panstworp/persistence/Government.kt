@@ -6,6 +6,7 @@ import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import pl.panstworp.domain.MinisterRole
 import pl.panstworp.domain.PersonName
+import java.time.LocalDate
 
 internal const val MINISTER = "minister"
 
@@ -44,6 +45,16 @@ class Government(private val db: Database) {
         }
     }
 
+    /** Urzędy w Radzie Ministrów: najpierw sprawowane dziś, potem od ostatnio zakończonych; osoba jako imię i nazwisko. */
+    fun ministerRoles(): List<StoredMinisterRole> = transaction(db) {
+        val r = PersonRoleTable
+        val p = PersonTable
+        r.join(p, JoinType.INNER, r.personId, p.id).select(p.firstLastName, r.office, r.startedOn, r.endedOn, r.sourceId)
+            .where { r.kind eq MINISTER }
+            .map { StoredMinisterRole(it[r.office]!!, it[p.firstLastName], it[r.startedOn], it[r.endedOn], it[r.sourceId]) }
+            .sortedWith(compareBy<StoredMinisterRole> { it.endedOn != null }.thenByDescending { it.endedOn }.thenBy { it.office }.thenBy { it.person })
+    }
+
     private fun UpdateBuilder<*>.person(person: PersonName) {
         val p = PersonTable
         this[p.firstName] = person.firstName
@@ -53,3 +64,6 @@ class Government(private val db: Database) {
         this[p.accusativeName] = person.accusative
     }
 }
+
+/** Urząd osoby w Radzie Ministrów, jak zapisany; [source]: ELI postanowienia, które rolę otwiera (albo zamyka, gdy powołanie jest sprzed zakresu danych). */
+data class StoredMinisterRole(val office: String, val person: String, val startedOn: LocalDate?, val endedOn: LocalDate?, val source: String)

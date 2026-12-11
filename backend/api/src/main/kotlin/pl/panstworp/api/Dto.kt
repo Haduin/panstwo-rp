@@ -128,6 +128,19 @@ data class GovernmentRepresentativeDto(
     @EncodeDefault(NEVER) val appointedBy: String? = null,
 )
 
+/**
+ * Urząd osoby w Radzie Ministrów z postanowień Prezydenta. `startedOn` brak: powołanie sprzed zakresu danych (od 2023 r.);
+ * `endedOn` brak: urząd sprawowany dziś, inaczej dzień odwołania (tego dnia urząd sprawuje już następca). `source`: ELI postanowienia (M.P.).
+ */
+@Serializable
+data class MinisterRoleDto(
+    val office: String,
+    val person: String,
+    @EncodeDefault(NEVER) val startedOn: String? = null,
+    @EncodeDefault(NEVER) val endedOn: String? = null,
+    val source: String,
+)
+
 /** Rodzaj głosowania: elektroniczne, tradycyjne (kartkami) albo na listę (wybór spośród kandydatów, np. Marszałka). */
 @Serializable
 enum class VotingKindDto { @SerialName("electronic") ELECTRONIC, @SerialName("traditional") TRADITIONAL, @SerialName("on_list") ON_LIST, @SerialName("other") OTHER }

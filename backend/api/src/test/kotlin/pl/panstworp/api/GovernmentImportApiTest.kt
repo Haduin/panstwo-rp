@@ -44,6 +44,14 @@ class GovernmentImportApiTest {
             listOf(GovernmentRepresentativeDto("Minister Finansów i Gospodarki", "Andrzej Domański", "MP/2025/690")),
             Json.decodeFromString<ProcessDetail>(response.bodyAsText()).representatives,
         )
+        // the composition lists the current minister with the decision that appointed him
+        val ministers = client.get("/api/government/ministers")
+        Contract.assertResponseMatches(client, "GET", "/api/government/ministers", ministers)
+        val roles = Json.decodeFromString<List<MinisterRoleDto>>(ministers.bodyAsText())
+        assertEquals(MinisterRoleDto("Minister Finansów i Gospodarki", "Andrzej Domański", "2025-07-24", null, "MP/2025/690"), roles.single { it.office == "Minister Finansów i Gospodarki" })
+        // current offices first, then ended ones
+        assertEquals(roles.sortedBy { it.endedOn != null }, roles)
+
         // a bill by MPs has no government representative
         assertEquals(emptyList(), Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/611").bodyAsText()).representatives)
 

@@ -1226,6 +1226,47 @@
                 },
                 "deprecated": false
             }
+        },
+        "/api/government/ministers": {
+            "get": {
+                "tags": [
+                    "government"
+                ],
+                "summary": "Skład Rady Ministrów w czasie: urzędy osób z postanowień Prezydenta o powołaniu i odwołaniu",
+                "description": "Bez wiceministrów (nie ma ich w Monitorze Polskim). Urzędy objęte przed 2023 r. i niczym potem niezmienione nie występują.",
+                "operationId": "listMinisterRoles",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Najpierw urzędy sprawowane dziś (alfabetycznie), potem od ostatnio zakończonych.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "title": "ArrayList<MinisterRoleDto>",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MinisterRoleDto"
+                                    }
+                                },
+                                "examples": {
+                                    "Minister Finansów i Gospodarki": {
+                                        "value": [
+                                            {
+                                                "office": "Minister Finansów i Gospodarki",
+                                                "person": "Andrzej Domański",
+                                                "startedOn": "2025-07-24",
+                                                "source": "MP/2025/690"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
         }
     },
     "components": {
@@ -2507,6 +2548,39 @@
                         "type": "string"
                     },
                     "lastFetchedAt": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                }
+            },
+            "MinisterRoleDto": {
+                "title": "MinisterRoleDto",
+                "required": [
+                    "office",
+                    "person",
+                    "source"
+                ],
+                "type": "object",
+                "properties": {
+                    "office": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "person": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "startedOn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "endedOn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "source": {
                         "title": "String",
                         "type": "string"
                     }

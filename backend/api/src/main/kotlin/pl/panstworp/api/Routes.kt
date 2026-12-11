@@ -12,6 +12,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import org.koin.ktor.ext.inject
 import pl.panstworp.domain.ProjectStatus
+import pl.panstworp.persistence.Government
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.Parliament
 import pl.panstworp.persistence.Processes
@@ -145,6 +146,28 @@ fun Route.votingRoutes() {
             return@get call.respond(HttpStatusCode.NotFound, Problem("Nie ma głosowania nr ${p["number"]} z posiedzenia ${p["sitting"]} w kadencji ${p["term"]}."))
         }
         call.respond(voting.toDto())
+    }
+}
+
+fun Route.governmentRoutes() {
+    val government by inject<Government>()
+
+    get("/api/government/ministers", {
+        operationId = "listMinisterRoles"
+        tags = listOf("government")
+        summary = "Skład Rady Ministrów w czasie: urzędy osób z postanowień Prezydenta o powołaniu i odwołaniu"
+        description = "Bez wiceministrów (nie ma ich w Monitorze Polskim). Urzędy objęte przed 2023 r. i niczym potem niezmienione nie występują."
+        response {
+            code(HttpStatusCode.OK) {
+                description = "Najpierw urzędy sprawowane dziś (alfabetycznie), potem od ostatnio zakończonych."
+                body<List<MinisterRoleDto>> {
+                    example("Minister Finansów i Gospodarki") { value = listOf(MinisterRoleDto("Minister Finansów i Gospodarki", "Andrzej Domański", "2025-07-24", null, "MP/2025/690")) }
+                }
+            }
+        }
+    }) {
+        val roles = withContext(Dispatchers.IO) { government.ministerRoles() }
+        call.respond(roles.map { MinisterRoleDto(it.office, it.person, it.startedOn?.toString(), it.endedOn?.toString(), it.source) })
     }
 }
 

@@ -12,10 +12,10 @@ export function TaxSplit({ lines, until, source }: TaxSplitProps) {
   return (
     <Section id="budget-tax-split" title="PIT i CIT: ile trafia do samorządów">
       <Text as="p" color="secondary">
-        mld zł, {until}. Część wpływów z PIT i CIT należy do gmin, powiatów i województw. Budżet państwa przekazuje ją co
-        miesiąc, więc w jego dochodach zostaje tylko reszta i to jej dotyczy plan.
+        mld zł, {until}. Część wpływów z PIT i CIT należy do gmin, powiatów i województw. Budżet państwa przekazuje ją
+        samorządom co miesiąc, więc w jego dochodach zostaje reszta i tylko dla niej jest plan.
         {taxes.some((t) => t.net < 0) &&
-          ' Reszta może być w trakcie roku ujemna: zwroty z rozliczeń rocznych obniżają wpływy, a udziały płyną co miesiąc.'}
+          ' Reszta może być w trakcie roku ujemna, bo zwroty z rozliczeń rocznych obniżają wpływy.'}
       </Text>
       <Table
         label={`PIT i CIT: wpływy, udziały samorządów i budżet państwa, mld zł, ${until}`}

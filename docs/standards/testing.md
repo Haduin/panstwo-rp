@@ -7,7 +7,7 @@
 
 ### Logika bez wejścia-wyjścia testowana jednostkowo w `kotlin.test`
 **Rób:** parsery i reguły domenowe testuj bez bazy i bez HTTP: `kotlin.test` (`@Test`, `assertEquals`), dane z plików w `src/test/resources` (`OsrParserTest`, `CabinetParserTest`) albo zbudowane w teście (`OffClubVotesTest`). Kod `suspend` w takim teście przez `runBlocking` (`ImportLogTest`).
-**Unikaj:** Kotest, MockK i nowych bibliotek testowych bez decyzji; testowania parsera przez cały import, gdy wystarczy funkcja.
+**Unikaj:** Kotest, MockK i nowych bibliotek testowych bez ADR (decyzja z 2026-12-11: zostajemy przy `kotlin.test`); testowania parsera przez cały import, gdy wystarczy funkcja.
 **Dlaczego:** jedna biblioteka w całym backendzie, a przypadek brzegowy parsera ma krótki test, który wskazuje wiersz danych.
 
 ### Źródła tylko z nagrań

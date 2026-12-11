@@ -9,3 +9,8 @@
 **Rób:** wersję i współrzędne biblioteki dopisz w `backend/gradle/libs.versions.toml`, a w module odwołaj się aliasem (`testImplementation(libs.testcontainers.postgresql)`).
 **Unikaj:** współrzędnych `"grupa:artefakt:wersja"` w `*.gradle.kts`.
 **Dlaczego:** jedna wersja biblioteki w całym backendzie i jedno miejsce przy aktualizacji.
+
+### Nowa biblioteka produkcyjna tylko z ADR
+**Rób:** przed dodaniem zależności `implementation` napisz krótki ADR w `docs/adr/` (po co, jakie alternatywy, dlaczego ta), w tym samym PR co zależność (np. Apache POI do arkuszy XLSX w #81).
+**Unikaj:** dodawania biblioteki dla kilku linii kodu i zależności, której wybór nie jest nigdzie opisany.
+**Dlaczego:** każda biblioteka to aktualizacje, luki bezpieczeństwa i rozmiar obrazu na lata, a bez ADR nie wiadomo, czy można ją usunąć.

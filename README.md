@@ -128,7 +128,7 @@ Klient TypeScript (`web/src/api/generated/`, poza repozytorium) generuje `pnpm g
 | `web/` | React 19, Vite, TanStack Query i Router, astryx |
 | `openapi/` | kontrakt API |
 | `prototypes/` | prototypy w Pythonie (punkt odniesienia, nierozwijane) |
-| `docs/` | ADR, research, standardy kodu, projekt interfejsu, koncepcje |
+| `docs/` | [opis działania systemu](docs/system/README.md), ADR, research, standardy kodu, projekt interfejsu, koncepcje |
 
 ## Licencja
 

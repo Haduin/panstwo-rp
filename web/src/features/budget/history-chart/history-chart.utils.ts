@@ -46,8 +46,6 @@ export const signedBillions = (zl: number) => `${zl < 0 ? '−' : '+'}${billions
 export const TAXES = [
   { code: 'vat', header: 'VAT' },
   { code: 'excise', header: 'Akcyza' },
-  { code: 'cit', header: 'CIT' },
-  { code: 'pit', header: 'PIT' },
 ] as const;
 
 /** Wykonanie podatku w mld zł albo „–”, gdy w danym roku nie ma go osobno. */

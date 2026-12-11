@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BudgetScreen } from './budget-screen';
-// odpowiedź w kształcie z openapi/openapi.json: wrzesień z przykładu kontraktu, wcześniejsze miesiące dopisane
+// odpowiedź w kształcie z openapi/openapi.json: wrzesień z przykładu kontraktu, wcześniejsze miesiące dopisane; PIT, CIT i udziały samorządów z Trezora (Rb-27 I–IX 2026)
 import budget2026 from './fixtures/budget-2026.json';
 // transfery z Trezora za I–IX 2026 (część odbiorców)
 import transfers2026 from './fixtures/transfers-2026.json';
@@ -116,12 +116,18 @@ test('compares the state budget across years with plan after changes, the year i
 
   const section = within(await screen.findByRole('region', { name: 'Budżet państwa w latach 2015–2026' }));
   expect(section.getByText(/Rok 2026 jest w toku: kwoty narastająco do końca września/)).toBeTruthy();
-  expect(section.getByText(/Udziały samorządów w PIT i CIT do niego nie trafiają/)).toBeTruthy();
+  expect(section.getByText(/ile trafia do nich w każdym roku, pokazuje sekcja „PIT i CIT w latach”/)).toBeTruthy();
 
   fireEvent.click(section.getByRole('button', { name: 'Pokaż dane w tabeli' }));
   const table = within(screen.getByRole('table', { name: /budżet państwa w latach 2015–2026/i }));
-  expect(table.getByRole('row', { name: named('2015 289,1 286,7 331,7 336,7 −42,6 −50,0 123,1 – – –') })).toBeTruthy();
-  expect(table.getByRole('row', { name: named('2026 (do września) 438,8 647,2 611,0 918,9 −172,2 −271,7') })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('2015 289,1 286,7 331,7 336,7 −42,6 −50,0 123,1 –') })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('2026 (do września) 438,8 647,2 611,0 918,9 −172,2 −271,7 244,1 –') })).toBeTruthy();
+
+  const taxes = within(screen.getByRole('region', { name: 'PIT i CIT w latach 2015–2026' }));
+  const split = within(taxes.getByRole('table', { name: /PIT i CIT w latach 2015–2026/ }));
+  // PIT: wpływy, dla samorządów, budżet państwa; CIT nie ma w przykładzie z kontraktu
+  expect(split.getByRole('row', { name: named('2026 (do września) 156,8 163,9 −7,1 – – –') })).toBeTruthy();
+  expect(split.getByRole('row', { name: named('2015 – – – – – –') })).toBeTruthy();
 });
 
 test('lists spending by division across years, with the rest of expenditure in one row', async () => {
@@ -141,4 +147,22 @@ test('keeps the current year when only the years comparison fails', async () => 
 
   expect(await screen.findByText('Nie udało się pobrać budżetu z poprzednich lat')).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'Wydatki według działów' })).toBeTruthy();
+});
+
+test('splits PIT and CIT into receipts, the local governments’ shares and what is left for the state budget', async () => {
+  renderScreen(() => Response.json(budget2026));
+
+  const section = within(await screen.findByRole('region', { name: 'PIT i CIT: ile trafia do samorządów' }));
+  expect(section.getByText(/Reszta może być w trakcie roku ujemna/)).toBeTruthy();
+  const table = within(section.getByRole('table', { name: /PIT i CIT: wpływy, udziały samorządów/ }));
+  expect(table.getByRole('row', { name: named('Wpływy 156,8 83,3') })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('Przekazane samorządom 163,9 20,6') })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('Zostaje w budżecie państwa −7,1 62,7') })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('Plan budżetu państwa 32,0 80,4') })).toBeTruthy();
+
+  // dochody według tytułów pokazują PIT po odjęciu udziałów, bo do tej kwoty odnosi się plan
+  fireEvent.click(screen.getByRole('region', { name: 'Dochody według tytułów' }).querySelector('button') as HTMLElement);
+  const sources = within(screen.getByRole('table', { name: /dochody według tytułów/i }));
+  expect(sources.getByRole('row', { name: named('Podatek dochodowy od osób fizycznych (PIT) −7 131,1 32 036,8') })).toBeTruthy();
+  expect(sources.queryByRole('row', { name: /Udziały samorządów/ })).toBeNull();
 });

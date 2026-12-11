@@ -128,7 +128,8 @@ export const DATASETS = {
     source: 'trezor',
     title: 'Dochody według tytułów',
     endpoints: ['https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?rok={rok}&miesiac={miesiąc}'],
-    method: 'Wiersze Rb-27 łączymy w tytuły dochodu (VAT, akcyza, CIT, PIT, pozostałe) według rozdziałów i paragrafów klasyfikacji budżetowej.',
+    method:
+      'Wiersze Rb-27 łączymy w tytuły dochodu (VAT, akcyza, CIT, PIT, pozostałe) według rozdziałów i paragrafów klasyfikacji budżetowej. Udziały samorządów w PIT i CIT (rozdziały 75621, 75622, 75623, 75634, 75640) budżet państwa księguje jako ujemne dochody: pokazujemy je osobno, a PIT i CIT w budżecie państwa to wpływy po ich odjęciu.',
   },
   divisions: {
     id: 'dzialy',

@@ -170,13 +170,29 @@ class BudgetImportApiTest {
         assertEquals(listOf("755", "751"), oldest.expenditureByDivision.map { it.code })
         assertEquals("Wymiar sprawiedliwości", oldest.expenditureByDivision[0].name)
         assertAmounts(384_057.00, 384_037.72, oldest.expenditureByDivision[1].amounts)
-        // Sums of the four recorded December 2025 rows per report (disposer 39076, chapter 85132);
-        // expenditure includes the 184,000 zł of non-expiring spending (`wydatki_wygasle`), as in the MF annual report.
+        // Sums of the recorded December 2025 rows: revenue = four rows of disposer 39076 (chapter 85132) plus six PIT/CIT rows
+        // of the tax disposers (27656, 30411); expenditure includes the 184,000 zł of non-expiring spending (`wydatki_wygasle`),
+        // as in the MF annual report.
         val closed = history.years[1]
-        assertAmounts(47_000.00, 66_933.36, closed.totals.revenue)
+        assertAmounts(31_735_657_000.00, 127_853_686_301.69, closed.totals.revenue)
         assertAmounts(4_477_129.00, 4_475_653.37, closed.totals.expenditure)
-        assertAmounts(-4_430_129.00, -4_408_720.01, closed.totals.deficit)
-        assertEquals(listOf("other"), closed.revenueBySource.map { it.code })
+        assertAmounts(31_731_179_871.00, 127_849_210_648.32, closed.totals.deficit)
+        // PIT and CIT are gross receipts; the local governments' shares (chapters 75621, 75622, 75640) are separate, negative sources.
+        val sources = closed.revenueBySource.associateBy { it.code }
+        assertEquals(setOf("pit", "cit", "pit_jst_share", "cit_jst_share", "other"), sources.keys)
+        assertAmounts(31_735_610_000.00, 130_562_192_891.31, sources.getValue("pit").amounts)
+        assertAmounts(0.0, -79_593_251_436.99, sources.getValue("pit_jst_share").amounts)
+        assertAmounts(0.0, 89_379_713_645.39, sources.getValue("cit").amounts)
+        assertAmounts(0.0, -12_495_035_731.38, sources.getValue("cit_jst_share").amounts)
+        assertEquals("Udziały samorządów w PIT", sources.getValue("pit_jst_share").name)
+        // The year's budget splits the shares by tier of local government, most negative first, PIT before CIT.
+        val shares = Json.decodeFromString<StateBudget>(client.get("/api/budget/2025").bodyAsText()).jstTaxShares
+        assertEquals(
+            listOf("pit" to "municipalities", "cit" to "cities_with_county_rights", "cit" to "counties"),
+            shares.map { it.tax to it.level },
+        )
+        assertAmounts(0.0, -9_030_041_099.00, shares[1].amounts)
+        assertEquals("Miasta na prawach powiatu", shares[1].name)
         // The year in progress matches its own budget summary.
         val current = Json.decodeFromString<StateBudget>(client.get("/api/budget/2026").bodyAsText())
         assertEquals(current.summary, history.years[2].totals)

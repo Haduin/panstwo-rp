@@ -12,6 +12,9 @@ data class MonthlyTotal(val month: Int, val revenue: PlanAndExecution, val expen
 /** Wiersz zestawienia: kod (źródło dochodów, dział albo odbiorca transferu) z nazwą, jeśli jest w słowniku. */
 data class StoredBudgetLine(val code: String, val name: String?, val amounts: PlanAndExecution)
 
+/** Udział samorządów szczebla `level` w podatku `tax` (pit, cit); kwoty ujemne, jak w Rb-27. */
+data class StoredJstTaxShare(val tax: String, val level: String, val amounts: PlanAndExecution)
+
 /** Pozycje sprawozdań Rb-27 i Rb-28 oraz podsumowania z widoków SQL. */
 interface BudgetRepository {
     suspend fun hasMonth(report: BudgetReport, year: Int, month: Int): Boolean
@@ -30,4 +33,7 @@ interface BudgetRepository {
 
     /** Transfery do funduszy, NFZ i JST (kod odbiorcy z widoku `budget_transfer`), od największego wykonania. */
     suspend fun transfers(year: Int, month: Int): List<StoredBudgetLine>
+
+    /** Udziały JST w PIT i CIT według szczebla (widok `budget_jst_tax_share`), od największego udziału. */
+    suspend fun jstTaxShares(year: Int, month: Int): List<StoredJstTaxShare>
 }

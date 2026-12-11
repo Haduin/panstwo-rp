@@ -12,12 +12,12 @@ import pl.panstworp.importcore.PdfText
 import pl.panstworp.importcore.PdftotextLayout
 import pl.panstworp.importcore.RawFetcher
 import pl.panstworp.importcore.SourceException
-import pl.panstworp.importcore.addError
+import pl.panstworp.importcore.recordOrNull
 import pl.panstworp.importcore.isPdf
 import pl.panstworp.importcore.str
-import pl.panstworp.persistence.Government
-import pl.panstworp.persistence.ImportRuns
-import pl.panstworp.persistence.RawResponses
+import pl.panstworp.persistence.repositories.GovernmentRepository
+import pl.panstworp.persistence.repositories.ImportRunRepository
+import pl.panstworp.persistence.repositories.RawResponseRepository
 import java.net.URLEncoder
 import java.time.Clock
 import java.time.LocalDate
@@ -30,9 +30,9 @@ import kotlin.text.Charsets.UTF_8
  */
 class GovernmentImport(
     private val fetcher: RawFetcher,
-    private val raw: RawResponses,
-    private val government: Government,
-    private val runs: ImportRuns,
+    private val raw: RawResponseRepository,
+    private val government: GovernmentRepository,
+    private val runs: ImportRunRepository,
     private val pdfText: PdfText = PdftotextLayout,
     private val baseUrl: String = "https://api.sejm.gov.pl",
     private val clock: Clock = Clock.systemUTC(),
@@ -41,33 +41,26 @@ class GovernmentImport(
     suspend fun fetch(runId: Long) {
         val currentYear = LocalDate.now(clock).year
         for (year in FIRST_YEAR..currentYear) {
-            try {
-                for (eli in decisions(runId, year, currentYear)) {
-                    try {
-                        if (raw.latestBytes(ELI, actResource(eli))?.body?.isPdf() == true) continue
-                        val pdf = fetcher.fetch(runId, ELI, actResource(eli), "$baseUrl/eli/acts/$eli/text.pdf")
-                        if (!pdf.body.isPdf()) throw SourceException("tekst postanowienia nie jest PDF-em: ${pdf.body.decodeToString().take(80)}")
-                    } catch (e: Exception) {
-                        runs.addError(log, runId, eli, e, prefix = "skład rządu: ")
-                    }
-                }
-            } catch (e: Exception) {
-                runs.addError(log, runId, "M.P. $year", e, prefix = "skład rządu (wyszukiwanie): ")
+            val elis = runs.recordOrNull(log, runId, "M.P. $year", prefix = "skład rządu (wyszukiwanie): ") { decisions(runId, year, currentYear) }
+            for (eli in elis.orEmpty()) {
+                runs.recordOrNull(log, runId, eli, prefix = "skład rządu: ") { fetchDecisionPdf(runId, eli) }
             }
         }
     }
 
+    /** PDF postanowienia, chyba że już zapisany (tekst ogłoszonego postanowienia się nie zmienia). */
+    private suspend fun fetchDecisionPdf(runId: Long, eli: String) {
+        if (raw.latestBytes(ELI, actResource(eli))?.body?.isPdf() == true) return
+        val pdf = fetcher.fetch(runId, ELI, actResource(eli), "$baseUrl/eli/acts/$eli/text.pdf")
+        if (!pdf.body.isPdf()) throw SourceException("tekst postanowienia nie jest PDF-em: ${pdf.body.decodeToString().take(80)}")
+    }
+
     /** Wyprowadza urzędy ministrów z zapisanych PDF-ów; zwraca liczbę ról. Postanowienie, którego nie da się odczytać, to błąd przebiegu. */
-    fun derive(runId: Long?): Int {
+    suspend fun derive(runId: Long?): Int {
         val files = raw.latestFiles(ELI, ACT_PREFIX)
         val decisions = files.mapNotNull { file ->
             val eli = file.resource.removePrefix(ACT_PREFIX)
-            try {
-                parseCabinetDecision(eli, pdfText.extract(file.body))
-            } catch (e: Exception) {
-                runs.addError(log, runId, eli, e, prefix = "wyprowadzenie składu rządu: ")
-                null
-            }
+            runs.recordOrNull(log, runId, eli, prefix = "wyprowadzenie składu rządu: ") { parseCabinetDecision(eli, pdfText.extract(file.body)) }
         }
         val roles = ministerRoles(decisions)
         government.saveMinisterRoles(roles, files.associate { it.resource.removePrefix(ACT_PREFIX) to it.id })

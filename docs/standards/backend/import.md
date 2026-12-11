@@ -1,7 +1,7 @@
 # Import ze źródeł
 
 ### Najpierw surowa kopia, potem dane domenowe (ADR-0001)
-**Rób:** pobieraj przez `RawFetcher.fetch`, który zapisuje każdą odpowiedź (także błąd HTTP) w `raw_response`. Dane domenowe wyprowadzaj w osobnym kroku `derive` z `RawResponses.latestJson`, który da się uruchomić ponownie bez sieci.
+**Rób:** pobieraj przez `RawFetcher.fetch`, który zapisuje każdą odpowiedź (także błąd HTTP) w `raw_response`. Dane domenowe wyprowadzaj w osobnym kroku `derive` z `RawResponseRepository.latestJson`, który da się uruchomić ponownie bez sieci.
 **Unikaj:** parsowania odpowiedzi prosto z HTTP do tabel domenowych.
 **Dlaczego:** poprawka parsera ma się dać przeliczyć bez ponownego obciążania API, a analiza musi być odtwarzalna.
 
@@ -11,9 +11,9 @@
 **Dlaczego:** jedno miejsce na limity i User-Agent oraz punkt podstawienia nagrań w testach.
 
 ### Błąd rekordu nie przerywa importu
-**Rób:** `try/catch` wokół pojedynczego rekordu i `runs.addError(log, runId, "druk $number", e)`; klucz błędu czytelny dla człowieka. Wyjątek: blokada źródła (`SourceBlockedException`) przerywa cały przebieg, a `addError` sam ją przepuszcza.
-**Unikaj:** jednego wyjątku, który kończy cały przebieg, i cichego pomijania rekordu.
-**Dlaczego:** źródła mają pojedyncze zepsute rekordy, a operator musi je widzieć w `/api/import-runs`.
+**Rób:** pojedynczy rekord w `runs.recordOrNull(log, runId, "druk $number") { ... }` (`import-core/ImportLog.kt`): błąd trafia do przebiegu, wynik to null; liczniki przez `count`/`sumOf` na wyniku. Klucz błędu czytelny dla człowieka. Wyjątki: blokada źródła (`SourceBlockedException`) i anulowanie korutyny (`CancellationException`, np. zamknięcie aplikacji) przerywają cały przebieg, a `recordOrNull` i `addError` same je przepuszczają. Własny `catch (e: Exception)` w kodzie `suspend` (jak w `ImportService.start`) przepuszcza `CancellationException` osobnym `catch` przed nim.
+**Unikaj:** jednego wyjątku, który kończy cały przebieg, cichego pomijania rekordu i łapania anulowania jako błędu.
+**Dlaczego:** źródła mają pojedyncze zepsute rekordy, a operator musi je widzieć w `/api/import-runs`; złapane anulowanie zapisałoby błąd dla każdego kolejnego rekordu zamiast zakończyć przebieg.
 
 ### 200 to jeszcze nie sukces
 **Rób:** sprawdzaj typ treści (`Fetched.json`); HTML zamiast JSON (np. przerwa techniczna) zgłaszaj jako błąd rekordu.

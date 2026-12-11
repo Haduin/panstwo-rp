@@ -1,5 +1,6 @@
 package pl.panstworp.api
 
+import pl.panstworp.api.models.*
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -11,8 +12,8 @@ import kotlinx.serialization.json.Json
 import org.koin.core.Koin
 import org.koin.ktor.ext.getKoin
 import org.testcontainers.postgresql.PostgreSQLContainer
-import pl.panstworp.persistence.DbConfig
-import pl.panstworp.persistence.Parliament
+import pl.panstworp.persistence.database.DatabaseConfig
+import pl.panstworp.persistence.repositories.ParliamentRepository
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,7 +21,7 @@ import kotlin.test.assertTrue
 
 class MpImportApiTest {
     private val postgres = PostgreSQLContainer("postgres:19").apply { start() }
-    private val dbConfig get() = DbConfig(postgres.jdbcUrl, postgres.username, postgres.password)
+    private val dbConfig get() = DatabaseConfig(postgres.jdbcUrl, postgres.username, postgres.password)
 
     @AfterTest
     fun stop() = postgres.stop()
@@ -39,7 +40,7 @@ class MpImportApiTest {
         assertEquals(499 + 4, run.recordCount)
         assertEquals(
             mapOf("mps" to 499L, "clubs" to 12L, "clubMembers" to 460L, "committees" to 40L, "committeeMembers" to 1051L, "votings" to 4L),
-            koin.get<Parliament>().counts(10),
+            koin.get<ParliamentRepository>().counts(10),
         )
 
         val response = client.get("/api/votings/10/67/63")
@@ -153,7 +154,7 @@ class MpImportApiTest {
         assertEquals(emptyList(), run.errors)
         assertEquals(
             mapOf("mps" to 475L, "clubs" to 10L, "clubMembers" to 459L, "committees" to 32L, "committeeMembers" to 898L, "votings" to 1L),
-            koin.get<Parliament>().counts(9),
+            koin.get<ParliamentRepository>().counts(9),
         )
         val voting = Json.decodeFromString<VotingDetail>(client.get("/api/votings/9/1/1").bodyAsText())
         assertEquals(VotingKindDto.ELECTRONIC, voting.kind)

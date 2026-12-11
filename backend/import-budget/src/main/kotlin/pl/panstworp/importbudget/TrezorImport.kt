@@ -10,10 +10,11 @@ import pl.panstworp.domain.BudgetItem
 import pl.panstworp.domain.BudgetReport
 import pl.panstworp.importcore.RawFetcher
 import pl.panstworp.importcore.addError
+import pl.panstworp.importcore.recordOrNull
 import pl.panstworp.importcore.str
-import pl.panstworp.persistence.Budget
-import pl.panstworp.persistence.ImportRuns
-import pl.panstworp.persistence.RawResponses
+import pl.panstworp.persistence.repositories.BudgetRepository
+import pl.panstworp.persistence.repositories.ImportRunRepository
+import pl.panstworp.persistence.repositories.RawResponseRepository
 import java.math.BigDecimal
 import org.slf4j.LoggerFactory
 
@@ -28,9 +29,9 @@ typealias BudgetPeriod = Pair<BudgetReport, Int>
  */
 class TrezorImport(
     private val fetcher: RawFetcher,
-    private val raw: RawResponses,
-    private val budget: Budget,
-    private val runs: ImportRuns,
+    private val raw: RawResponseRepository,
+    private val budget: BudgetRepository,
+    private val runs: ImportRunRepository,
     private val baseUrl: String = "https://trezor-api.mf.gov.pl/api/v1",
 ) {
     /**
@@ -67,14 +68,13 @@ class TrezorImport(
     }
 
     /** Wyprowadza pozycje budżetu z najnowszych zapisanych stron; zwraca liczbę pozycji. */
-    fun derive(runId: Long?, year: Int, periods: List<BudgetPeriod> = ALL_PERIODS): Int {
+    suspend fun derive(runId: Long?, year: Int, periods: List<BudgetPeriod> = ALL_PERIODS): Int {
         val parents = disposerParents(year)
-        var count = 0
-        for ((report, month) in periods) {
+        return periods.sumOf { (report, month) ->
             val pages = raw.latestJson(TREZOR, reportResource(report, year, month) + "/")
                 .sortedBy { it.resource.substringAfterLast('/').toInt() }
-            if (pages.isEmpty()) continue
-            try {
+            if (pages.isEmpty()) return@sumOf 0
+            runs.recordOrNull(log, runId, periodKey(report, year, month), prefix = "wyprowadzenie: ") {
                 check(parents.isNotEmpty()) { "brak słownika dysponentów" }
                 val parsed = pages.map { Json.parseToJsonElement(it.body).jsonObject }
                 // Komplet stron: 1..n, każda poza ostatnią wskazuje następną (stara nadmiarowa strona też to psuje).
@@ -87,12 +87,9 @@ class TrezorImport(
                 }
                 budget.replaceMonth(report, year, month, items)
                 log.info("{}: {} pozycji z {} stron", periodKey(report, year, month), items.size, pages.size)
-                count += items.size
-            } catch (e: Exception) {
-                runs.addError(log, runId, periodKey(report, year, month), e, prefix = "wyprowadzenie: ")
-            }
+                items.size
+            } ?: 0
         }
-        return count
     }
 
     /** Pobiera kolejne strony zasobu; false, gdy źródło odpowiada 204 (brak danych). */
@@ -114,7 +111,7 @@ class TrezorImport(
     }
 
     /** Dysponenci nadrzędni (mający podległych w danym roku); ich sprawozdania są zbiorcze. */
-    private fun disposerParents(year: Int): Set<Int> =
+    private suspend fun disposerParents(year: Int): Set<Int> =
         raw.latestJson(TREZOR, "dictionary/disposers/")
             .flatMap { Json.parseToJsonElement(it.body).jsonObject.data() }
             .filter { (it.str("aktywny_do") ?: "").let { to -> to.isEmpty() || to >= "$year-01-01" } }

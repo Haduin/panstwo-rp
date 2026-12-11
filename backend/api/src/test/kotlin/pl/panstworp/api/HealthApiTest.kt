@@ -5,14 +5,14 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.testApplication
 import org.testcontainers.postgresql.PostgreSQLContainer
-import pl.panstworp.persistence.DbConfig
+import pl.panstworp.persistence.database.DatabaseConfig
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class HealthApiTest {
     private val postgres = PostgreSQLContainer("postgres:19").apply { start() }
-    private val dbConfig get() = DbConfig(postgres.jdbcUrl, postgres.username, postgres.password)
+    private val dbConfig get() = DatabaseConfig(postgres.jdbcUrl, postgres.username, postgres.password)
 
     @AfterTest
     fun stop() = postgres.stop()

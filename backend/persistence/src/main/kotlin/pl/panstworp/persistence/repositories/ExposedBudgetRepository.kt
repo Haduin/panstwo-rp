@@ -1,35 +1,21 @@
-package pl.panstworp.persistence
+package pl.panstworp.persistence.repositories
 
-import org.jetbrains.exposed.v1.core.SortOrder
-import org.jetbrains.exposed.v1.core.and
-import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.jdbc.Database
-import org.jetbrains.exposed.v1.jdbc.batchInsert
-import org.jetbrains.exposed.v1.jdbc.deleteWhere
-import org.jetbrains.exposed.v1.jdbc.selectAll
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.core.*
+import org.jetbrains.exposed.v1.jdbc.*
+import pl.panstworp.persistence.database.dbQuery
+import pl.panstworp.persistence.tables.*
 import pl.panstworp.domain.BudgetItem
 import pl.panstworp.domain.BudgetReport
 import java.math.BigDecimal
 
-/** Plan po zmianach i wykonanie narastająco od początku roku (zł). */
-data class PlanAndExecution(val plan: BigDecimal, val executed: BigDecimal)
-
-data class MonthlyTotal(val month: Int, val revenue: PlanAndExecution, val expenditure: PlanAndExecution, val deficit: PlanAndExecution)
-
-/** Wiersz zestawienia: kod (źródło dochodów, dział albo odbiorca transferu) z nazwą, jeśli jest w słowniku. */
-data class StoredBudgetLine(val code: String, val name: String?, val amounts: PlanAndExecution)
-
-/** Pozycje sprawozdań Rb-27 i Rb-28 oraz podsumowania z widoków SQL. */
-class Budget(private val db: Database) {
-    fun hasMonth(report: BudgetReport, year: Int, month: Int): Boolean = transaction(db) {
+class ExposedBudgetRepository(private val db: Database) : BudgetRepository {
+    override suspend fun hasMonth(report: BudgetReport, year: Int, month: Int): Boolean = db.dbQuery {
         val t = BudgetItemTable
         !t.selectAll().where { (t.report eq report.code) and (t.year eq year) and (t.month eq month) }.limit(1).empty()
     }
 
-    /** Zastępuje pozycje sprawozdania za miesiąc w jednej transakcji, więc podsumowania nigdy nie widzą połowy miesiąca. */
-    fun replaceMonth(report: BudgetReport, year: Int, month: Int, items: List<Pair<BudgetItem, Long>>) {
-        transaction(db) {
+    override suspend fun replaceMonth(report: BudgetReport, year: Int, month: Int, items: List<Pair<BudgetItem, Long>>) {
+        db.dbQuery {
             val t = BudgetItemTable
             t.deleteWhere { (t.report eq report.code) and (t.year eq year) and (t.month eq month) }
             t.batchInsert(items, shouldReturnGeneratedValues = false) { (item, rawId) ->
@@ -49,8 +35,7 @@ class Budget(private val db: Database) {
         }
     }
 
-    /** Sumy miesięczne roku od stycznia; tylko miesiące, w których są oba sprawozdania. */
-    fun monthlyTotals(year: Int): List<MonthlyTotal> = transaction(db) {
+    override suspend fun monthlyTotals(year: Int): List<MonthlyTotal> = db.dbQuery {
         val v = BudgetMonthlyTotalView
         v.selectAll().where { v.year eq year }.orderBy(v.month).map {
             MonthlyTotal(
@@ -62,8 +47,7 @@ class Budget(private val db: Database) {
         }
     }
 
-    /** Najnowszy miesiąc każdego roku z oboma sprawozdaniami (dla zamkniętego roku grudzień, czyli wykonanie roczne), od najstarszego. */
-    fun yearlyTotals(): List<Pair<Int, MonthlyTotal>> = transaction(db) {
+    override suspend fun yearlyTotals(): List<Pair<Int, MonthlyTotal>> = db.dbQuery {
         val v = BudgetMonthlyTotalView
         v.selectAll().orderBy(v.year to SortOrder.ASC, v.month to SortOrder.DESC).map {
             it[v.year] to MonthlyTotal(
@@ -75,22 +59,21 @@ class Budget(private val db: Database) {
         }.distinctBy { it.first }
     }
 
-    fun revenueBySource(year: Int, month: Int): List<StoredBudgetLine> = transaction(db) {
+    override suspend fun revenueBySource(year: Int, month: Int): List<StoredBudgetLine> = db.dbQuery {
         val v = BudgetRevenueBySourceView
         v.selectAll().where { (v.year eq year) and (v.month eq month) }.orderBy(v.executed, SortOrder.DESC).map {
             StoredBudgetLine(it[v.revenueSource], null, PlanAndExecution(it[v.plan], it[v.executed]))
         }
     }
 
-    fun expenditureByDivision(year: Int, month: Int): List<StoredBudgetLine> = transaction(db) {
+    override suspend fun expenditureByDivision(year: Int, month: Int): List<StoredBudgetLine> = db.dbQuery {
         val v = BudgetExpenditureByDivisionView
         v.selectAll().where { (v.year eq year) and (v.month eq month) }.orderBy(v.executed, SortOrder.DESC).map {
             StoredBudgetLine(it[v.division], it[v.name], PlanAndExecution(it[v.plan], it[v.executed]))
         }
     }
 
-    /** Transfery do funduszy, NFZ i JST (kod odbiorcy z widoku `budget_transfer`), od największego wykonania. */
-    fun transfers(year: Int, month: Int): List<StoredBudgetLine> = transaction(db) {
+    override suspend fun transfers(year: Int, month: Int): List<StoredBudgetLine> = db.dbQuery {
         val v = BudgetTransferView
         v.selectAll().where { (v.year eq year) and (v.month eq month) }.orderBy(v.executed, SortOrder.DESC).map {
             StoredBudgetLine(it[v.recipient], null, PlanAndExecution(it[v.plan], it[v.executed]))

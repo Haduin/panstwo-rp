@@ -31,13 +31,13 @@ Adresy: [TrezorImport.kt:52](src/main/kotlin/pl/panstworp/importbudget/TrezorImp
 
 - Parametry `rok`, `miesiac`, `limit`, `page`. `limit` jest wymagany, od 1 do 500 ([specyfikacja Trezor API](https://trezor-api.mf.gov.pl/dev/index.html)); kod używa maksimum ([TrezorImport.kt:151](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L151)).
 - Kwoty w zł, narastająco od początku roku; `plan` to plan po zmianach ([V7__budget.sql:2](../persistence/src/main/resources/db/migration/V7__budget.sql#L2), [BudgetItem.kt:10](../domain/src/main/kotlin/pl/panstworp/domain/BudgetItem.kt#L10)).
-- Limit zapytań: 200 na minutę i 5000 na godzinę na adres IP ([specyfikacja Trezor API](https://trezor-api.mf.gov.pl/dev/index.html); nagłówki `x-rate-limit-*` pokazują okno godzinne). Aplikacja ustawia odstęp 750 ms dla tego hosta, czyli 80 na minutę i 4800 na godzinę ([Main.kt:84](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L84)).
+- Limit zapytań: 200 na minutę i 5000 na godzinę na adres IP ([specyfikacja Trezor API](https://trezor-api.mf.gov.pl/dev/index.html); nagłówki `x-rate-limit-*` pokazują okno godzinne). Aplikacja ustawia odstęp 750 ms dla tego hosta, czyli 80 na minutę i 4800 na godzinę ([Application.kt:42](../api/src/main/kotlin/pl/panstworp/api/Application.kt#L42)).
 - Wolumen: kod go nie mierzy. Według komentarza w [api.http:29](../http/api.http#L29) pierwszy pełny import roku trwa ok. 35 min przez limit zapytań.
 
 ## Co zapisuje
 
 - `raw_response`: strony słowników i sprawozdań.
-- `budget_item` przez `Budget.replaceMonth` ([Budget.kt:31](../persistence/src/main/kotlin/pl/panstworp/persistence/Budget.kt#L31); tabela [Tables.kt:123](../persistence/src/main/kotlin/pl/panstworp/persistence/Tables.kt#L123), migracja [V7__budget.sql:4](../persistence/src/main/resources/db/migration/V7__budget.sql#L4)). Każda pozycja wskazuje stronę, z której pochodzi (`raw_response_id`).
+- `budget_item` przez `BudgetRepository.replaceMonth` ([ExposedBudgetRepository.kt:17](../persistence/src/main/kotlin/pl/panstworp/persistence/repositories/ExposedBudgetRepository.kt#L17); tabela [BudgetTables.kt:7](../persistence/src/main/kotlin/pl/panstworp/persistence/tables/BudgetTables.kt#L7), migracja [V7__budget.sql:4](../persistence/src/main/resources/db/migration/V7__budget.sql#L4)). Każda pozycja wskazuje stronę, z której pochodzi (`raw_response_id`).
 - `import_error`: klucz okresu, np. `Rb-27 09/2026` ([TrezorImport.kt:156](src/main/kotlin/pl/panstworp/importbudget/TrezorImport.kt#L156)).
 
 Z `budget_item` i kopii słownika działów liczą się widoki SQL czytane przez API (`/api/budget/{year}`): `budget_monthly_total` (miesiąc tylko z oboma sprawozdaniami), `budget_revenue_by_source`, `budget_division_name` (nazwy działów z najnowszej strony 1 słownika w `raw_response`), `budget_expenditure_by_division` ([V7__budget.sql:23](../persistence/src/main/resources/db/migration/V7__budget.sql#L23), [V7__budget.sql:46](../persistence/src/main/resources/db/migration/V7__budget.sql#L46), [V7__budget.sql:69](../persistence/src/main/resources/db/migration/V7__budget.sql#L69), [V7__budget.sql:81](../persistence/src/main/resources/db/migration/V7__budget.sql#L81)).
@@ -48,10 +48,10 @@ Widok `budget_transfer` ([V8__budget_transfer.sql](../persistence/src/main/resou
 
 ## Jak uruchomić
 
-- Ręcznie, tylko z localhost: `POST /api/import-runs?source=budget&year=2026` ([api.http:30](../http/api.http#L30)). `ImportService` wykonuje `fetch`, potem `derive` tylko dla pobranych okresów ([ImportService.kt:91](../api/src/main/kotlin/pl/panstworp/api/ImportService.kt#L91)).
+- Ręcznie, tylko z localhost: `POST /api/import-runs?source=budget&year=2026` ([api.http:30](../http/api.http#L30)). `ImportService` wykonuje `fetch`, potem `derive` tylko dla pobranych okresów ([ImportService.kt:149](../api/src/main/kotlin/pl/panstworp/api/services/ImportService.kt#L149)).
 - Rok zamknięty (np. `year=2015`): tylko grudzień, ok. 300 stron i 4 minuty na rok. Lata 2015–2025 trzeba zaimportować raz ręcznie, rok po roku (import nocny bierze tylko `IMPORT_YEAR`).
 - `&rederive=true`: `derive` dla wszystkich 24 okresów roku z zapisanych kopii.
-- Co noc o 3:00 jako trzeci krok `source=all`, po Sejmie i ELI. Rok z `IMPORT_YEAR`, domyślnie 2026, a nie z zegara ([Main.kt:63](../api/src/main/kotlin/pl/panstworp/api/Main.kt#L63)).
+- Co noc o 3:00 jako trzeci krok `source=all`, po Sejmie i ELI. Rok z `IMPORT_YEAR`, domyślnie 2026, a nie z zegara ([AppConfig.kt:30](../api/src/main/kotlin/pl/panstworp/api/config/AppConfig.kt#L30)).
 - Testy: moduł nie ma własnych testów. `BudgetImportApiTest` w `backend/api` importuje nagrany rok 2026 do 204 w październiku oraz przycięte grudnie 2025 i 2015 (starszy układ pól) (`api/src/test/resources/recordings/trezor/`). Pełny rok to ok. 300 stron, więc zgodność sum ze sprawozdaniem MF sprawdzono raz na żywych danych, a nie w teście.
 
 ## Ograniczenia i znane problemy

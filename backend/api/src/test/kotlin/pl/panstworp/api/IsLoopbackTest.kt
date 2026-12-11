@@ -1,5 +1,6 @@
 package pl.panstworp.api
 
+import pl.panstworp.api.routes.isLoopback
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

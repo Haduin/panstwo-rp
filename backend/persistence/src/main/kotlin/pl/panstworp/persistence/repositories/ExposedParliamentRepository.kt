@@ -1,9 +1,10 @@
-package pl.panstworp.persistence
+package pl.panstworp.persistence.repositories
 
 import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.*
+import pl.panstworp.persistence.database.dbQuery
+import pl.panstworp.persistence.tables.*
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import pl.panstworp.domain.Club
 import pl.panstworp.domain.Committee
 import pl.panstworp.domain.Mp
@@ -11,27 +12,11 @@ import pl.panstworp.domain.Vote
 import pl.panstworp.domain.Voting
 import pl.panstworp.domain.VotingRecord
 
-private const val MP = "mp"
-
-/** Poseł kadencji do dopasowania nazwisk z druków: [firstLastName] w mianowniku, [accusativeName] w bierniku. */
-data class MpName(val id: Int, val firstLastName: String, val accusativeName: String?)
-
-/** Proces, do którego etapu prowadzi głosowanie (głosowanie ustawowe). */
-data class VotingProcess(val number: String, val title: String)
-
-/** Głosowanie z nazwiskami głosujących (ID posła → imię i nazwisko) i procesami, których dotyczy (puste: głosowanie nieustawowe). */
-data class StoredVoting(val record: VotingRecord, val names: Map<Int, String>, val processes: List<VotingProcess>)
-
-/** Posłowie, kluby, komisje i głosowania Sejmu; dane kadencji zastępowane przy każdym wyprowadzeniu. */
-class Parliament(private val db: Database) {
-    /**
-     * Zapisuje posłów kadencji jako osoby z rolą `mp`; mandat (kadencja, ID z `/MP`) zachowuje swoją osobę między przebiegami.
-     * shortcut: osoba tworzona dla każdego mandatu osobno, łączenie tej samej osoby między kadencjami i źródłami w #66.
-     */
-    fun saveMps(term: Int, mps: List<Mp>, rawResponseId: Long) {
-        transaction(db) {
+class ExposedParliamentRepository(private val db: Database) : ParliamentRepository {
+    override suspend fun saveMps(term: Int, mps: List<Mp>, rawResponseId: Long) {
+        db.dbQuery {
             val r = PersonRoleTable
-            val people = r.select(r.sourceId, r.personId).where { (r.kind eq MP) and (r.term eq term) }
+            val people = r.select(r.sourceId, r.personId).where { (r.kind eq MP_ROLE) and (r.term eq term) }
                 .associate { it[r.sourceId] to it[r.personId] }
             for (mp in mps) {
                 val existing = people[mp.id.toString()]
@@ -39,7 +24,7 @@ class Parliament(private val db: Database) {
                 if (existing != null) PersonTable.update({ PersonTable.id eq existing }) { it.person(mp) }
                 r.upsert(r.kind, r.term, r.sourceId) {
                     it[r.personId] = personId
-                    it[kind] = MP
+                    it[kind] = MP_ROLE
                     it[r.term] = term
                     it[sourceId] = mp.id.toString()
                     it[active] = mp.active
@@ -66,16 +51,16 @@ class Parliament(private val db: Database) {
         this[p.birthDate] = mp.birthDate
     }
 
-    fun mpNames(term: Int): List<MpName> = transaction(db) {
+    override suspend fun mpNames(term: Int): List<MpName> = db.dbQuery {
         val r = PersonRoleTable
         val p = PersonTable
         r.join(p, JoinType.INNER, r.personId, p.id).select(r.sourceId, p.firstLastName, p.accusativeName)
-            .where { (r.kind eq MP) and (r.term eq term) }
+            .where { (r.kind eq MP_ROLE) and (r.term eq term) }
             .map { MpName(it[r.sourceId].toInt(), it[p.firstLastName], it[p.accusativeName]) }
     }
 
-    fun saveClubs(term: Int, clubs: List<Club>) {
-        transaction(db) {
+    override suspend fun saveClubs(term: Int, clubs: List<Club>) {
+        db.dbQuery {
             ClubTable.deleteWhere { ClubTable.term eq term }
             ClubTable.batchInsert(clubs) {
                 this[ClubTable.term] = term
@@ -92,8 +77,8 @@ class Parliament(private val db: Database) {
         }
     }
 
-    fun saveCommittees(term: Int, committees: List<Committee>) {
-        transaction(db) {
+    override suspend fun saveCommittees(term: Int, committees: List<Committee>) {
+        db.dbQuery {
             CommitteeTable.deleteWhere { CommitteeTable.term eq term }
             CommitteeTable.batchInsert(committees) {
                 this[CommitteeTable.term] = term
@@ -116,10 +101,9 @@ class Parliament(private val db: Database) {
         }
     }
 
-    /** Liczba klubów i komisji kadencji oraz członków komisji (do testów i kontroli przebiegu). */
-    fun counts(term: Int): Map<String, Long> = transaction(db) {
+    override suspend fun counts(term: Int): Map<String, Long> = db.dbQuery {
         mapOf(
-            "mps" to PersonRoleTable.selectAll().where { (PersonRoleTable.kind eq MP) and (PersonRoleTable.term eq term) }.count(),
+            "mps" to PersonRoleTable.selectAll().where { (PersonRoleTable.kind eq MP_ROLE) and (PersonRoleTable.term eq term) }.count(),
             "clubs" to ClubTable.selectAll().where { ClubTable.term eq term }.count(),
             "clubMembers" to ClubMemberTable.selectAll().where { ClubMemberTable.term eq term }.count(),
             "committees" to CommitteeTable.selectAll().where { CommitteeTable.term eq term }.count(),
@@ -128,9 +112,8 @@ class Parliament(private val db: Database) {
         )
     }
 
-    /** Zastępuje głosowanie razem z głosami imiennymi. */
-    fun saveVoting(v: VotingRecord, rawResponseId: Long) {
-        transaction(db) {
+    override suspend fun saveVoting(v: VotingRecord, rawResponseId: Long) {
+        db.dbQuery {
             val t = VotingTable
             t.deleteWhere { (t.term eq v.term) and (t.sitting eq v.sitting) and (t.number eq v.number) }
             t.insert {
@@ -165,22 +148,21 @@ class Parliament(private val db: Database) {
         }
     }
 
-    /** Id surowych odpowiedzi, z których wyprowadzono zapisane głosowania kadencji: nowsza odpowiedź oznacza głosowanie do przeliczenia. */
-    fun votingRawIds(term: Int): Set<Long> = transaction(db) {
+    override suspend fun votingRawIds(term: Int): Set<Long> = db.dbQuery {
         VotingTable.select(VotingTable.rawResponseId).where { VotingTable.term eq term }.map { it[VotingTable.rawResponseId] }.toSet()
     }
 
-    fun voting(term: Int, sitting: Int, number: Int): StoredVoting? = transaction(db) {
+    override suspend fun voting(term: Int, sitting: Int, number: Int): StoredVoting? = db.dbQuery {
         val t = VotingTable
         val row = t.selectAll().where { (t.term eq term) and (t.sitting eq sitting) and (t.number eq number) }.singleOrNull()
-            ?: return@transaction null
+            ?: return@dbQuery null
         val votes = VoteTable.selectAll()
             .where { (VoteTable.term eq term) and (VoteTable.sitting eq sitting) and (VoteTable.number eq number) }
             .map { Vote(it[VoteTable.mpId], it[VoteTable.club], it[VoteTable.vote], it[VoteTable.listVotes]) }
         val r = PersonRoleTable
         val p = PersonTable
         val names = r.join(p, JoinType.INNER, r.personId, p.id).select(r.sourceId, p.firstLastName)
-            .where { (r.kind eq MP) and (r.term eq term) }
+            .where { (r.kind eq MP_ROLE) and (r.term eq term) }
             .associate { it[r.sourceId].toInt() to it[p.firstLastName] }
         val s = StageTable
         val lp = LegislativeProcessTable
@@ -192,17 +174,13 @@ class Parliament(private val db: Database) {
         StoredVoting(row.toVotingRecord(votes), names, processes)
     }
 
-    /**
-     * Głosowania kadencji bez głosów imiennych, od najnowszych. [query] szuka w temacie i tytule bez względu na wielkość
-     * liter; [legislative] = true: tylko głosowania z etapów procesów legislacyjnych, false: tylko pozostałe.
-     */
-    fun votings(term: Int, sitting: Int?, legislative: Boolean?, query: String?, offset: Long, limit: Int): Page<VotingSummary> = transaction(db) {
+    override suspend fun votings(term: Int, sitting: Int?, legislative: Boolean?, query: String?, offset: Long, limit: Int): Page<VotingSummary> = db.dbQuery {
         val t = VotingTable
         val s = StageTable
         val isLegislative = exists(
             s.select(s.term).where { (s.term eq t.term) and (s.votingSitting eq t.sitting) and (s.votingNumber eq t.number) },
         )
-        val pattern = query?.takeIf { it.isNotBlank() }?.let { LikePattern("%" + escapeLike(it.trim().lowercase()) + "%", '\\') }
+        val pattern = query?.takeIf { it.isNotBlank() }?.let(::containsPattern)
         val conditions = listOfNotNull(
             t.term eq term,
             sitting?.let { t.sitting eq it },
@@ -220,15 +198,12 @@ class Parliament(private val db: Database) {
         Page(items, total)
     }
 
-    /** Numery posiedzeń kadencji, na których są głosowania, od najnowszego. */
-    fun sittings(term: Int): List<Int> = transaction(db) {
+    override suspend fun sittings(term: Int): List<Int> = db.dbQuery {
         VotingTable.select(VotingTable.sitting).where { VotingTable.term eq term }.withDistinct()
             .map { it[VotingTable.sitting] }.sortedDescending()
     }
 }
 
-/** Głosowanie z listy (bez głosów imiennych); [legislative]: należy do etapu procesu legislacyjnego. */
-data class VotingSummary(val record: VotingRecord, val legislative: Boolean)
 
 private fun ResultRow.toVotingRecord(votes: List<Vote>): VotingRecord {
     val t = VotingTable

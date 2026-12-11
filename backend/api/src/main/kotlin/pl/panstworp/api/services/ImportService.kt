@@ -1,23 +1,36 @@
-package pl.panstworp.api
+package pl.panstworp.api.services
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.slf4j.MDCContext
 import kotlinx.coroutines.withContext
 import org.slf4j.LoggerFactory
+import pl.panstworp.api.models.ImportRun
+import pl.panstworp.api.models.toDto
 import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.importeli.EliImport
 import pl.panstworp.importeli.GovernmentImport
 import pl.panstworp.importsejm.MpImport
 import pl.panstworp.importsejm.SejmImport
-import pl.panstworp.persistence.ImportRuns
+import pl.panstworp.persistence.repositories.ImportRunRepository
 import java.time.Clock
 import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Źródło importu; [MPS]: posłowie, kluby, komisje i głosowania; [GOVERNMENT]: skład Rady Ministrów; [ALL] to wszystkie po kolei w jednym przebiegu. */
-enum class ImportSource { SEJM, MPS, ELI, GOVERNMENT, BUDGET, ALL;
+enum class ImportSource {
+    SEJM, MPS, ELI, GOVERNMENT, BUDGET, ALL;
+
+    val key get() = name.lowercase()
+}
+
+/** Tryb przebiegu: z wyzwalacza, z harmonogramu albo samo przeliczenie z surowych kopii bez zapytań do źródeł. */
+enum class ImportMode {
+    MANUAL, NIGHTLY, REDERIVE;
+
     val key get() = name.lowercase()
 }
 
@@ -28,7 +41,7 @@ enum class ImportSource { SEJM, MPS, ELI, GOVERNMENT, BUDGET, ALL;
  * budżet: kolejne nieopublikowane miesiące Trezora (za zamknięty rok tylko grudzień). `rederive` przelicza dane domenowe z surowych kopii bez zapytań do źródeł.
  */
 class ImportService(
-    private val runs: ImportRuns,
+    private val runs: ImportRunRepository,
     private val sejm: SejmImport,
     private val mps: MpImport,
     private val eli: EliImport,
@@ -39,20 +52,24 @@ class ImportService(
 ) {
     private val running = AtomicBoolean(false)
 
-    /** Zwraca id przebiegu albo null, gdy inny import już trwa. [mode]: `manual`, `nightly` albo `rederive`. */
-    fun start(source: ImportSource, term: Int, year: Int, mode: String = "manual"): Long? {
+    /** Ostatnie przebiegi, najnowsze pierwsze. */
+    suspend fun latestRuns(): List<ImportRun> = runs.latest().map { it.toDto() }
+
+    /** Uruchamia przebieg w tle i zwraca go; null, gdy inny import już trwa. */
+    suspend fun start(source: ImportSource, term: Int, year: Int, mode: ImportMode = ImportMode.MANUAL): ImportRun? {
         if (!running.compareAndSet(false, true)) {
-            log.info("Import {} ({}) pominięty: trwa inny import", source.key, mode)
+            log.info("Import {} ({}) pominięty: trwa inny import", source.key, mode.key)
             return null
         }
         val runId = try {
-            runs.start(source.key, mode)
+            runs.start(source.key, mode.key)
         } catch (e: Exception) {
             running.set(false)
             throw e
         }
         // MDC przechodzi z korutyną między wątkami; każda linia przebiegu ma runId, source i mode
-        val mdc = mapOf("runId" to runId.toString(), "source" to source.key, "mode" to mode)
+        val mdc = mapOf("runId" to runId.toString(), "source" to source.key, "mode" to mode.key)
+        val rederive = mode == ImportMode.REDERIVE
         scope.launch(Dispatchers.IO + MDCContext(mdc)) {
             val started = System.nanoTime()
             log.info("Import start: kadencja {}, rok {}", term, year)
@@ -64,27 +81,51 @@ class ImportService(
                     listOf(ImportSource.MPS, ImportSource.SEJM, ImportSource.ELI, ImportSource.GOVERNMENT, ImportSource.BUDGET).sumOf { step ->
                         withContext(MDCContext(mdc + ("source" to step.key))) {
                             try {
-                                run(step, runId, term, year, mode == "rederive")
+                                run(step, runId, term, year, rederive)
+                            } catch (e: CancellationException) {
+                                throw e // zamknięcie aplikacji kończy cały przebieg, a nie tylko ten krok
                             } catch (e: Exception) {
                                 log.error("Import {} przerwany", step.key, e)
-                                runCatching { runs.addError(runId, "import ${step.key}", e.message ?: e.toString()) }
+                                recordFailure(runId, "import ${step.key}", e.message ?: e.toString())
                                 0
                             }
                         }
                     }
                 } else {
-                    run(source, runId, term, year, mode == "rederive")
+                    run(source, runId, term, year, rederive)
                 }
+            } catch (e: CancellationException) {
+                log.warn("Import anulowany (zamknięcie aplikacji)")
+                withContext(NonCancellable) { recordFailure(runId, "import", "Import anulowany przy zamknięciu aplikacji.") }
+                throw e
             } catch (e: Exception) {
                 log.error("Import przerwany", e)
-                runCatching { runs.addError(runId, "import", e.message ?: e.toString()) }
+                recordFailure(runId, "import", e.message ?: e.toString())
             } finally {
-                runCatching { runs.finish(runId, count) }.onFailure { log.error("Nie zapisano końca przebiegu", it) }
+                // zapis końca przebiegu musi przejść także po anulowaniu, inaczej przebieg wisi jako „trwa”
+                withContext(NonCancellable) {
+                    try {
+                        runs.finish(runId, count)
+                    } catch (e: Exception) {
+                        log.error("Nie zapisano końca przebiegu", e)
+                    }
+                }
                 running.set(false)
                 log.info("Import koniec po {}: rekordów {}", elapsed(started), count ?: "brak")
             }
         }
-        return runId
+        return runs.get(runId)?.toDto()
+    }
+
+    /** Błąd całego przebiegu albo kroku; gdy nie da się go zapisać (np. baza padła), zostaje w logu. */
+    private suspend fun recordFailure(runId: Long, key: String, message: String) {
+        try {
+            runs.addError(runId, key, message)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.error("Nie zapisano błędu przebiegu {}: {}", key, message, e)
+        }
     }
 
     private suspend fun run(source: ImportSource, runId: Long, term: Int, year: Int, rederive: Boolean): Int = when (source) {

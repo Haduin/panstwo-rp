@@ -21,16 +21,17 @@ import pl.panstworp.domain.totalMismatches
 import pl.panstworp.importcore.PdfText
 import pl.panstworp.importcore.PdftotextLayout
 import pl.panstworp.importcore.RawFetcher
-import pl.panstworp.importcore.addError
+import pl.panstworp.importcore.recordOrNull
 import pl.panstworp.importcore.progress
 import pl.panstworp.importcore.isPdf
 import pl.panstworp.importcore.SourceException
 import pl.panstworp.importcore.str
-import pl.panstworp.persistence.ImportRuns
-import pl.panstworp.persistence.MpName
-import pl.panstworp.persistence.Parliament
-import pl.panstworp.persistence.Processes
-import pl.panstworp.persistence.RawResponses
+import pl.panstworp.persistence.repositories.ImportRunRepository
+import pl.panstworp.persistence.repositories.MpName
+import pl.panstworp.persistence.repositories.ParliamentRepository
+import pl.panstworp.persistence.repositories.ProcessRepository
+import pl.panstworp.persistence.repositories.RawResponseRepository
+import pl.panstworp.persistence.repositories.StoredJson
 import java.net.URLEncoder
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -47,10 +48,10 @@ const val SEJM = "sejm"
  */
 class SejmImport(
     private val fetcher: RawFetcher,
-    private val raw: RawResponses,
-    private val processes: Processes,
-    private val parliament: Parliament,
-    private val runs: ImportRuns,
+    private val raw: RawResponseRepository,
+    private val processes: ProcessRepository,
+    private val parliament: ParliamentRepository,
+    private val runs: ImportRunRepository,
     private val baseUrl: String = "https://api.sejm.gov.pl",
     private val pdfText: PdfText = PdftotextLayout,
 ) {
@@ -73,10 +74,8 @@ class SejmImport(
         log.info("Procesy na liście: {}, do pobrania (zmienione): {}", listed.size, candidates.size)
         for ((i, number) in candidates.withIndex()) {
             log.progress("Procesy Sejmu", i + 1, candidates.size)
-            try {
+            runs.recordOrNull(log, runId, "druk $number") {
                 fetcher.fetch(runId, SEJM, processResource(term, number), "$baseUrl/sejm/term$term/processes/$number").requireJson()
-            } catch (e: Exception) {
-                runs.addError(log, runId, "druk $number", e)
             }
         }
         // O pobraniu PDF decyduje jego własna kopia, a nie zmiana procesu: nieudane pobranie ponawia kolejny przebieg.
@@ -84,10 +83,8 @@ class SejmImport(
         for ((i, stored) in all.withIndex()) {
             log.progress("PDF-y druków (sprawdzone procesy)", i + 1, all.size, every = 200)
             val number = stored.resource.substringAfterLast('/')
-            try {
+            runs.recordOrNull(log, runId, "druk $number") {
                 fetchPrintPdf(runId, term, year, number, Json.parseToJsonElement(stored.body).jsonObject)
-            } catch (e: Exception) {
-                runs.addError(log, runId, "druk $number", e)
             }
         }
     }
@@ -102,17 +99,20 @@ class SejmImport(
         val numbers = processes.numbersWithoutEli(term)
         for ((i, number) in numbers.withIndex()) {
             log.progress("Teksty projektów (sprawdzone druki)", i + 1, numbers.size)
-            try {
-                if (raw.latestBytes(SEJM, billTextResource(term, number))?.body?.isZip() == true) continue
-                val print = stored[number]?.let(Json::parseToJsonElement)
-                    ?: fetcher.fetch(runId, SEJM, printResource(term, number), "$baseUrl/sejm/term$term/prints/$number").requireJson("odpowiedź druku")
-                val attachments = print.jsonObject["attachments"] as? JsonArray
-                val docx = attachments.orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }.firstOrNull { it.endsWith("-ustawa.docx") } ?: continue
-                fetcher.fetch(runId, SEJM, billTextResource(term, number), "$baseUrl/sejm/term$term/prints/$number/$docx")
-            } catch (e: Exception) {
-                runs.addError(log, runId, "druk $number", e, prefix = "tekst projektu: ")
+            runs.recordOrNull(log, runId, "druk $number", prefix = "tekst projektu: ") {
+                fetchBillText(runId, term, number, stored[number])
             }
         }
+    }
+
+    /** Załącznik `{nr}-ustawa.docx` druku, chyba że już zapisany albo druk go nie ma. */
+    private suspend fun fetchBillText(runId: Long, term: Int, number: String, storedPrint: String?) {
+        if (raw.latestBytes(SEJM, billTextResource(term, number))?.body?.isZip() == true) return
+        val print = storedPrint?.let(Json::parseToJsonElement)
+            ?: fetcher.fetch(runId, SEJM, printResource(term, number), "$baseUrl/sejm/term$term/prints/$number").requireJson("odpowiedź druku")
+        val attachments = print.jsonObject["attachments"] as? JsonArray
+        val docx = attachments.orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }.firstOrNull { it.endsWith("-ustawa.docx") } ?: return
+        fetcher.fetch(runId, SEJM, billTextResource(term, number), "$baseUrl/sejm/term$term/prints/$number/$docx")
     }
 
     /**
@@ -145,54 +145,53 @@ class SejmImport(
     }
 
     /** Wyprowadza procesy z aktywnością w [year] z najnowszych zapisanych odpowiedzi; zwraca ich liczbę. */
-    fun derive(runId: Long?, term: Int, year: Int): Int {
-        var count = 0
+    suspend fun derive(runId: Long?, term: Int, year: Int): Int {
         val mps = parliament.mpNames(term)
         val all = raw.latestJson(SEJM, processResource(term, ""))
-        for ((i, stored) in all.withIndex()) {
+        return all.withIndex().count { (i, stored) ->
             log.progress("Wyprowadzanie procesów", i + 1, all.size, every = 200)
             val number = stored.resource.substringAfterLast('/')
-            try {
-                val json = Json.parseToJsonElement(stored.body).jsonObject
-                val stages = parseStages(json["stages"] as? JsonArray)
-                if (!hasActivityIn(stages, year)) continue
-                val title = json.str("title") ?: error("brak tytułu")
-                processes.upsert(
-                    LegislativeProcess(
-                        term = term,
-                        number = number,
-                        title = title,
-                        proposer = Proposer.fromTitle(title),
-                        keyDates = keyDates(stages),
-                        changedAt = json.str("changeDate")?.let { LocalDateTime.parse(it).atZone(WARSAW).toInstant() },
-                        status = projectStatus(stages),
-                        eli = json.str("ELI"),
-                    ),
-                    stages,
-                    stored.id,
-                    stored.fetchedAt,
-                )
-                when (Proposer.fromTitle(title)) {
-                    Proposer.GOVERNMENT -> deriveOsr(runId, term, number)
-                    Proposer.DEPUTIES -> deriveSponsors(term, number, mps)
-                    else -> {}
-                }
-                count++
-            } catch (e: Exception) {
-                runs.addError(log, runId, "druk $number", e, prefix = "wyprowadzenie: ")
-            }
+            runs.recordOrNull(log, runId, "druk $number", prefix = "wyprowadzenie: ") { deriveProcess(runId, term, year, number, stored, mps) } == true
         }
-        return count
+    }
+
+    /** Proces z jednej zapisanej odpowiedzi; false, gdy nie ma aktywności w [year]. */
+    private suspend fun deriveProcess(runId: Long?, term: Int, year: Int, number: String, stored: StoredJson, mps: List<MpName>): Boolean {
+        val json = Json.parseToJsonElement(stored.body).jsonObject
+        val stages = parseStages(json["stages"] as? JsonArray)
+        if (!hasActivityIn(stages, year)) return false
+        val title = json.str("title") ?: error("brak tytułu")
+        processes.upsert(
+            LegislativeProcess(
+                term = term,
+                number = number,
+                title = title,
+                proposer = Proposer.fromTitle(title),
+                keyDates = keyDates(stages),
+                changedAt = json.str("changeDate")?.let { LocalDateTime.parse(it).atZone(WARSAW).toInstant() },
+                status = projectStatus(stages),
+                eli = json.str("ELI"),
+            ),
+            stages,
+            stored.id,
+            stored.fetchedAt,
+        )
+        when (Proposer.fromTitle(title)) {
+            Proposer.GOVERNMENT -> deriveOsr(runId, term, number)
+            Proposer.DEPUTIES -> deriveSponsors(term, number, mps)
+            else -> {}
+        }
+        return true
     }
 
     /** Podpisani pod projektem poselskim z zapisanego PDF; bez PDF albo bez posłów kadencji (import `mps` jeszcze nie przeszedł) nazwiska zostają bez ID. */
-    private fun deriveSponsors(term: Int, number: String, mps: List<MpName>) {
+    private suspend fun deriveSponsors(term: Int, number: String, mps: List<MpName>) {
         val pdf = raw.latestBytes(SEJM, printPdfResource(term, number))?.body?.takeIf { it.isPdf() } ?: return
         processes.saveSponsors(term, number, parseSponsors(pdfText.extract(pdf), mps))
     }
 
     /** OSR i urzędy upoważnione do przedstawiania stanowiska Rządu z zapisanego PDF; niezgodne sumy lub saldo to ostrzeżenie w przebiegu, a OSR i tak jest zapisywany. */
-    private fun deriveOsr(runId: Long?, term: Int, number: String) {
+    private suspend fun deriveOsr(runId: Long?, term: Int, number: String) {
         val pdf = raw.latestBytes(SEJM, printPdfResource(term, number))?.body?.takeIf { it.isPdf() }
         val text = pdf?.let { pdfText.extract(it) }
         val osr = text?.let { parseOsr(it) }

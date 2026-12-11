@@ -32,6 +32,9 @@ GET {{baseUrl}}/api/votings/10?legislative=true&q=akcyz
 ### Uruchom import ELI (ustawy z nowym adresem ELI i akty przywołane)
 POST {{baseUrl}}/api/import-runs?source=eli&term=10
 
+### Uruchom import składu Rady Ministrów (nowe postanowienia Prezydenta w M.P. od 2023 r.)
+POST {{baseUrl}}/api/import-runs?source=government
+
 ### Przelicz dane ze wszystkich źródeł z surowych kopii, bez zapytań
 POST {{baseUrl}}/api/import-runs?source=all&term=10&year=2026&rederive=true
 

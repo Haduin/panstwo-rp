@@ -12,6 +12,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import org.koin.ktor.ext.inject
 import pl.panstworp.domain.ProjectStatus
+import pl.panstworp.persistence.Government
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.Parliament
 import pl.panstworp.persistence.Processes
@@ -148,6 +149,28 @@ fun Route.votingRoutes() {
     }
 }
 
+fun Route.governmentRoutes() {
+    val government by inject<Government>()
+
+    get("/api/government/ministers", {
+        operationId = "listMinisterRoles"
+        tags = listOf("government")
+        summary = "Skład Rady Ministrów w czasie: urzędy osób z postanowień Prezydenta o powołaniu i odwołaniu"
+        description = "Bez wiceministrów (nie ma ich w Monitorze Polskim). Urzędy objęte przed 2023 r. i niczym potem niezmienione nie występują."
+        response {
+            code(HttpStatusCode.OK) {
+                description = "Najpierw urzędy sprawowane dziś (alfabetycznie), potem od ostatnio zakończonych."
+                body<List<MinisterRoleDto>> {
+                    example("Minister Finansów i Gospodarki") { value = listOf(MinisterRoleDto("Minister Finansów i Gospodarki", "Andrzej Domański", "2025-07-24", null, "MP/2025/690")) }
+                }
+            }
+        }
+    }) {
+        val roles = withContext(Dispatchers.IO) { government.ministerRoles() }
+        call.respond(roles.map { MinisterRoleDto(it.office, it.person, it.startedOn?.toString(), it.endedOn?.toString(), it.source) })
+    }
+}
+
 /** Wartość parametru w zapisie z kontraktu (`@SerialName`) albo null. */
 private inline fun <reified E : Enum<E>> decodeEnum(value: String): E? =
     runCatching { Json.decodeFromString<E>(JsonPrimitive(value).toString()) }.getOrNull()
@@ -197,7 +220,7 @@ fun Route.importRoutes() {
         summary = "Uruchamia import w tle (tylko z localhost): jedno źródło albo pełny, przyrostowo; albo samo przeliczenie z surowych kopii"
         request {
             queryParameter<ImportSourceDto>("source") {
-                description = "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)"
+                description = "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), government (skład Rady Ministrów z postanowień Prezydenta w M.P.), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)"
                 required = true
             }
             queryParameter<Int>("term") { description = "Kadencja Sejmu (domyślnie $DEFAULT_TERM; sejm, mps, eli, all)"; required = false }
@@ -291,6 +314,7 @@ private val EXAMPLE_DETAIL = ProcessDetail(
         rawText = "6. Wpływ na sektor finansów publicznych\n…\nŹródła finansowania  Środki w szacunkowej wysokości 1,4 mld zł…",
     ),
     sponsors = emptyList(),
+    representatives = listOf(GovernmentRepresentativeDto("Minister Finansów i Gospodarki", "Andrzej Domański", "MP/2025/690")),
 )
 
 private val EXAMPLE_VOTING = VotingDetail(

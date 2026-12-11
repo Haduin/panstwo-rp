@@ -1,0 +1,637 @@
+[
+  {
+    "office": "Minister Aktywów Państwowych",
+    "person": "Wojciech Balczun",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister Cyfryzacji",
+    "person": "Krzysztof Gawkowski",
+    "startedOn": "2023-12-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister – Członek Rady Ministrów",
+    "person": "Jan Grabiec",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister – Członek Rady Ministrów",
+    "person": "Tomasz Siemoniak",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister Edukacji",
+    "person": "Barbara Nowacka",
+    "startedOn": "2023-12-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Energii",
+    "person": "Miłosz Motyka",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister Finansów i Gospodarki",
+    "person": "Andrzej Domański",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister Funduszy i Polityki Regionalnej",
+    "person": "Agnieszka Bartol-Saurel",
+    "startedOn": "2026-11-20",
+    "source": "MP/2026/1168"
+  },
+  {
+    "office": "Minister Infrastruktury",
+    "person": "Dariusz Klimczak",
+    "startedOn": "2023-12-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Klimatu i Środowiska",
+    "person": "Paulina Hennig-Kloska",
+    "startedOn": "2023-12-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Kultury i Dziedzictwa Narodowego",
+    "person": "Marta Cienkowska",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister Nauki i Szkolnictwa Wyższego",
+    "person": "Marcin Kulasek",
+    "startedOn": "2025-01-17",
+    "source": "MP/2025/56"
+  },
+  {
+    "office": "Minister Obrony Narodowej",
+    "person": "Władysław Kosiniak-Kamysz",
+    "startedOn": "2023-12-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Rodziny, Pracy i Polityki Społecznej",
+    "person": "Agnieszka Dziemianowicz-Bąk",
+    "startedOn": "2023-12-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Rolnictwa i Rozwoju Wsi",
+    "person": "Stefan Krajewski",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister Sportu i Turystyki",
+    "person": "Jakub Rutnicki",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister Sprawiedliwości",
+    "person": "Waldemar Żurek",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister Spraw Wewnętrznych i Administracji",
+    "person": "Marcin Kierwiński",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister Spraw Zagranicznych",
+    "person": "Radosław Sikorski",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister Zdrowia",
+    "person": "Jolanta Sobierańska-Grenda",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Prezes Rady Ministrów",
+    "person": "Donald Tusk",
+    "startedOn": "2023-12-13",
+    "source": "MP/2023/1382"
+  },
+  {
+    "office": "Przewodniczący Komitetu do spraw Pożytku Publicznego",
+    "person": "Jan Grabiec",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Wiceprezes Rady Ministrów",
+    "person": "Andrzej Domański",
+    "startedOn": "2026-11-19",
+    "source": "MP/2026/1165"
+  },
+  {
+    "office": "Wiceprezes Rady Ministrów",
+    "person": "Krzysztof Gawkowski",
+    "startedOn": "2023-12-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Wiceprezes Rady Ministrów",
+    "person": "Radosław Sikorski",
+    "startedOn": "2025-07-24",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Wiceprezes Rady Ministrów",
+    "person": "Władysław Kosiniak-Kamysz",
+    "startedOn": "2023-12-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Funduszy i Polityki Regionalnej",
+    "person": "Katarzyna Pełczyńska-Nałęcz",
+    "startedOn": "2023-12-13",
+    "endedOn": "2026-11-20",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister do spraw Nadzoru nad Wdrażaniem Polityki Rządu",
+    "person": "Maciej Berek",
+    "startedOn": "2025-07-24",
+    "endedOn": "2026-08-14",
+    "source": "MP/2025/690"
+  },
+  {
+    "office": "Minister Aktywów Państwowych",
+    "person": "Jakub Jaworowski",
+    "startedOn": "2024-05-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2024/360"
+  },
+  {
+    "office": "Minister – Członek Rady Ministrów",
+    "person": "Jan Grabiec",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister – Członek Rady Ministrów",
+    "person": "Maciej Berek",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister – Członek Rady Ministrów",
+    "person": "Marcin Kierwiński",
+    "startedOn": "2024-09-26",
+    "endedOn": "2025-07-24",
+    "source": "MP/2024/841"
+  },
+  {
+    "office": "Minister – Członek Rady Ministrów",
+    "person": "Tomasz Siemoniak",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister do spraw Polityki Senioralnej",
+    "person": "Marzena Okła-Drewnowicz",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister do spraw Równości",
+    "person": "Katarzyna Kotula",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister do spraw Społeczeństwa Obywatelskiego",
+    "person": "Adriana Porowska",
+    "startedOn": "2024-10-16",
+    "endedOn": "2025-07-24",
+    "source": "MP/2024/889"
+  },
+  {
+    "office": "Minister do spraw Unii Europejskiej",
+    "person": "Adam Szłapka",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Finansów",
+    "person": "Andrzej Domański",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Kultury i Dziedzictwa Narodowego",
+    "person": "Hanna Wróblewska",
+    "startedOn": "2024-05-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2024/360"
+  },
+  {
+    "office": "Minister Przemysłu",
+    "person": "Marzena Czarnecka",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Rolnictwa i Rozwoju Wsi",
+    "person": "Czesław Siekierski",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Rozwoju i Technologii",
+    "person": "Krzysztof Paszyk",
+    "startedOn": "2024-05-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2024/360"
+  },
+  {
+    "office": "Minister Sportu i Turystyki",
+    "person": "Sławomir Nitras",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Sprawiedliwości",
+    "person": "Adam Bodnar",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Spraw Wewnętrznych i Administracji",
+    "person": "Tomasz Siemoniak",
+    "startedOn": "2024-05-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2024/360"
+  },
+  {
+    "office": "Minister Spraw Zagranicznych",
+    "person": "Radosław Sikorski",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Zdrowia",
+    "person": "Izabela Leszczyna",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-07-24",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Przewodnicząca Komitetu do spraw Pożytku Publicznego",
+    "person": "Adriana Porowska",
+    "startedOn": "2024-10-16",
+    "endedOn": "2025-07-24",
+    "source": "MP/2024/889"
+  },
+  {
+    "office": "Minister Nauki",
+    "person": "Dariusz Wieczorek",
+    "startedOn": "2023-12-13",
+    "endedOn": "2025-01-17",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister do spraw Społeczeństwa Obywatelskiego",
+    "person": "Agnieszka Buczyńska",
+    "startedOn": "2023-12-13",
+    "endedOn": "2024-10-16",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Przewodnicząca Komitetu do spraw Pożytku Publicznego",
+    "person": "Agnieszka Buczyńska",
+    "startedOn": "2023-12-13",
+    "endedOn": "2024-10-16",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Aktywów Państwowych",
+    "person": "Borys Budka",
+    "startedOn": "2023-12-13",
+    "endedOn": "2024-05-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Kultury i Dziedzictwa Narodowego",
+    "person": "Bartłomiej Sienkiewicz",
+    "startedOn": "2023-12-13",
+    "endedOn": "2024-05-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Rozwoju i Technologii",
+    "person": "Krzysztof Hetman",
+    "startedOn": "2023-12-13",
+    "endedOn": "2024-05-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Spraw Wewnętrznych i Administracji",
+    "person": "Marcin Kierwiński",
+    "startedOn": "2023-12-13",
+    "endedOn": "2024-05-13",
+    "source": "MP/2023/1383"
+  },
+  {
+    "office": "Minister Aktywów Państwowych",
+    "person": "Marzena Małek",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister – Członek Rady Ministrów",
+    "person": "Izabela Antos",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister – Członek Rady Ministrów",
+    "person": "Jacek Ozdoba",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Edukacji i Nauki",
+    "person": "Krzysztof Szczucki",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Finansów",
+    "person": "Andrzej Kosztowniak",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Funduszy i Polityki Regionalnej",
+    "person": "Małgorzata Jarosińska-Jedynak",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Infrastruktury",
+    "person": "Alvin Gajadhur",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Klimatu i Środowiska",
+    "person": "Anna Łukaszewska-Trzeciakowska",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Kultury i Dziedzictwa Narodowego",
+    "person": "Dominika Chorosińska",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Obrony Narodowej",
+    "person": "Mariusz Błaszczak",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Rodziny i Polityki Społecznej",
+    "person": "Dorota Bojemska",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Rolnictwa i Rozwoju Wsi",
+    "person": "Anna Gembicka",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Rozwoju i Technologii",
+    "person": "Marlena Maląg",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Sportu i Turystyki",
+    "person": "Danuta Dmowska-Andrzejuk",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Sprawiedliwości",
+    "person": "Marcin Warchoł",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Spraw Wewnętrznych i Administracji",
+    "person": "Paweł Szefernaker",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Spraw Zagranicznych",
+    "person": "Szymon Szynkowski vel Sęk",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Zdrowia",
+    "person": "Ewa Krajewska",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Prezes Rady Ministrów",
+    "person": "Mateusz Morawiecki",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1287"
+  },
+  {
+    "office": "Przewodnicząca Komitetu do spraw Pożytku Publicznego",
+    "person": "Dominika Chorosińska",
+    "startedOn": "2023-11-27",
+    "endedOn": "2023-12-13",
+    "source": "MP/2023/1288"
+  },
+  {
+    "office": "Minister Aktywów Państwowych",
+    "person": "Jacek Sasin",
+    "startedOn": "2023-06-21",
+    "endedOn": "2023-11-27",
+    "source": "MP/2023/594"
+  },
+  {
+    "office": "Minister Cyfryzacji",
+    "person": "Janusz Cieszyński",
+    "startedOn": "2023-04-06",
+    "endedOn": "2023-11-27",
+    "source": "MP/2023/391"
+  },
+  {
+    "office": "Minister – Członek Rady Ministrów",
+    "person": "Henryk Kowalczyk",
+    "startedOn": "2023-06-21",
+    "endedOn": "2023-11-27",
+    "source": "MP/2023/594"
+  },
+  {
+    "office": "Minister Kultury i Dziedzictwa Narodowego",
+    "person": "Piotr Gliński",
+    "startedOn": "2023-06-21",
+    "endedOn": "2023-11-27",
+    "source": "MP/2023/594"
+  },
+  {
+    "office": "Minister Obrony Narodowej",
+    "person": "Mariusz Błaszczak",
+    "startedOn": "2023-06-21",
+    "endedOn": "2023-11-27",
+    "source": "MP/2023/594"
+  },
+  {
+    "office": "Minister Rolnictwa i Rozwoju Wsi",
+    "person": "Robert Telus",
+    "startedOn": "2023-04-06",
+    "endedOn": "2023-11-27",
+    "source": "MP/2023/389"
+  },
+  {
+    "office": "Minister Zdrowia",
+    "person": "Katarzyna Sójka",
+    "startedOn": "2023-08-10",
+    "endedOn": "2023-11-27",
+    "source": "MP/2023/838"
+  },
+  {
+    "office": "Przewodniczący Komitetu do spraw Pożytku Publicznego",
+    "person": "Piotr Gliński",
+    "startedOn": "2023-06-21",
+    "endedOn": "2023-11-27",
+    "source": "MP/2023/594"
+  },
+  {
+    "office": "Wiceprezes Rady Ministrów",
+    "person": "Jarosław Kaczyński",
+    "startedOn": "2023-06-21",
+    "endedOn": "2023-11-27",
+    "source": "MP/2023/594"
+  },
+  {
+    "office": "Minister Zdrowia",
+    "person": "Adam Niedzielski",
+    "endedOn": "2023-08-10",
+    "source": "MP/2023/837"
+  },
+  {
+    "office": "Minister Aktywów Państwowych",
+    "person": "Jacek Sasin",
+    "endedOn": "2023-06-21",
+    "source": "MP/2023/593"
+  },
+  {
+    "office": "Minister Kultury i Dziedzictwa Narodowego",
+    "person": "Piotr Gliński",
+    "endedOn": "2023-06-21",
+    "source": "MP/2023/593"
+  },
+  {
+    "office": "Minister Obrony Narodowej",
+    "person": "Mariusz Błaszczak",
+    "endedOn": "2023-06-21",
+    "source": "MP/2023/593"
+  },
+  {
+    "office": "Przewodniczący Komitetu do spraw Pożytku Publicznego",
+    "person": "Piotr Gliński",
+    "endedOn": "2023-06-21",
+    "source": "MP/2023/593"
+  },
+  {
+    "office": "Wiceprezes Rady Ministrów",
+    "person": "Henryk Kowalczyk",
+    "startedOn": "2023-04-06",
+    "endedOn": "2023-06-21",
+    "source": "MP/2023/388"
+  },
+  {
+    "office": "Wiceprezes Rady Ministrów",
+    "person": "Jacek Sasin",
+    "endedOn": "2023-06-21",
+    "source": "MP/2023/593"
+  },
+  {
+    "office": "Wiceprezes Rady Ministrów",
+    "person": "Mariusz Błaszczak",
+    "endedOn": "2023-06-21",
+    "source": "MP/2023/593"
+  },
+  {
+    "office": "Wiceprezes Rady Ministrów",
+    "person": "Piotr Gliński",
+    "endedOn": "2023-06-21",
+    "source": "MP/2023/593"
+  },
+  {
+    "office": "Minister Cyfryzacji",
+    "person": "Mateusz Morawiecki",
+    "endedOn": "2023-04-06",
+    "source": "MP/2023/390"
+  },
+  {
+    "office": "Minister Rolnictwa i Rozwoju Wsi",
+    "person": "Henryk Kowalczyk",
+    "endedOn": "2023-04-06",
+    "source": "MP/2023/387"
+  },
+  {
+    "office": "Wiceprezes Rady Ministrów",
+    "person": "Henryk Kowalczyk",
+    "endedOn": "2023-04-06",
+    "source": "MP/2023/387"
+  }
+]

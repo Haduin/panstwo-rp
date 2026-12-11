@@ -191,11 +191,13 @@ class SejmImport(
         processes.saveSponsors(term, number, parseSponsors(pdfText.extract(pdf), mps))
     }
 
-    /** OSR z zapisanego PDF; niezgodne sumy lub saldo to ostrzeżenie w przebiegu, a OSR i tak jest zapisywany. */
+    /** OSR i urzędy upoważnione do przedstawiania stanowiska Rządu z zapisanego PDF; niezgodne sumy lub saldo to ostrzeżenie w przebiegu, a OSR i tak jest zapisywany. */
     private fun deriveOsr(runId: Long?, term: Int, number: String) {
         val pdf = raw.latestBytes(SEJM, printPdfResource(term, number))?.body?.takeIf { it.isPdf() }
-        val osr = pdf?.let { parseOsr(pdfText.extract(it)) }
+        val text = pdf?.let { pdfText.extract(it) }
+        val osr = text?.let { parseOsr(it) }
         processes.saveOsr(term, number, osr)
+        processes.saveAuthorizedOffices(term, number, text?.let { parseAuthorizedOffices(it) }.orEmpty())
         if (runId == null) return
         val warnings = osr?.totalMismatches().orEmpty().map { "wiersz „${it.label}” – suma lat ${it.amounts.sumOf { a -> a }} ≠ Łącznie ${it.total}" } +
             osr?.balanceMismatches().orEmpty().map { "saldo „${it.label}” ≠ dochody − wydatki w którymś roku" }

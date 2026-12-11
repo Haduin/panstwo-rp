@@ -83,6 +83,17 @@ export const DATASETS = {
     method:
       'Podpisy „(-) Imię Nazwisko” i upoważnionego przedstawiciela odczytujemy z pisma przewodniego w PDF druku. Druk zeskanowany bez tekstu nie ma listy podpisów.',
   },
+  government: {
+    id: 'sklad-rzadu',
+    source: 'eli',
+    title: 'Skład Rady Ministrów',
+    endpoints: [
+      'https://api.sejm.gov.pl/eli/acts/search?publisher=MP&year={rok}&title=Postanowienie Prezydenta',
+      'https://api.sejm.gov.pl/eli/acts/MP/{rok}/{pozycja}/text.pdf',
+    ],
+    method:
+      'Postanowienia Prezydenta o powołaniu i odwołaniu członków Rady Ministrów z Monitora Polskiego, od 2023 r., odczytane z PDF. Urząd upoważniony do przedstawiania stanowiska Rządu bierzemy z pisma przewodniego druku, a osobę ze składu rządu w dniu wpłynięcia projektu do Sejmu. Wiceministrów nie ma w Monitorze Polskim, więc ich nie pokazujemy.',
+  },
   acts: {
     id: 'akty',
     source: 'eli',

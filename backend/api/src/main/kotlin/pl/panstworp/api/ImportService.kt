@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import org.slf4j.LoggerFactory
 import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.importeli.EliImport
+import pl.panstworp.importeli.GovernmentImport
 import pl.panstworp.importsejm.MpImport
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.ImportRuns
@@ -15,14 +16,15 @@ import java.time.Clock
 import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Źródło importu; [MPS]: posłowie, kluby, komisje i głosowania; [ALL] to wszystkie po kolei w jednym przebiegu. */
-enum class ImportSource { SEJM, MPS, ELI, BUDGET, ALL;
+/** Źródło importu; [MPS]: posłowie, kluby, komisje i głosowania; [GOVERNMENT]: skład Rady Ministrów; [ALL] to wszystkie po kolei w jednym przebiegu. */
+enum class ImportSource { SEJM, MPS, ELI, GOVERNMENT, BUDGET, ALL;
     val key get() = name.lowercase()
 }
 
 /**
  * Uruchamia import w tle aplikacji; jednocześnie działa co najwyżej jeden import (Sejm i ELI zapisują te same procesy).
  * Sejm: procesy ze zmienionym `changeDate`, PDF-y druków i teksty projektów; posłowie: posłowie, kluby, komisje i nowe głosowania; ELI: akty, których jeszcze nie ma;
+ * rząd: nowe postanowienia Prezydenta o składzie Rady Ministrów (M.P.);
  * budżet: kolejne nieopublikowane miesiące Trezora (za zamknięty rok tylko grudzień). `rederive` przelicza dane domenowe z surowych kopii bez zapytań do źródeł.
  */
 class ImportService(
@@ -30,6 +32,7 @@ class ImportService(
     private val sejm: SejmImport,
     private val mps: MpImport,
     private val eli: EliImport,
+    private val government: GovernmentImport,
     private val trezor: TrezorImport,
     private val scope: CoroutineScope,
     private val clock: Clock,
@@ -58,7 +61,7 @@ class ImportService(
                 count = if (source == ImportSource.ALL) {
                     // błąd jednego źródła nie zatrzymuje pozostałych
                     // posłowie przed procesami: wnioskodawców projektów poselskich dopasowujemy do posłów kadencji
-                    listOf(ImportSource.MPS, ImportSource.SEJM, ImportSource.ELI, ImportSource.BUDGET).sumOf { step ->
+                    listOf(ImportSource.MPS, ImportSource.SEJM, ImportSource.ELI, ImportSource.GOVERNMENT, ImportSource.BUDGET).sumOf { step ->
                         withContext(MDCContext(mdc + ("source" to step.key))) {
                             try {
                                 run(step, runId, term, year, mode == "rederive")
@@ -97,6 +100,10 @@ class ImportService(
         ImportSource.ELI -> {
             if (!rederive) stage("pobieranie") { eli.fetch(runId, term) }
             stage("wyprowadzanie") { eli.derive(runId, term) }
+        }
+        ImportSource.GOVERNMENT -> {
+            if (!rederive) stage("pobieranie") { government.fetch(runId) }
+            stage("wyprowadzanie") { government.derive(runId) }
         }
         ImportSource.BUDGET -> {
             // Zamknięty rok: tylko grudzień, bo wykonanie jest narastające; 11 pozostałych miesięcy to ok. 3000 zbędnych zapytań.

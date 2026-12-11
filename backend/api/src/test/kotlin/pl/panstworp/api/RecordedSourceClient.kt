@@ -44,10 +44,10 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
         private const val TREZOR = "https://trezor-api.mf.gov.pl/api/v1"
         const val SEJM_LIST = "$SEJM/processes?documentType=projekt%20ustawy&limit=5000"
 
-        /** Sejm, ELI i Trezor razem, do pełnego importu. */
+        /** Sejm, ELI (z postanowieniami o składzie rządu) i Trezor razem, do pełnego importu. */
         fun all2026(): RecordedSourceClient {
             val trezor = trezor2026()
-            return RecordedSourceClient(sejm2026().recordings + trezor.recordings, trezor.noContent)
+            return RecordedSourceClient(government2026().recordings + trezor.recordings, trezor.noContent)
         }
 
         /**
@@ -113,6 +113,17 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
          * Projekty poselskie dopisane do listy procesów kadencji 10 (pierwsze strony druków z podpisami): 3416 i 2872,
          * który ma PDF tylko pod nazwą z autopoprawką (bez nagrania `2872.pdf`).
          */
+        /**
+         * Sejm 2026 i postanowienia Prezydenta o składzie rządu: wyszukiwanie M.P. 2023–2026 przycięte do MP/2025/689 i MP/2025/690 (24 lipca 2025;
+         * 2025 na dwóch stronach, z postanowieniem o nadaniu orderu, które odpada na filtrze tytułu) i MP/2026/1165 (2026, obok postanowienia o orderze).
+         */
+        fun government2026() = RecordedSourceClient(
+            sejm2026().recordings +
+                (2023..2026).associate { "$ELI/search?publisher=MP&year=$it&title=Postanowienie%20Prezydenta&limit=500&offset=0" to "eli/search-MP-$it-0.json" } +
+                ("$ELI/search?publisher=MP&year=2025&title=Postanowienie%20Prezydenta&limit=500&offset=2" to "eli/search-MP-2025-2.json") +
+                listOf("2025/689", "2025/690", "2026/1165").associate { "$ELI/MP/$it/text.pdf" to "eli/text-MP-${it.replace('/', '-')}.pdf" },
+        )
+
         const val MP_BILLS_LIST = "sejm/processes-term10-mp-bills.json"
         val MP_BILLS = mapOf(
             "$SEJM/processes/3416" to "sejm/process-term10-3416.json",

@@ -45,11 +45,13 @@ import pl.panstworp.importcore.JdkSourceClient
 import pl.panstworp.importcore.RawFetcher
 import pl.panstworp.importcore.SourceClient
 import pl.panstworp.importeli.EliImport
+import pl.panstworp.importeli.GovernmentImport
 import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.importsejm.MpImport
 import pl.panstworp.importsejm.SejmImport
 import pl.panstworp.persistence.Budget
 import pl.panstworp.persistence.DbConfig
+import pl.panstworp.persistence.Government
 import pl.panstworp.persistence.ImportRuns
 import pl.panstworp.persistence.Parliament
 import pl.panstworp.persistence.Processes
@@ -103,9 +105,11 @@ fun Application.module(
             single { SejmImport(get(), get(), get(), get(), get()) }
             single { MpImport(get(), get(), get(), get()) }
             single { EliImport(get(), get(), get(), get(), clock = clock) }
+            single { Government(get()) }
+            single { GovernmentImport(get(), get(), get(), get(), clock = clock) }
             single { Budget(get()) }
             single { TrezorImport(get(), get(), get(), get()) }
-            single { ImportService(get(), get(), get(), get(), get(), app, clock) }
+            single { ImportService(get(), get(), get(), get(), get(), get(), app, clock) }
             single { clock }
             single { NightlyImport(get(), clock, importTerm, importYear) }
         })
@@ -173,6 +177,7 @@ fun Application.module(
         importRoutes()
         votingRoutes()
         sourceRoutes()
+        governmentRoutes()
     }
 }
 

@@ -40,6 +40,7 @@ export function AppLayout() {
                   <TopNavItem label="Ustawy" href="/" isSelected={inLaws} />
                   <TopNavItem label="Głosowania" href="/glosowania" isSelected={inVotings} />
                   <TopNavItem label={`Budżet ${POC_YEAR}`} href="/budzet" isSelected={pathname === '/budzet'} />
+                  <TopNavItem label="Rada Ministrów" href="/rzad" isSelected={pathname === '/rzad'} />
                   <TopNavItem label="Skąd dane" href="/zrodla" isSelected={pathname === '/zrodla'} />
                 </TopNav>
               </header>

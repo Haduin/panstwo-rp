@@ -32,6 +32,7 @@ class ExposedGovernmentRepository(private val db: Database) : GovernmentReposito
                     this[r.active] = role.endedOn == null
                     this[r.startedOn] = role.startedOn
                     this[r.endedOn] = role.endedOn
+                    this[r.endSource] = role.endSource
                     this[r.office] = role.office
                     this[r.rawResponseId] = rawIds.getValue(role.source)
                 }
@@ -42,9 +43,9 @@ class ExposedGovernmentRepository(private val db: Database) : GovernmentReposito
     override suspend fun ministerRoles(): List<StoredMinisterRole> = db.dbQuery {
         val r = PersonRoleTable
         val p = PersonTable
-        r.join(p, JoinType.INNER, r.personId, p.id).select(p.firstLastName, r.office, r.startedOn, r.endedOn, r.sourceId)
+        r.join(p, JoinType.INNER, r.personId, p.id).select(p.firstLastName, r.office, r.startedOn, r.endedOn, r.sourceId, r.endSource)
             .where { r.kind eq MINISTER_ROLE }
-            .map { StoredMinisterRole(it.required(r.office), it[p.firstLastName], it[r.startedOn], it[r.endedOn], it[r.sourceId]) }
+            .map { StoredMinisterRole(it.required(r.office), it[p.firstLastName], it[r.startedOn], it[r.endedOn], it[r.sourceId], it[r.endSource]) }
             .sortedWith(compareBy<StoredMinisterRole> { it.endedOn != null }.thenByDescending { it.endedOn }.thenBy { it.office }.thenBy { it.person })
     }
 

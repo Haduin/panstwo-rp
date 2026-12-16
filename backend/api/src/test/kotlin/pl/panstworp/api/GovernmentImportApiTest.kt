@@ -52,6 +52,8 @@ class GovernmentImportApiTest {
         assertEquals(MinisterRoleDto("Minister Finansów i Gospodarki", "Andrzej Domański", "2025-07-24", null, "MP/2025/690"), roles.single { it.office == "Minister Finansów i Gospodarki" })
         // current offices first, then ended ones
         assertEquals(roles.sortedBy { it.endedOn != null }, roles)
+        // every ended office points at the decision that ended it
+        assertEquals(emptyList(), roles.filter { it.endedOn != null && it.endSource == null })
 
         // a bill by MPs has no government representative
         assertEquals(emptyList(), Json.decodeFromString<ProcessDetail>(client.get("/api/processes/10/611").bodyAsText()).representatives)

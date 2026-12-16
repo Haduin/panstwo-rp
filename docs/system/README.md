@@ -10,7 +10,7 @@ Serwis jest w wersji próbnej. Obejmuje 10. kadencję Sejmu i budżet państwa z
 |---|---|---|
 | [Ustawy i projekty](ustawy.md) | lista projektów i ustaw, przebieg prac, akty zmieniane, prognoza kosztów z OSR | `/`, `/ustawy/{nr druku}` |
 | [Głosowania](glosowania.md) | głosowania Sejmu, wyniki według klubów, głosy posłów | `/glosowania` |
-| [Rada Ministrów](rzad.md) | skład rządu dziś i wcześniej | `/rzad` |
+| [Rada Ministrów](rzad.md) | skład rządu w wybranym dniu, zmiany w składzie, urzędy osoby | `/rzad` |
 | [Budżet państwa](budzet.md) | wykonanie budżetu w roku, historia od 2015 r., przekazy do funduszy i samorządów | `/budzet` |
 | [Finanse publiczne](finanse-publiczne.md) | samorządy, NFZ, fundusze ZUS, KRUS i BGK, kwartalnie | na razie tylko API |
 | [Pobieranie danych](pobieranie-danych.md) | skąd i jak często przychodzą dane, co się dzieje przy awarii źródła | `/zrodla`, `/stan` |

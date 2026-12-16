@@ -80,6 +80,12 @@ class CabinetParserTest {
     fun `the new government on 13 December 2023 ends the previous one and the composition after 24 July 2025 matches the reshuffle`() {
         assertEquals(setOf("Prezes Rady Ministrów"), composition("2023-12-12")["Mateusz Morawiecki"])
         assertEquals(null, composition("2023-12-13")["Mateusz Morawiecki"])
+        // the role closed by the new prime minister points at that appointment; a dismissal points at its own decision
+        val roles = ministerRoles(all)
+        val tusk = roles.single { it.person.firstLastName == "Donald Tusk" && it.office == "Prezes Rady Ministrów" }
+        assertEquals(tusk.source, roles.single { it.person.firstLastName == "Mateusz Morawiecki" && it.endedOn == tusk.startedOn }.endSource)
+        assertEquals(null, tusk.endSource)
+        assertEquals(true, roles.filter { it.endedOn != null }.all { it.endSource != null })
         val after = composition("2025-07-24")
         assertEquals(setOf("Minister Finansów i Gospodarki"), after["Andrzej Domański"])
         assertEquals(setOf("Minister do spraw Nadzoru nad Wdrażaniem Polityki Rządu"), after["Maciej Berek"])

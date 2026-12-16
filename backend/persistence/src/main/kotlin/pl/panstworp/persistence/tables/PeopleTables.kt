@@ -26,6 +26,7 @@ internal object PersonRoleTable : Table("person_role") {
     val startedOn = date("started_on").nullable()
     val endedOn = date("ended_on").nullable()
     val endReason = text("end_reason").nullable()
+    val endSource = text("end_source").nullable()
     val club = text("club").nullable()
     val districtNum = integer("district_num").nullable()
     val districtName = text("district_name").nullable()

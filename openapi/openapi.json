@@ -2826,6 +2826,11 @@
                     "source": {
                         "title": "String",
                         "type": "string"
+                    },
+                    "endSource": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
                     }
                 }
             },

@@ -1,6 +1,6 @@
 # Samorządy na stronie budżetu
 
-Zgłoszenie #79, pull request: do uzupełnienia.
+Zgłoszenie #79, pull request #88.
 
 ## Co się zmieniło
 

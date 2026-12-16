@@ -1,6 +1,6 @@
 # Tabela OSR: poprawne kwoty w starszych i nietypowych układach
 
-Zgłoszenia #51 i #76.
+Zgłoszenia #51 i #76, pull request #91.
 
 ## Co się zmieniło
 

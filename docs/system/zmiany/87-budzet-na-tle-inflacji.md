@@ -1,6 +1,6 @@
 # Budżet państwa w cenach stałych
 
-Zgłoszenie #87.
+Zgłoszenie #87, pull request #89.
 
 ## Co się zmieniło
 

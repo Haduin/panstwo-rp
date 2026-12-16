@@ -1,5 +1,5 @@
 /** Źródło danych: instytucja i jej system (klucz jak w `GET /api/sources`). */
-export type SourceKey = 'sejm' | 'eli' | 'trezor' | 'mf-series';
+export type SourceKey = 'sejm' | 'eli' | 'trezor' | 'mf-series' | 'gus-bdl';
 
 export interface DataSource {
   name: string;
@@ -48,6 +48,12 @@ export const SOURCES: Record<SourceKey, DataSource> = {
     home: 'https://dane.gov.pl/pl/dataset/4315',
     schedule: 'Codziennie ok. 3:00 sprawdzamy, czy MF opublikował nowy plik; zwykle ok. 4 miesiące po końcu kwartału.',
     method: 'Kwoty za kwartał, nie narastająco; rok to suma czterech kwartałów. „b.d.” w arkuszu to brak danych, nie zero.',
+  },
+  'gus-bdl': {
+    name: 'Bank Danych Lokalnych (BDL API)',
+    institution: 'Główny Urząd Statystyczny',
+    home: 'https://bdl.stat.gov.pl/',
+    schedule: 'Codziennie ok. 3:00; nowy kwartał pojawia się po publikacji przez GUS.',
   },
 };
 
@@ -128,7 +134,7 @@ export const DATASETS = {
       'https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?rok={rok}&miesiac=12',
     ],
     method:
-      'Dla zamkniętego roku sprawozdania za grudzień, czyli wykonanie za cały rok; dla roku w toku najnowszy miesiąc. Kwoty nominalne, bez uwzględnienia inflacji.',
+      'Dla zamkniętego roku sprawozdania za grudzień, czyli wykonanie za cały rok; dla roku w toku najnowszy miesiąc. Kwoty nominalne; przeliczenie na ceny stałe opisuje zbiór „Inflacja (CPI)”.',
   },
   revenue: {
     id: 'dochody',
@@ -159,6 +165,17 @@ export const DATASETS = {
     endpoints: ['https://api.dane.gov.pl/1.4/datasets/4315/resources'],
     method:
       'Arkusz JST: dochody, wydatki i wynik wszystkich gmin, powiatów i województw razem, kasowo, w mld zł. Dotacje to suma dotacji celowych, rozwojowych i na programy z udziałem środków UE (§§ 205 i 625). Pozostałe dochody własne to dochody własne bez udziałów w PIT i CIT.',
+  },
+  inflation: {
+    id: 'inflacja',
+    source: 'gus-bdl',
+    title: 'Inflacja (CPI)',
+    endpoints: [
+      'https://bdl.stat.gov.pl/api/v1/variables?subject-id=P4635',
+      'https://bdl.stat.gov.pl/api/v1/data/by-unit/000000000000?var-id=217230&var-id={zmienne kwartalne}',
+    ],
+    method:
+      'Wskaźnik cen towarów i usług konsumpcyjnych ogółem, poprzedni rok = 100: średnia roczna do 2025 r. (zmienna 217230), a dla roku, którego średniej GUS jeszcze nie podał, średnia z kwartałów rok do roku (temat P4635, od 2026 r. według klasyfikacji COICOP 2018). Kwotę z roku przeliczamy na ceny roku bazowego, mnożąc ją przez wskaźniki kolejnych lat aż do roku bazowego. Rok bazowy to ostatni rok ze średnią roczną.',
   },
 } satisfies Record<string, Dataset>;
 

@@ -24,6 +24,7 @@ export function BudgetReport({
   transfersFailed,
   history,
   historyFailed,
+  inflation,
   localGovernment,
   localGovernmentFailed,
 }: BudgetReportProps) {
@@ -127,7 +128,7 @@ export function BudgetReport({
       {/* sam bieżący rok nie jest porównaniem: wykres dopiero od dwóch lat */}
       {history && history.length > 1 && (
         <>
-          <HistoryChart years={history} />
+          <HistoryChart years={history} inflation={inflation} />
           <TaxSplitHistory years={history} hasLocalGovernment={hasLocalGovernment} />
           <DivisionHistory years={history} />
         </>

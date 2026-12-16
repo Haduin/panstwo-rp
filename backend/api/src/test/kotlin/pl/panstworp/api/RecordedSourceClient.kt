@@ -65,14 +65,20 @@ class RecordedSourceClient(recordings: Map<String, String>, private val noConten
         private const val TREZOR = "https://trezor-api.mf.gov.pl/api/v1"
         const val SEJM_LIST = "$SEJM/processes?documentType=projekt%20ustawy&limit=5000"
 
-        /** Sejm, ELI (z postanowieniami o składzie rządu), Trezor i szeregi MF razem, do pełnego importu. */
+        /** Sejm, ELI (z postanowieniami o składzie rządu), Trezor, szeregi MF i CPI razem, do pełnego importu. */
         fun all2026(): RecordedSourceClient {
             val trezor = trezor2026()
-            return RecordedSourceClient(government2026().recordings + trezor.recordings + publicFinance().recordings, trezor.noContent)
+            return RecordedSourceClient(government2026().recordings + trezor.recordings + publicFinance().recordings + consumerPrices().recordings, trezor.noContent)
         }
 
         const val SERIES_LIST = "https://api.dane.gov.pl/1.4/datasets/4315/resources?sort=-data_date&per_page=10"
         const val SERIES_FILE = "https://api.dane.gov.pl/media/resources/20261102/Szeregi_czasowe__finanse_publiczne.xlsx"
+
+        const val CPI_VARIABLES = "https://bdl.stat.gov.pl/api/v1/variables?subject-id=P4635&format=json&page-size=100"
+        const val CPI_DATA = "https://bdl.stat.gov.pl/api/v1/data/by-unit/000000000000?var-id=217230&var-id=1753092&var-id=1753110&format=json"
+
+        /** GUS BDL z 2026-12-16: zmienne kwartalnego CPI (I i II kw. 2026) i dane CPI dla Polski (średnie roczne 2003–2025, kwartały 2026). */
+        fun consumerPrices() = RecordedSourceClient(mapOf(CPI_VARIABLES to "gus-bdl/variables-P4635.json", CPI_DATA to "gus-bdl/cpi-2026-12-16.json"))
 
         /** Szeregi czasowe MF (dane.gov.pl, zbiór 4315): lista zasobów przycięta do pliku z 2026-11-02 i sam plik (I kw. 2004 – II kw. 2026). */
         fun publicFinance() = RecordedSourceClient(

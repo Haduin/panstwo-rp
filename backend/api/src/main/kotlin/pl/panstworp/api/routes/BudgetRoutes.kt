@@ -13,6 +13,8 @@ import pl.panstworp.api.models.JstTaxShare
 import pl.panstworp.api.models.BudgetMonth
 import pl.panstworp.api.models.BudgetTransfers
 import pl.panstworp.api.models.BudgetYear
+import pl.panstworp.api.models.Inflation
+import pl.panstworp.api.models.InflationYear
 import pl.panstworp.api.models.Problem
 import pl.panstworp.api.models.StateBudget
 import pl.panstworp.api.services.BudgetService
@@ -24,8 +26,9 @@ fun Route.budgetRoutes() {
         operationId = "getBudgetHistory"
         tags = listOf("budget")
         summary = "Budżet państwa rok po roku: dochody, wydatki, deficyt, źródła dochodów i wydatki według działów (Trezor MF, Rb-27 i Rb-28)"
-        description = "Kwoty w zł. Dla zamkniętego roku stan na koniec grudnia (wykonanie roczne), dla roku w toku najnowszy miesiąc " +
-            "z oboma sprawozdaniami (`month` < 12). Plan to plan po zmianach. To dochody budżetu państwa: udziały samorządów w PIT i CIT są poza nim."
+        description = "Kwoty w zł, nominalnie. Dla zamkniętego roku stan na koniec grudnia (wykonanie roczne), dla roku w toku najnowszy miesiąc " +
+            "z oboma sprawozdaniami (`month` < 12). Plan to plan po zmianach. To dochody budżetu państwa: udziały samorządów w PIT i CIT są poza nim. " +
+            "`inflation`: wskaźnik cen towarów i usług konsumpcyjnych (CPI, GUS BDL) rok do roku, do przeliczenia kwot na ceny stałe."
         response {
             code(HttpStatusCode.OK) {
                 description = "Lata od najstarszego; pusta lista, gdy nic nie zaimportowano."
@@ -144,5 +147,11 @@ private val EXAMPLE_HISTORY = BudgetHistory(
             revenueBySource = EXAMPLE_BUDGET.revenueBySource,
             expenditureByDivision = EXAMPLE_BUDGET.expenditureByDivision,
         ),
+    ),
+    // GUS BDL, odpowiedź z 2026-12-16: 2025 średnia roczna, 2026 średnia I i II kw. (102,4 i 102,9)
+    inflation = Inflation(
+        sourceUrl = "https://bdl.stat.gov.pl/api/v1/data/by-unit/000000000000?var-id=217230&var-id=1753092&var-id=1753110&format=json",
+        fetchedAt = "2026-12-16T03:10:00Z",
+        years = listOf(InflationYear(2025, 103.6), InflationYear(2026, 102.65, 2)),
     ),
 )

@@ -81,3 +81,14 @@ Zapis: `public_finance_series` (podmiot = nazwa arkusza, `position` = numer wier
 `jstShareMismatches` ([PublicFinanceSeriesImport.kt:100](src/main/kotlin/pl/panstworp/importbudget/PublicFinanceSeriesImport.kt#L100)) porównuje udziały przekazane według Rb-27 budżetu państwa (rozdziały 75621, 75622, 75623, 75640; § 001x = PIT, § 002x = CIT; narastająco do końca marca, czerwca, września, grudnia) z sumą kwartałów arkusza JST. Tolerancja 0,1 mld zł, bo arkusz jest w mld zł. Rozbieżność idzie do logu jako ostrzeżenie (nie do przebiegu ani interfejsu): oznacza zwykle zmianę rozdziałów udziałów w klasyfikacji (np. 75640 od 2025 r.). Okres bez kompletu kwartałów w szeregach jest pomijany.
 
 Metropolia (rozdział 75634) jest poza porównaniem: MF nie liczy jej do JST w szeregach. Różnica PIT 2018–2025 to dokładnie jej udział (2025: 0,615 mld zł). Na danych 2015 – III kw. 2026 (sprawdzone 2026-12-11) bez metropolii wszystkie 26 okresów zgadza się co do 0,012 mld zł.
+
+## Inflacja: CPI z GUS BDL
+
+`ConsumerPriceImport` ([ConsumerPriceImport.kt:28](src/main/kotlin/pl/panstworp/importbudget/ConsumerPriceImport.kt#L28)), źródło `gus-bdl`, w dwóch krokach (ADR 0001). Wskaźnik cen towarów i usług konsumpcyjnych „ogółem”, rok do roku, do przeliczenia budżetu na ceny stałe (#87). Research: [docs/research/inflacja-cpi-gus-bdl.md](../../docs/research/inflacja-cpi-gus-bdl.md).
+
+1. `fetch(runId)` ([ConsumerPriceImport.kt:36](src/main/kotlin/pl/panstworp/importbudget/ConsumerPriceImport.kt#L36)): dwa zapytania przy każdym przebiegu. Lista zmiennych tematu kwartalnego P4635 (`https://bdl.stat.gov.pl/api/v1/variables?subject-id=P4635&format=json&page-size=100`, zasób `variables/P4635`), a potem dane dla Polski: średnia roczna (zmienna 217230, do 2025 r.) i zmienne kwartalne „ogółem - analogiczny okres poprzedniego roku = 100” z listy, w jednym zapytaniu `data/by-unit/000000000000?var-id=…` (zasób `cpi`).
+2. `derive(runId)` ([ConsumerPriceImport.kt:46](src/main/kotlin/pl/panstworp/importbudget/ConsumerPriceImport.kt#L46)): bez zapytań. `parseConsumerPrices` ([ConsumerPriceImport.kt:92](src/main/kotlin/pl/panstworp/importbudget/ConsumerPriceImport.kt#L92)) czyta najnowsze odpowiedzi obu zasobów i zastępuje całą tabelę `consumer_price_index` w jednej transakcji. Wartość z `attrId` innym niż 1 pomija.
+
+Zapis: `consumer_price_index` (rok, kwartał, gdzie 0 to średnia roczna, wskaźnik, `raw_response_id`; migracja `V13__consumer_price_index.sql`). API: pole `inflation` w `GET /api/budget/history`, w którym rok bez średniej rocznej dostaje średnią kwartałów od I (`BudgetService`, `inflationYears`). Ręcznie: `POST /api/import-runs?source=inflation`; co noc w `source=all` po szeregach MF.
+
+GUS BDL to inne źródło niż MF, ale import siedzi tutaj, bo służy budżetowi. Gdy BDL dojdzie do kolejnych obszarów (np. #80), warto go wydzielić do `import-gus`.

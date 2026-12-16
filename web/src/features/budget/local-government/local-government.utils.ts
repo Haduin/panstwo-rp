@@ -2,7 +2,7 @@ import type { PublicFinanceEntity } from '../../../api/generated';
 import type { TableRow } from '../../../shared/table/table.props';
 import { isNil } from '../../../shared/type-guards/type-guards';
 import { billions } from '../budget.utils';
-import { signedBillions, type YearPoint } from '../history-chart/history-chart.utils';
+import { quarterRange, signedBillions, type YearPoint } from '../history-chart/history-chart.utils';
 
 /** Pozycje arkusza JST (MF, zbiór 4315) według nazw z arkusza; „Dotacje …” sumujemy osobno, bo MF dzieli je na kilka wierszy. */
 const ITEMS = {
@@ -59,7 +59,7 @@ export function localGovernmentYears(entity: PublicFinanceEntity, fromYear = 0):
 
 /** Podpis roku: zamknięty „2025”, w toku z kwartałami („I–III kw. 2026”). */
 export const quarterLabel = ({ year, quarters }: LocalGovernmentYear) =>
-  quarters === 4 ? String(year) : `${quarters === 1 ? 'I' : `I–${['', 'I', 'II', 'III'][quarters]}`} kw. ${year}`;
+  quarters === 4 ? String(year) : `${quarterRange(quarters)} kw. ${year}`;
 
 /** Punkty wykresu; rok bez kompletu dochodów, wydatków i wyniku pomija, żeby nie rysować zera. */
 export const chartPoints = (years: LocalGovernmentYear[]): YearPoint[] =>

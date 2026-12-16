@@ -1,5 +1,10 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package pl.panstworp.api.models
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.EncodeDefault.Mode.NEVER
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import pl.panstworp.persistence.repositories.MonthlyTotal
 import pl.panstworp.persistence.repositories.PlanAndExecution
@@ -65,9 +70,21 @@ data class BudgetYear(
     val expenditureByDivision: List<BudgetLine>,
 )
 
-/** Budżet państwa rok po roku, od najstarszego zaimportowanego roku. */
+/**
+ * Inflacja w roku: wskaźnik cen towarów i usług konsumpcyjnych (CPI, GUS), poprzedni rok = 100.
+ * `quarters`: brak, gdy to średnia roczna GUS; liczba kwartałów, gdy GUS średniej jeszcze nie podał i `index` to średnia
+ * kwartalnych wskaźników rok do roku za kwartały od I do `quarters` (np. 2 = I–II kw.).
+ */
 @Serializable
-data class BudgetHistory(val years: List<BudgetYear>)
+data class InflationYear(val year: Int, val index: Double, @EncodeDefault(NEVER) val quarters: Int? = null)
+
+/** Szereg inflacji z GUS BDL z adresem odpowiedzi źródłowej i czasem jej pobrania (ISO 8601). */
+@Serializable
+data class Inflation(val sourceUrl: String, val fetchedAt: String, val years: List<InflationYear>)
+
+/** Budżet państwa rok po roku, od najstarszego zaimportowanego roku; `inflation` brak, gdy CPI jeszcze nie zaimportowano. */
+@Serializable
+data class BudgetHistory(val years: List<BudgetYear>, @EncodeDefault(NEVER) val inflation: Inflation? = null)
 
 private val REVENUE_SOURCE_NAMES = mapOf(
     "vat" to "Podatek od towarów i usług (VAT)",

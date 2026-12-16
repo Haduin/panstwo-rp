@@ -124,14 +124,40 @@ test('compares the state budget across years with plan after changes, the year i
 
   fireEvent.click(section.getByRole('button', { name: 'Pokaż dane w tabeli' }));
   const table = within(screen.getByRole('table', { name: /budżet państwa w latach 2015–2026/i }));
-  expect(table.getByRole('row', { name: named('2015 289,1 286,7 331,7 336,7 −42,6 −50,0 123,1 –') })).toBeTruthy();
-  expect(table.getByRole('row', { name: named('2026 (do września) 438,8 647,2 611,0 918,9 −172,2 −271,7 244,1 –') })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('2015 289,1 286,7 331,7 336,7 −42,6 −50,0 123,1 – −0,9% 452,9 519,7') })).toBeTruthy();
+  expect(table.getByRole('row', { name: named('2026 (do września) 438,8 647,2 611,0 918,9 −172,2 −271,7 244,1 – 2,7% 427,5 595,3') })).toBeTruthy();
 
   const taxes = within(screen.getByRole('region', { name: 'PIT i CIT w latach 2015–2026' }));
   const split = within(taxes.getByRole('table', { name: /PIT i CIT w latach 2015–2026/ }));
   // PIT: wpływy, dla samorządów, budżet państwa; CIT nie ma w przykładzie z kontraktu
   expect(split.getByRole('row', { name: named('2026 (do września) 156,8 163,9 −7,1 – – –') })).toBeTruthy();
   expect(split.getByRole('row', { name: named('2015 – – – – – –') })).toBeTruthy();
+});
+
+test('switches the years chart to 2025 prices from CPI and says how the amounts are recalculated', async () => {
+  renderScreen(() => Response.json(budget2026));
+
+  const section = within(await screen.findByRole('region', { name: 'Budżet państwa w latach 2015–2026' }));
+  expect(section.getByText(/wskaźnikiem cen towarów i usług konsumpcyjnych \(CPI, GUS\)/)).toBeTruthy();
+  expect(section.getByText(/Dla 2026 r\. GUS nie podał jeszcze średniej rocznej: bierzemy średnią z I–II kw\./)).toBeTruthy();
+  expect(section.queryByText(/Kwoty nie uwzględniają inflacji/)).toBeNull();
+
+  const group = section.getByRole('radiogroup', { name: 'Kwoty na wykresie' });
+  expect(within(group).getByRole('radio', { name: 'Nominalnie' }).getAttribute('aria-checked')).toBe('true');
+  fireEvent.click(within(group).getByRole('radio', { name: 'W cenach 2025 r.' }));
+  expect(within(group).getByRole('radio', { name: 'W cenach 2025 r.' }).getAttribute('aria-checked')).toBe('true');
+  expect(section.getByText(/Wykonanie w całym roku, mld zł \(w cenach 2025 r\.\)\. Plan/)).toBeTruthy();
+  expect(section.getByRole('button', { name: 'Źródło danych: Inflacja (CPI)' })).toBeTruthy();
+});
+
+test('without CPI the years chart stays nominal and says so', async () => {
+  const { inflation: _, ...nominal } = history;
+  renderScreen(() => Response.json(budget2026), undefined, () => Response.json(nominal));
+
+  const section = within(await screen.findByRole('region', { name: 'Budżet państwa w latach 2015–2026' }));
+  expect(section.getByText(/Kwoty nie uwzględniają inflacji/)).toBeTruthy();
+  expect(section.queryByRole('radiogroup')).toBeNull();
+  expect(section.queryByRole('button', { name: 'Źródło danych: Inflacja (CPI)' })).toBeNull();
 });
 
 test('lists spending by division across years, with the rest of expenditure in one row', async () => {

@@ -9,7 +9,7 @@ import type { BudgetScreenProps } from './budget-screen.props';
 import './budget-screen.css';
 
 export function BudgetScreen({ year }: BudgetScreenProps) {
-  const { budget, transfers, history } = useBudgetScreen(year);
+  const { budget, transfers, history, localGovernment } = useBudgetScreen(year);
 
   return (
     <>
@@ -44,6 +44,8 @@ export function BudgetScreen({ year }: BudgetScreenProps) {
           transfersFailed={transfers.isError}
           history={history.data?.years}
           historyFailed={history.isError}
+          localGovernment={localGovernment.data ?? undefined}
+          localGovernmentFailed={localGovernment.isError}
         />
       )}
     </>

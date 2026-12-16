@@ -4,7 +4,7 @@ Budżet państwa to mniej niż połowa pieniędzy publicznych. Osobno działają
 
 ## Co widać
 
-Na razie nic na ekranie. Dane są w bazie i w API. Pierwsza sekcja, „Samorządy” na stronie budżetu, powstaje w zgłoszeniu #79.
+Na stronie `/budzet` jest sekcja „Samorządy w latach”: dochody, wydatki i wynik wszystkich samorządów razem oraz skąd pochodzą ich dochody. Lata zamknięte to suma kwartałów, a rok w toku jest liczony narastająco i podpisany kwartałami („I–II kw. 2026”). Zakres lat jest ten sam co w budżecie państwa. NFZ, fundusze ZUS i KRUS, Fundusz Pracy i fundusze BGK są w bazie i w API, ale jeszcze nie na ekranie.
 
 ## Skąd są dane
 
@@ -12,7 +12,7 @@ Szeregi czasowe Ministerstwa Finansów „Finanse publiczne” z dane.gov.pl (zb
 
 Kwoty dotyczą jednego kwartału, nie są liczone od początku roku. Rok to suma czterech kwartałów. Jednostki różnią się między arkuszami (budżet państwa w mln zł, samorządy w mld zł), a „b.d.” oznacza brak danych, nie zero.
 
-Dla samorządów arkusz podaje dochody ogółem i własne, udziały w PIT i CIT, dotacje, subwencję ogólną, wydatki bieżące i majątkowe (w tym wynagrodzenia) oraz wynik.
+Dla samorządów arkusz podaje dochody ogółem i własne, udziały w PIT i CIT, dotacje, subwencję ogólną, wydatki bieżące i majątkowe (w tym wynagrodzenia) oraz wynik. Dochody ogółem to dochody własne, subwencja i trzy rodzaje dotacji (celowe, rozwojowe i na programy z udziałem środków UE). Na ekranie te dotacje są w jednej kolumnie. Pozostałe dochody własne to dochody własne bez udziałów w PIT i CIT.
 
 ## Jak to się łączy
 
@@ -21,7 +21,7 @@ Dla samorządów arkusz podaje dochody ogółem i własne, udziały w PIT i CIT,
 
 ## Czego nie ma i dlaczego
 
-- Nie ma jeszcze ekranu (#79).
+- Nie ma ekranu dla NFZ, funduszy ZUS i KRUS, Funduszu Pracy ani funduszy BGK.
 - Dane są kwartalne i spóźnione o ok. 4 miesiące. Bieżące miesiące widać tylko dla budżetu państwa.
 - Finanse pojedynczej gminy czy powiatu to osobne źródła i osobne zgłoszenie (#80).
 - Liczby z arkuszy innych niż NFZ i JST nie były jeszcze ręcznie porównane z publikacją MF.

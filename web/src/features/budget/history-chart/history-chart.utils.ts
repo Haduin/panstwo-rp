@@ -7,6 +7,8 @@ export type YearPoint = {
   /** rok w toku: dane narastająco tylko do miesiąca `month` */
   partial: boolean;
   month: number;
+  /** podpis roku w dymku; bez niego z miesiąca („2026 (do września)”) */
+  label?: string;
   revenue: number;
   expenditure: number;
   deficit: number;

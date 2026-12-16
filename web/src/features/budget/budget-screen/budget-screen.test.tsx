@@ -8,21 +8,25 @@ import budget2026 from './fixtures/budget-2026.json';
 import transfers2026 from './fixtures/transfers-2026.json';
 // przykład z kontraktu GET /api/budget/history: 2015 (cały rok) i 2026 do września
 import history from './fixtures/history.json';
+// arkusz JST szeregów MF (dane.gov.pl 4315, plik z 2026-11-02), od 2014 do II kw. 2026
+import jst from '../local-government/fixtures/jst.json';
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-/** Odpowiedzi według adresu; domyślnie budżet, transfery i lata z fixtures. */
+/** Odpowiedzi według adresu; domyślnie budżet, transfery, lata i samorządy z fixtures. */
 function renderScreen(
   budget: () => Response,
   transfers: () => Response = () => Response.json(transfers2026),
   years: () => Response = () => Response.json(history),
+  localGovernment: () => Response = () => Response.json(jst),
 ) {
   const fetchMock = vi.fn(async (url: unknown) => {
     const path = String(url);
     if (path.endsWith('/transfers')) return transfers();
+    if (path.endsWith('/public-finance/entities/JST')) return localGovernment();
     return path.endsWith('/history') ? years() : budget();
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -59,7 +63,7 @@ test('every chart has a data table and months without a plan say so instead of s
   renderScreen(() => Response.json(budget2026));
 
   const toggles = await screen.findAllByRole('button', { name: 'Pokaż dane w tabeli' });
-  expect(toggles).toHaveLength(5);
+  expect(toggles).toHaveLength(6);
   toggles.forEach((t) => fireEvent.click(t));
 
   const monthly = within(screen.getByRole('table', { name: /wykonanie narastająco/i }));
@@ -165,4 +169,51 @@ test('splits PIT and CIT into receipts, the local governments’ shares and what
   const sources = within(screen.getByRole('table', { name: /dochody według tytułów/i }));
   expect(sources.getByRole('row', { name: named('Podatek dochodowy od osób fizycznych (PIT) −7 131,1 32 036,8') })).toBeTruthy();
   expect(sources.queryByRole('row', { name: /Udziały samorządów/ })).toBeNull();
+});
+
+test('shows local governments together across the same years, the current year by quarters, with revenue by source', async () => {
+  renderScreen(() => Response.json(budget2026));
+
+  const section = within(await screen.findByRole('region', { name: 'Samorządy w latach 2015–2026' }));
+  expect(section.getByText(/Rok 2026 jest w toku: kwoty narastająco za I–II kw\. 2026/)).toBeTruthy();
+  expect(section.getByText(/Tych kwot nie dodajemy do budżetu państwa/)).toBeTruthy();
+
+  fireEvent.click(section.getByRole('button', { name: 'Pokaż dane w tabeli' }));
+  const totals = within(section.getByRole('table', { name: /dochody, wydatki i wynik/ }));
+  expect(totals.getByRole('row', { name: named('2015 199,0 196,4 157,8 38,6 +2,6') })).toBeTruthy();
+  expect(totals.getByRole('row', { name: named('I–II kw. 2026 267,0 221,4 194,2 27,2 +45,6') })).toBeTruthy();
+
+  const sources = within(section.getByRole('table', { name: /Dochody samorządów według źródeł/ }));
+  expect(sources.getByRole('row', { name: named('2015 199,0 38,1 7,1 58,3 51,3 44,2') })).toBeTruthy();
+  expect(sources.getByRole('row', { name: named('I–II kw. 2026 267,0 118,9 13,7 65,4 30,9 38,1') })).toBeTruthy();
+
+  const link = within(screen.getByRole('region', { name: 'PIT i CIT w latach 2015–2026' })).getByRole('link', { name: '„Samorządy w latach”' });
+  expect(link.getAttribute('href')).toBe('#budget-local-government');
+});
+
+test('keeps the state budget when local government data fail', async () => {
+  renderScreen(() => Response.json(budget2026), undefined, undefined, () => new Response('', { status: 500 }));
+  expect(await screen.findByText('Nie udało się pobrać finansów samorządów')).toBeTruthy();
+  expect(screen.getByRole('region', { name: 'Budżet państwa w latach 2015–2026' })).toBeTruthy();
+});
+
+test('says nothing about local governments and links nowhere when their data are not imported yet', async () => {
+  let answered!: () => void;
+  const jstDone = new Promise<void>((resolve) => (answered = resolve));
+  renderScreen(() => Response.json(budget2026), undefined, undefined, () => {
+    setTimeout(answered);
+    return Response.json({ message: 'Brak szeregów MF dla podmiotu JST.' }, { status: 404 });
+  });
+  await jstDone;
+
+  const taxes = within(await screen.findByRole('region', { name: 'PIT i CIT w latach 2015–2026' }));
+  expect(taxes.queryByRole('link', { name: '„Samorządy w latach”' })).toBeNull();
+  expect(screen.queryByRole('region', { name: /Samorządy/ })).toBeNull();
+  expect(screen.queryByText('Nie udało się pobrać finansów samorządów')).toBeNull();
+});
+
+test('shows local governments from their first year when the state budget years fail', async () => {
+  renderScreen(() => Response.json(budget2026), undefined, () => new Response('', { status: 500 }));
+  // bez historii budżetu państwa zakres to wszystkie lata arkusza (fixture od 2014)
+  expect(await screen.findByRole('region', { name: 'Samorządy w latach 2014–2026' })).toBeTruthy();
 });

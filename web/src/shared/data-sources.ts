@@ -1,5 +1,5 @@
 /** Źródło danych: instytucja i jej system (klucz jak w `GET /api/sources`). */
-export type SourceKey = 'sejm' | 'eli' | 'trezor';
+export type SourceKey = 'sejm' | 'eli' | 'trezor' | 'mf-series';
 
 export interface DataSource {
   name: string;
@@ -41,6 +41,13 @@ export const SOURCES: Record<SourceKey, DataSource> = {
     schedule: 'Codziennie ok. 3:00; nowy miesiąc pojawia się po publikacji sprawozdania przez MF.',
     method:
       'Kwoty narastająco od początku roku, kasowo. Plan to plan po zmianach, a nie kwota z pierwotnej ustawy budżetowej. Pomijamy sprawozdania zbiorcze, żeby kwoty się nie dublowały.',
+  },
+  'mf-series': {
+    name: 'dane.gov.pl, zbiór 4315 „Szeregi czasowe – finanse publiczne”',
+    institution: 'Ministerstwo Finansów',
+    home: 'https://dane.gov.pl/pl/dataset/4315',
+    schedule: 'Codziennie ok. 3:00 sprawdzamy, czy MF opublikował nowy plik; zwykle ok. 4 miesiące po końcu kwartału.',
+    method: 'Kwoty za kwartał, nie narastająco; rok to suma czterech kwartałów. „b.d.” w arkuszu to brak danych, nie zero.',
   },
 };
 
@@ -144,6 +151,14 @@ export const DATASETS = {
     title: 'Transfery z budżetu państwa',
     endpoints: ['https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?rok={rok}&miesiac={miesiąc}'],
     method: 'Wybrane rozdziały i paragrafy Rb-28: dotacje do FUS i funduszy rolników, NFZ, świadczenia zlecone, subwencje i dotacje celowe dla samorządów. To pieniądze z budżetu państwa, a nie całe przychody odbiorców.',
+  },
+  localGovernment: {
+    id: 'samorzady',
+    source: 'mf-series',
+    title: 'Samorządy razem',
+    endpoints: ['https://api.dane.gov.pl/1.4/datasets/4315/resources'],
+    method:
+      'Arkusz JST: dochody, wydatki i wynik wszystkich gmin, powiatów i województw razem, kasowo, w mld zł. Dotacje to suma dotacji celowych, rozwojowych i na programy z udziałem środków UE (§§ 205 i 625). Pozostałe dochody własne to dochody własne bez udziałów w PIT i CIT.',
   },
 } satisfies Record<string, Dataset>;
 

@@ -14,6 +14,7 @@ Strona `/budzet` pokazuje budżet państwa w bieżącym roku (2026) i w latach 2
 - Budżet państwa w latach 2015–2026: wykres i tabela dochodów, wydatków, wyniku i planu oraz VAT i akcyzy. Rok w toku jest wyróżniony, bo nie jest zamknięty. Kwoty są nominalne, bez inflacji.
 - PIT i CIT w latach 2015–2026: te same trzy kwoty co wyżej, rok po roku. W 2025 r. z PIT wpłynęło 202,8 mld zł, samorządy dostały 174,1 mld zł, a w budżecie państwa zostało 28,8 mld zł.
 - Wydatki według działów w latach: „–” oznacza, że dział nie miał wydatków albo jeszcze nie istniał.
+- Samorządy w latach 2015–2026: wszystkie gminy, powiaty i województwa razem, czyli dochody, wydatki i wynik oraz źródła dochodów (udziały w PIT i CIT, pozostałe dochody własne, subwencja, dotacje). Opis w [Finansach publicznych](finanse-publiczne.md).
 
 ## Skąd są dane
 
@@ -30,8 +31,9 @@ Trezor API Ministerstwa Finansów: sprawozdania Rb-27 (dochody) i Rb-28 (wydatki
 
 - Raz pobrany miesiąc nie jest pobierany ponownie, więc późniejsze korekty MF do nas nie trafiają.
 - Przypisanie przekazów do funduszy i samorządów opiera się na klasyfikacji budżetowej 2026. Od 2027 r. wymaga sprawdzenia.
-- Widać, ile samorządy dostają z PIT i CIT, ale nie całe ich finanse. Nie ma też finansów NFZ, ZUS ani długu publicznego.
+- Finanse samorządów są pokazane razem, bez podziału na gminy. Nie ma finansów NFZ, ZUS ani długu publicznego.
 
 ## Ostatnie zmiany
 
+- [Samorządy na stronie budżetu](zmiany/79-sekcja-samorzady.md) (#79)
 - [PIT i CIT: ile wpływa, a ile zostaje państwu](zmiany/64-pit-cit-brutto.md) (#64)

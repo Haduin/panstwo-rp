@@ -10,7 +10,7 @@ export function YearTooltip({ active, payload }: YearTooltipProps) {
   if (!active || !point) return null;
   return (
     <div className="chart-tooltip">
-      <Text weight="bold">{yearLabel(point)}</Text>
+      <Text weight="bold">{point.label ?? yearLabel(point)}</Text>
       <ul>
         <li>
           <strong>Dochody:</strong> {billions(point.revenue * 1e9)} mld zł{planNote(point.revenuePlan, billions)}

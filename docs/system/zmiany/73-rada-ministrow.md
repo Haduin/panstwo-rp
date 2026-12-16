@@ -1,6 +1,6 @@
 # Rada Ministrów: skład w wybranym dniu i zmiany w składzie
 
-Zgłoszenie #73.
+Zgłoszenie #73, pull request #90.
 
 ## Co się zmieniło
 

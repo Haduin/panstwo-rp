@@ -22,8 +22,8 @@ class OsrParserTest {
         val osr = assertNotNull(parseOsr(text("3136")))
         assertEquals((2027..2036).toList(), osr.years)
         assertEquals(
-            listOf(INCOME to "Dochody ogółem", INCOME to "budżet państwa", INCOME to "pozostałe jednostki",
-                BALANCE to "Saldo ogółem", BALANCE to "budżet państwa", BALANCE to "pozostałe jednostki"),
+            listOf(INCOME to "Dochody ogółem", INCOME to "budżet państwa", INCOME to "pozostałe jednostki (oddzielnie) – NFZ",
+                BALANCE to "Saldo ogółem", BALANCE to "budżet państwa", BALANCE to "pozostałe jednostki (oddzielnie) – NFZ"),
             osr.rows.map { it.section to it.label },
         )
         val income = osr.rows.first()
@@ -55,6 +55,74 @@ class OsrParserTest {
         assertEquals(emptyList(), osr.years)
         assertEquals(4 + 4 + 4, osr.rows.size)
         assertTrue(osr.rows.all { it.amounts.size == 11 && it.total.signum() == 0 })
+    }
+
+    private fun row(osr: pl.panstworp.domain.Osr, section: pl.panstworp.domain.OsrSection, label: String) = osr.rows.single { it.section == section && it.label == label }
+    private fun List<BigDecimal>.plain() = map { it.stripTrailingZeros().toPlainString() }
+    private fun cleanCheck(osr: pl.panstworp.domain.Osr) {
+        assertEquals(emptyList(), osr.totalMismatches())
+        assertEquals(emptyList(), osr.balanceMismatches())
+    }
+
+    @Test
+    fun `print 2178 reads a dash as zero, a dot as thousands separator and a balance row broken over four lines, without the second table`() {
+        val osr = assertNotNull(parseOsr(text("2178")))
+        assertEquals((2025..2035).toList(), osr.years)
+        val spending = row(osr, EXPENDITURE, "Wydatki ogółem")
+        assertEquals(listOf("0", "118", "89", "469", "587", "617", "448", "548", "573", "408", "497"), spending.amounts.plain())
+        assertEquals(4354, spending.total.int())
+        val balance = row(osr, BALANCE, "budżet państwa")
+        assertEquals(listOf("0", "-118", "-89", "-469", "-587", "-617", "-448", "-548", "-573", "-408", "-497"), balance.amounts.plain())
+        assertEquals(-4354, balance.total.int())
+        // druga tabela z „Dodatkowych informacji” (opłaty za podręczniki) nie trafia do wierszy
+        assertEquals(12, osr.rows.size)
+        assertEquals("pozostałe jednostki (oddzielnie)", osr.rows[3].label)
+        cleanCheck(osr)
+    }
+
+    @Test
+    fun `print 128 in thousands of zloty puts year 0 amounts in year 0 and converts them to millions`() {
+        val osr = assertNotNull(parseOsr(text("128")))
+        val state = row(osr, INCOME, "budżet państwa")
+        assertEquals(listOf("4000") + List(10) { "0" }, state.amounts.plain())
+        assertEquals("4000", state.total.stripTrailingZeros().toPlainString())
+        assertEquals(BigDecimal("-885.805"), row(osr, EXPENDITURE, "budżet państwa").total)
+        // etykieta w dwóch liniach, a za numerem strony „6” kolejny wiersz
+        assertEquals(-4000, row(osr, BALANCE, "Fundusz Rekompensat Pośrednich Kosztów Emisji").total.int())
+        assertEquals(-500, row(osr, BALANCE, "Rządowa Agencja Rezerw Strategicznych").total.int())
+        cleanCheck(osr)
+    }
+
+    @Test
+    fun `print 142 without amounts under Łącznie sums the years, reads a minus split by a space and labels around the amount`() {
+        val osr = assertNotNull(parseOsr(text("142")))
+        assertEquals("2729", row(osr, INCOME, "Dochody ogółem").total.stripTrailingZeros().toPlainString())
+        assertEquals(-4000, row(osr, INCOME, "pozostałe jednostki").total.int())
+        assertEquals(-4000, row(osr, BALANCE, "Fundusz Rekompensat Pośrednich Kosztów Emisji").amounts.first().int())
+        assertEquals(-500, row(osr, BALANCE, "Rządowa Agencja Rezerw Strategicznych").total.int())
+        cleanCheck(osr)
+    }
+
+    @Test
+    fun `print 2120 with years one under another, a label in two lines and the total in the next line`() {
+        val osr = assertNotNull(parseOsr(text("2120")))
+        assertEquals((2026..2036).toList(), osr.years)
+        assertEquals(listOf("Dochody ogółem", "budżet państwa", "JST", "pozostałe jednostki (oddzielnie)"), osr.rows.filter { it.section == INCOME }.map { it.label })
+        val spending = row(osr, EXPENDITURE, "Wydatki ogółem")
+        assertEquals(listOf("0.64") + List(10) { "0" }, spending.amounts.plain())
+        assertEquals("0.64", spending.total.stripTrailingZeros().toPlainString())
+        cleanCheck(osr)
+    }
+
+    @Test
+    fun `prints 924 and 2581 read dashes above the label and a zero glued to the label as rows of zeros`() {
+        val dashes = assertNotNull(parseOsr(text("924")))
+        assertEquals((2025..2034).toList(), dashes.years)
+        assertEquals(12, dashes.rows.size)
+        assertTrue(dashes.rows.all { r -> r.amounts.size == 10 && (r.amounts + r.total).all { it.signum() == 0 } })
+        val glued = assertNotNull(parseOsr(text("2581")))
+        assertEquals("pozostałe jednostki (oddzielnie)", glued.rows.last().label)
+        assertTrue(glued.rows.all { r -> r.amounts.size == 11 && r.total.signum() == 0 })
     }
 
     @Test

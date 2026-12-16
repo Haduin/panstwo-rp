@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Tooltip, XAxis, YAxis } from 'recha
 import { ChartLegend } from '../chart-legend/chart-legend';
 import { SERIES } from '../monthly-chart/monthly-chart.utils';
 import { YearTooltip } from '../year-tooltip/year-tooltip';
+import type { YearPoint } from '../history-chart/history-chart.utils';
 import type { YearBarsProps } from './year-bars.props';
 import './year-bars.css';
 
@@ -25,7 +26,7 @@ const swatch = (key: 'revenue' | 'expenditure' | 'partial', hatch: string) => (
 );
 
 /** Dochody i wydatki rok po roku jako słupki z legendą; rok w toku półprzezroczysty. */
-export function YearBars({ points, title, tick }: YearBarsProps) {
+export function YearBars({ points, title, tick, real = false }: YearBarsProps) {
   const hasPartial = points.some((p) => p.partial);
   // kilka wykresów na stronie: każdy ma własny wzór; useId daje znaki spoza nazwy CSS, a id trafia do url(#…)
   const hatch = `hatch-${useId().replace(/[^\w-]/g, '')}`;
@@ -69,7 +70,7 @@ export function YearBars({ points, title, tick }: YearBarsProps) {
             tickLine={false}
           />
           {(['revenue', 'expenditure'] as const).map((key) => (
-            <Bar key={key} dataKey={key} name={SERIES[key].name} fill={fill(key, hatch)} isAnimationActive={false}>
+            <Bar key={key} dataKey={real ? (p: YearPoint) => p.real?.[key] : key} name={SERIES[key].name} fill={fill(key, hatch)} isAnimationActive={false}>
               {points.map((p) => (
                 <Cell key={p.year} fillOpacity={p.partial ? 0.4 : 1} stroke={SERIES[key].color} strokeWidth={p.partial ? 2 : 0} />
               ))}

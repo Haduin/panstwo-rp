@@ -7,4 +7,6 @@ export interface YearBarsProps {
   title: string;
   /** podpis roku na osi, np. „2026 (do wrz)” dla roku w toku */
   tick: (year: number) => string;
+  /** słupki z kwot w cenach stałych (`real`) zamiast nominalnych; rok bez nich nie ma słupka */
+  real?: boolean;
 }

@@ -7,11 +7,11 @@ import pl.panstworp.persistence.repositories.ImportRunRecord
 @Serializable
 data class ImportError(val key: String, val message: String)
 
-/** Źródło wyzwalacza importu; `mps`: posłowie, kluby, komisje i głosowania; `government`: skład Rady Ministrów; `public_finance`: szeregi czasowe MF sektora finansów publicznych; `all` to wszystkie po kolei w jednym przebiegu. */
+/** Źródło wyzwalacza importu; `mps`: posłowie, kluby, komisje i głosowania; `government`: skład Rady Ministrów; `public_finance`: szeregi czasowe MF sektora finansów publicznych; `inflation`: wskaźnik cen konsumpcyjnych z GUS BDL; `all` to wszystkie po kolei w jednym przebiegu. */
 @Serializable
 enum class ImportSourceDto {
     @SerialName("sejm") SEJM, @SerialName("mps") MPS, @SerialName("eli") ELI, @SerialName("government") GOVERNMENT, @SerialName("budget") BUDGET,
-    @SerialName("public_finance") PUBLIC_FINANCE, @SerialName("all") ALL,
+    @SerialName("public_finance") PUBLIC_FINANCE, @SerialName("inflation") INFLATION, @SerialName("all") ALL,
 }
 
 /**

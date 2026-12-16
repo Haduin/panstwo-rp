@@ -44,6 +44,7 @@ export function BudgetScreen({ year }: BudgetScreenProps) {
           transfersFailed={transfers.isError}
           history={history.data?.years}
           historyFailed={history.isError}
+          inflation={history.data?.inflation}
           localGovernment={localGovernment.data ?? undefined}
           localGovernmentFailed={localGovernment.isError}
         />

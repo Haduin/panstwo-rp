@@ -4,6 +4,8 @@
   background: var(--color-background-popover);
   color: var(--color-text-primary);
   font-size: var(--text-supporting-size);
+  /* na telefonie dymek z kwotami w cenach stałych byłby szerszy niż ekran */
+  max-width: min(22rem, 70vw);
 }
 
 .chart-tooltip ul {

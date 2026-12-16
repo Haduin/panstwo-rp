@@ -449,7 +449,7 @@
                     "budget"
                 ],
                 "summary": "Budżet państwa rok po roku: dochody, wydatki, deficyt, źródła dochodów i wydatki według działów (Trezor MF, Rb-27 i Rb-28)",
-                "description": "Kwoty w zł. Dla zamkniętego roku stan na koniec grudnia (wykonanie roczne), dla roku w toku najnowszy miesiąc z oboma sprawozdaniami (`month` < 12). Plan to plan po zmianach. To dochody budżetu państwa: udziały samorządów w PIT i CIT są poza nim.",
+                "description": "Kwoty w zł, nominalnie. Dla zamkniętego roku stan na koniec grudnia (wykonanie roczne), dla roku w toku najnowszy miesiąc z oboma sprawozdaniami (`month` < 12). Plan to plan po zmianach. To dochody budżetu państwa: udziały samorządów w PIT i CIT są poza nim. `inflation`: wskaźnik cen towarów i usług konsumpcyjnych (CPI, GUS BDL) rok do roku, do przeliczenia kwot na ceny stałe.",
                 "operationId": "getBudgetHistory",
                 "parameters": [],
                 "responses": {
@@ -559,7 +559,22 @@
                                                         }
                                                     ]
                                                 }
-                                            ]
+                                            ],
+                                            "inflation": {
+                                                "sourceUrl": "https://bdl.stat.gov.pl/api/v1/data/by-unit/000000000000?var-id=217230&var-id=1753092&var-id=1753110&format=json",
+                                                "fetchedAt": "2026-12-16T03:10:00Z",
+                                                "years": [
+                                                    {
+                                                        "year": 2025,
+                                                        "index": 103.6
+                                                    },
+                                                    {
+                                                        "year": 2026,
+                                                        "index": 102.65,
+                                                        "quarters": 2
+                                                    }
+                                                ]
+                                            }
                                         }
                                     }
                                 }
@@ -849,7 +864,7 @@
                     {
                         "name": "source",
                         "in": "query",
-                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), government (skład Rady Ministrów z postanowień Prezydenta w M.P.), budget (budżet państwa z Trezora), public_finance (szeregi czasowe MF: budżet państwa, JST, FUS, FER, FP, NFZ, fundusze BGK; dane.gov.pl, zbiór 4315) albo all (wszystkie po kolei)",
+                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), government (skład Rady Ministrów z postanowień Prezydenta w M.P.), budget (budżet państwa z Trezora), public_finance (szeregi czasowe MF: budżet państwa, JST, FUS, FER, FP, NFZ, fundusze BGK; dane.gov.pl, zbiór 4315), inflation (wskaźnik cen towarów i usług konsumpcyjnych z GUS BDL) albo all (wszystkie po kolei)",
                         "required": true,
                         "deprecated": false,
                         "explode": false,
@@ -2080,6 +2095,58 @@
                     }
                 }
             },
+            "Inflation": {
+                "title": "Inflation",
+                "required": [
+                    "fetchedAt",
+                    "sourceUrl",
+                    "years"
+                ],
+                "type": "object",
+                "properties": {
+                    "sourceUrl": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fetchedAt": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "years": {
+                        "title": "ArrayList<InflationYear>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InflationYear"
+                        }
+                    }
+                }
+            },
+            "InflationYear": {
+                "title": "InflationYear",
+                "required": [
+                    "index",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "year": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "index": {
+                        "title": "Double",
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "quarters": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32",
+                        "nullable": true
+                    }
+                }
+            },
             "BudgetHistory": {
                 "title": "BudgetHistory",
                 "required": [
@@ -2093,6 +2160,9 @@
                         "items": {
                             "$ref": "#/components/schemas/BudgetYear"
                         }
+                    },
+                    "inflation": {
+                        "$ref": "#/components/schemas/Inflation"
                     }
                 }
             },
@@ -2283,6 +2353,7 @@
                     "government",
                     "budget",
                     "public_finance",
+                    "inflation",
                     "all"
                 ]
             },

@@ -9,7 +9,7 @@ Kotlin, Ktor, Exposed, Koin. Moduły Gradle ([settings.gradle.kts](settings.grad
 | [`import-core`](import-core/README.md) | `SourceClient` / `JdkSourceClient` (HTTP, `User-Agent`, odstęp między zapytaniami), `RawFetcher` (zapis surowej odpowiedzi), `PdfText`, `ImportLog`. |
 | [`import-sejm`](import-sejm/README.md) | `SejmImport`: procesy legislacyjne z API Sejmu, PDF druku z OSR i podpisami, DOCX z tekstem projektu; `OsrParser`, `SponsorParser`. `MpImport`: posłowie, kluby, komisje, głosowania imienne. |
 | [`import-eli`](import-eli/README.md) | `EliImport`: ustawy, akty zmieniane i akty przywołane z API ELI. |
-| [`import-budget`](import-budget/README.md) | `TrezorImport`: sprawozdania Rb-27 i Rb-28 z Trezor API MF. |
+| [`import-budget`](import-budget/README.md) | `TrezorImport`: sprawozdania Rb-27 i Rb-28 z Trezor API MF. `PublicFinanceSeriesImport`: szeregi czasowe MF (dane.gov.pl). `ConsumerPriceImport`: inflacja (CPI) z GUS BDL. |
 | `api` | Aplikacja Ktor: `Application.kt` (wejście i `module`), `config/`, `plugins/` (serializacja, logi, `StatusPages`, OpenAPI, routing, baza), `di/` (moduł Koin), `routes/` (trasy według obszarów), `models/` (DTO i mapowanie), `services/` (logika tras, `ImportService`, `NightlyImport`). |
 
 Jak uruchomić backend i testy: [README.md w katalogu głównym](../README.md). Standardy: [docs/standards/backend/import.md](../docs/standards/backend/import.md).
@@ -33,6 +33,8 @@ Jak uruchomić backend i testy: [README.md w katalogu głównym](../README.md). 
 | `import-sejm` (`MpImport`) | `api.sejm.gov.pl/sejm/term{N}/MP`, `clubs`, `committees`, `votings/…` | `sejm`: `mp/…`, `clubs/…`, `committees/…`, `votings/…`, `voting-sitting/…`, `voting/…` | `person`, `person_role`, `club`, `club_member`, `committee`, `committee_member`, `voting`, `vote` |
 | `import-eli` | `api.sejm.gov.pl/eli/acts/…` | `eli`: `act/{eli}` | `legal_act`, `amendment`, `citation` |
 | `import-budget` | `trezor-api.mf.gov.pl/api/v1/…` | `trezor`: `dictionary/…`, `rb27/…`, `rb28/…` | `budget_item` (+ widoki `budget_*`) |
+| `import-budget` (`PublicFinanceSeriesImport`) | `api.dane.gov.pl/1.4/datasets/4315/…` | `mf-series`: `dataset/4315/resources`, `series/…` | `public_finance_series` |
+| `import-budget` (`ConsumerPriceImport`) | `bdl.stat.gov.pl/api/v1/…` | `gus-bdl`: `variables/P4635`, `cpi` | `consumer_price_index` |
 
 Kolejność ma znaczenie: wnioskodawców projektów poselskich `import-sejm` dopasowuje do posłów zapisanych przez `MpImport`, a `import-eli` korzysta z procesów (`legislative_process.eli`) i tekstów projektów zapisanych przez `import-sejm`. Wszystkie moduły zapisują błędy rekordów w `import_error`.
 

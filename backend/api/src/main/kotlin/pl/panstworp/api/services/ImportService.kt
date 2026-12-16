@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import org.slf4j.LoggerFactory
 import pl.panstworp.api.models.ImportRun
 import pl.panstworp.api.models.toDto
+import pl.panstworp.importbudget.ConsumerPriceImport
 import pl.panstworp.importbudget.PublicFinanceSeriesImport
 import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.importeli.EliImport
@@ -23,10 +24,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Źródło importu; [MPS]: posłowie, kluby, komisje i głosowania; [GOVERNMENT]: skład Rady Ministrów;
- * [PUBLIC_FINANCE]: szeregi czasowe MF sektora finansów publicznych; [ALL] to wszystkie po kolei w jednym przebiegu.
+ * [PUBLIC_FINANCE]: szeregi czasowe MF sektora finansów publicznych; [INFLATION]: wskaźnik cen konsumpcyjnych (GUS BDL);
+ * [ALL] to wszystkie po kolei w jednym przebiegu.
  */
 enum class ImportSource {
-    SEJM, MPS, ELI, GOVERNMENT, BUDGET, PUBLIC_FINANCE, ALL;
+    SEJM, MPS, ELI, GOVERNMENT, BUDGET, PUBLIC_FINANCE, INFLATION, ALL;
 
     val key get() = name.lowercase()
 }
@@ -42,7 +44,7 @@ enum class ImportMode {
  * Uruchamia import w tle aplikacji; jednocześnie działa co najwyżej jeden import (Sejm i ELI zapisują te same procesy).
  * Sejm: procesy ze zmienionym `changeDate`, PDF-y druków i teksty projektów; posłowie: posłowie, kluby, komisje i nowe głosowania; ELI: akty, których jeszcze nie ma;
  * rząd: nowe postanowienia Prezydenta o składzie Rady Ministrów (M.P.);
- * budżet: kolejne nieopublikowane miesiące Trezora (za zamknięty rok tylko grudzień); sektor: nowy plik szeregów MF (dane.gov.pl 4315). `rederive` przelicza dane domenowe z surowych kopii bez zapytań do źródeł.
+ * budżet: kolejne nieopublikowane miesiące Trezora (za zamknięty rok tylko grudzień); sektor: nowy plik szeregów MF (dane.gov.pl 4315); inflacja: CPI z GUS BDL. `rederive` przelicza dane domenowe z surowych kopii bez zapytań do źródeł.
  */
 class ImportService(
     private val runs: ImportRunRepository,
@@ -52,6 +54,7 @@ class ImportService(
     private val government: GovernmentImport,
     private val trezor: TrezorImport,
     private val publicFinance: PublicFinanceSeriesImport,
+    private val consumerPrices: ConsumerPriceImport,
     private val scope: CoroutineScope,
     private val clock: Clock,
 ) {
@@ -84,7 +87,7 @@ class ImportService(
                     // błąd jednego źródła nie zatrzymuje pozostałych
                     // posłowie przed procesami: wnioskodawców projektów poselskich dopasowujemy do posłów kadencji
                     // sektor po budżecie: samokontrola udziałów JST porównuje szeregi z Rb-27
-                    listOf(ImportSource.MPS, ImportSource.SEJM, ImportSource.ELI, ImportSource.GOVERNMENT, ImportSource.BUDGET, ImportSource.PUBLIC_FINANCE).sumOf { step ->
+                    listOf(ImportSource.MPS, ImportSource.SEJM, ImportSource.ELI, ImportSource.GOVERNMENT, ImportSource.BUDGET, ImportSource.PUBLIC_FINANCE, ImportSource.INFLATION).sumOf { step ->
                         withContext(MDCContext(mdc + ("source" to step.key))) {
                             try {
                                 run(step, runId, term, year, rederive)
@@ -162,6 +165,10 @@ class ImportService(
             if (!rederive) stage("pobieranie") { publicFinance.fetch(runId) }
             // zawsze: plik ma ok. 135 kB, a samokontrola ma widzieć świeże Rb-27
             stage("wyprowadzanie") { publicFinance.derive(runId) }
+        }
+        ImportSource.INFLATION -> {
+            if (!rederive) stage("pobieranie") { consumerPrices.fetch(runId) }
+            stage("wyprowadzanie") { consumerPrices.derive(runId) }
         }
         ImportSource.ALL -> error("ALL to nie pojedyncze źródło")
     }

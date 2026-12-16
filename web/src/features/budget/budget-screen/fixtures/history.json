@@ -94,5 +94,64 @@
         }
       ]
     }
-  ]
+  ],
+  "inflation": {
+    "sourceUrl": "https://bdl.stat.gov.pl/api/v1/data/by-unit/000000000000?var-id=217230&var-id=1753092&var-id=1753110&format=json",
+    "fetchedAt": "2026-12-16T03:10:00Z",
+    "years": [
+      {
+        "year": 2014,
+        "index": 100.0
+      },
+      {
+        "year": 2015,
+        "index": 99.1
+      },
+      {
+        "year": 2016,
+        "index": 99.4
+      },
+      {
+        "year": 2017,
+        "index": 102.0
+      },
+      {
+        "year": 2018,
+        "index": 101.6
+      },
+      {
+        "year": 2019,
+        "index": 102.3
+      },
+      {
+        "year": 2020,
+        "index": 103.4
+      },
+      {
+        "year": 2021,
+        "index": 105.1
+      },
+      {
+        "year": 2022,
+        "index": 114.4
+      },
+      {
+        "year": 2023,
+        "index": 111.4
+      },
+      {
+        "year": 2024,
+        "index": 103.6
+      },
+      {
+        "year": 2025,
+        "index": 103.6
+      },
+      {
+        "year": 2026,
+        "index": 102.65,
+        "quarters": 2
+      }
+    ]
+  }
 }

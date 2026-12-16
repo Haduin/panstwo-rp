@@ -2,6 +2,7 @@ import { createRootRoute, createRoute } from '@tanstack/react-router';
 import { BudgetScreen } from '../features/budget/budget-screen/budget-screen';
 import { HealthPage } from '../features/health/health-page/health-page';
 import { GovernmentScreen } from '../features/government/government-screen/government-screen';
+import { parseGovernmentSearch } from '../features/government/government-screen/government-screen.utils';
 import { DetailScreen } from '../features/laws/detail-screen/detail-screen';
 import { SourcesPage } from '../features/sources/sources-page/sources-page';
 import { ListScreen } from '../features/laws/list-screen/list-screen';
@@ -39,7 +40,12 @@ const votingRoute = createRoute({
   validateSearch: parseVotingSearch,
 });
 const budgetRoute = createRoute({ getParentRoute: () => rootRoute, path: '/budzet', component: () => <BudgetScreen year={POC_YEAR} /> });
-const governmentRoute = createRoute({ getParentRoute: () => rootRoute, path: '/rzad', component: GovernmentScreen });
+const governmentRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/rzad',
+  component: GovernmentScreen,
+  validateSearch: parseGovernmentSearch,
+});
 const sourcesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/zrodla', component: SourcesPage });
 const healthRoute = createRoute({ getParentRoute: () => rootRoute, path: '/stan', component: HealthPage });
 

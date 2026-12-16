@@ -21,8 +21,16 @@ data class CabinetDecision(val eli: String, val effectiveOn: LocalDate, val chan
 /**
  * Urząd osoby w Radzie Ministrów. [endedOn]: dzień odwołania, w którym osoba już urzędu nie sprawuje (tego dnia sprawuje go następca).
  * [startedOn] null: powołanie sprzed zakresu danych, znamy tylko odwołanie. [source]: ELI postanowienia, które rolę otwiera (albo zamyka, gdy nie znamy powołania).
+ * [endSource]: ELI postanowienia, które rolę zamyka (odwołanie albo powołanie nowego Prezesa Rady Ministrów).
  */
-data class MinisterRole(val person: PersonName, val office: String, val startedOn: LocalDate?, val endedOn: LocalDate?, val source: String) {
+data class MinisterRole(
+    val person: PersonName,
+    val office: String,
+    val startedOn: LocalDate?,
+    val endedOn: LocalDate?,
+    val source: String,
+    val endSource: String? = null,
+) {
     fun heldOn(day: LocalDate) = (startedOn == null || startedOn <= day) && (endedOn == null || day < endedOn)
 }
 
@@ -34,25 +42,25 @@ data class MinisterRole(val person: PersonName, val office: String, val startedO
 fun ministerRoles(decisions: List<CabinetDecision>): List<MinisterRole> {
     val open = mutableListOf<MinisterRole>()
     val closed = mutableListOf<MinisterRole>()
-    fun close(role: MinisterRole, on: LocalDate) {
+    fun close(role: MinisterRole, by: CabinetDecision) {
         open.remove(role)
-        closed += role.copy(endedOn = on)
+        closed += role.copy(endedOn = by.effectiveOn, endSource = by.eli)
     }
     val ordered = decisions.sortedWith(compareBy({ it.effectiveOn }, { it.eli.substringBeforeLast('/') }, { it.eli.substringAfterLast('/').toInt() }))
     for (decision in ordered) {
         for (change in decision.changes) {
             val held = open.filter { it.person.firstLastName == change.person.firstLastName }
             if (change.appoint) {
-                if (PRIME_MINISTER in change.offices) open.toList().forEach { close(it, decision.effectiveOn) }
+                if (PRIME_MINISTER in change.offices) open.toList().forEach { close(it, decision) }
                 for (office in change.offices) {
                     // powołanie na urząd już sprawowany (np. wymieniony obok nowego) nie zmienia daty objęcia
                     if (held.none { it.office == office && it in open }) open += MinisterRole(change.person, office, decision.effectiveOn, null, decision.eli)
                 }
             } else {
                 val ending = if (change.leavesCabinet) held else held.filter { it.office in change.offices }
-                ending.forEach { close(it, decision.effectiveOn) }
+                ending.forEach { close(it, decision) }
                 (change.offices - ending.map { it.office }.toSet()).forEach {
-                    closed += MinisterRole(change.person, it, null, decision.effectiveOn, decision.eli)
+                    closed += MinisterRole(change.person, it, null, decision.effectiveOn, decision.eli, decision.eli)
                 }
             }
         }

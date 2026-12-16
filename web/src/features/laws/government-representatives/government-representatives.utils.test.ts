@@ -1,13 +1,9 @@
 import { expect, test } from 'vitest';
-import { representativesText, sourceLinks } from './government-representatives.utils';
+import { representativesVerb, sourceLinks } from './government-representatives.utils';
 
-test('two offices take the plural verb, and an office without a known person stays without a name', () => {
-  expect(
-    representativesText([
-      { office: 'Minister Sprawiedliwości', person: 'Waldemar Żurek', appointedBy: 'MP/2025/690' },
-      { office: 'Pełnomocnik Rządu do spraw Strategicznej Infrastruktury Energetycznej' },
-    ]),
-  ).toBe('Stanowisko Rządu przedstawiają Minister Sprawiedliwości (Waldemar Żurek) oraz Pełnomocnik Rządu do spraw Strategicznej Infrastruktury Energetycznej');
+test('two offices take the plural verb', () => {
+  expect(representativesVerb([{ office: 'Minister Sprawiedliwości' }])).toBe('przedstawia');
+  expect(representativesVerb([{ office: 'Minister Sprawiedliwości' }, { office: 'Minister Zdrowia' }])).toBe('przedstawiają');
 });
 
 test('source links name each appointing decision once', () => {

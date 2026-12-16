@@ -1,4 +1,4 @@
-import type { BudgetTransfers, BudgetYear, StateBudget } from '../../../api/generated';
+import type { BudgetTransfers, BudgetYear, PublicFinanceEntity, StateBudget } from '../../../api/generated';
 
 export interface BudgetReportProps {
   budget: StateBudget;
@@ -8,4 +8,7 @@ export interface BudgetReportProps {
   /** lata od najstarszego; brak, póki się wczytują */
   history?: BudgetYear[];
   historyFailed: boolean;
+  /** arkusz JST szeregów MF; brak, póki się wczytuje albo gdy go nie zaimportowano */
+  localGovernment?: PublicFinanceEntity;
+  localGovernmentFailed: boolean;
 }

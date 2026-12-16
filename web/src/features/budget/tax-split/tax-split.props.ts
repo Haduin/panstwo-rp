@@ -8,4 +8,6 @@ export interface TaxSplitProps {
   until: string;
   /** `SourceInfo` zbioru dochodów */
   source: ReactNode;
+  /** sekcja „Samorządy w latach” jest na stronie, więc tekst może do niej linkować */
+  hasLocalGovernment: boolean;
 }

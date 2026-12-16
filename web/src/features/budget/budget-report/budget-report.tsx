@@ -9,6 +9,8 @@ import { millions, MONTHS, MONTHS_GENITIVE, netSources, plan } from '../budget.u
 import { DataTable } from '../data-table/data-table';
 import { DivisionHistory } from '../division-history/division-history';
 import { HistoryChart } from '../history-chart/history-chart';
+import { LocalGovernment } from '../local-government/local-government';
+import { localGovernmentYears } from '../local-government/local-government.utils';
 import { MonthlyChart } from '../monthly-chart/monthly-chart';
 import { TaxSplit } from '../tax-split/tax-split';
 import { TaxSplitHistory } from '../tax-split-history/tax-split-history';
@@ -16,7 +18,15 @@ import { foldTail, sortSources, TOP_DIVISIONS } from './budget-report.utils';
 import type { BudgetReportProps } from './budget-report.props';
 import './budget-report.css';
 
-export function BudgetReport({ budget, transfers, transfersFailed, history, historyFailed }: BudgetReportProps) {
+export function BudgetReport({
+  budget,
+  transfers,
+  transfersFailed,
+  history,
+  historyFailed,
+  localGovernment,
+  localGovernmentFailed,
+}: BudgetReportProps) {
   const untilMonth = `dane do końca ${MONTHS_GENITIVE[budget.latestMonth - 1]}`;
   const until = `${untilMonth} ${budget.year}`;
   const { revenue, expenditure, deficit } = budget.summary;
@@ -27,6 +37,9 @@ export function BudgetReport({ budget, transfers, transfersFailed, history, hist
   });
   const rb27 = report('RB27', month);
   const rb28 = report('RB28', month);
+  // czekamy na historię: zakres lat ma być ten sam co w „Budżecie państwa w latach”, bez przeskoku po jej wczytaniu
+  const localYears = localGovernment && (history || historyFailed) ? localGovernmentYears(localGovernment, history?.[0]?.year) : [];
+  const hasLocalGovernment = localYears.length > 1;
 
   return (
     <div className="budget">
@@ -76,7 +89,12 @@ export function BudgetReport({ budget, transfers, transfersFailed, history, hist
           withCode={false}
           source={<SourceInfo dataset="revenue" links={[rb27]} />}
         />
-        <TaxSplit lines={budget.revenueBySource} until={untilMonth} source={<SourceInfo dataset="revenue" links={[rb27]} />} />
+        <TaxSplit
+          lines={budget.revenueBySource}
+          until={untilMonth}
+          source={<SourceInfo dataset="revenue" links={[rb27]} />}
+          hasLocalGovernment={hasLocalGovernment}
+        />
         <Breakdown
           id="budget-expenditure"
           title="Wydatki według działów"
@@ -110,13 +128,19 @@ export function BudgetReport({ budget, transfers, transfersFailed, history, hist
       {history && history.length > 1 && (
         <>
           <HistoryChart years={history} />
-          <TaxSplitHistory years={history} />
+          <TaxSplitHistory years={history} hasLocalGovernment={hasLocalGovernment} />
           <DivisionHistory years={history} />
         </>
       )}
       {historyFailed && (
         <ErrorPanel title="Nie udało się pobrać budżetu z poprzednich lat" headingLevel={2}>
           Dane za bieżący rok są aktualne. Spróbuj odświeżyć stronę za chwilę.
+        </ErrorPanel>
+      )}
+      {localGovernment && hasLocalGovernment && <LocalGovernment entity={localGovernment} years={localYears} />}
+      {localGovernmentFailed && (
+        <ErrorPanel title="Nie udało się pobrać finansów samorządów" headingLevel={2}>
+          Dane budżetu państwa są aktualne. Spróbuj odświeżyć stronę za chwilę.
         </ErrorPanel>
       )}
     </div>

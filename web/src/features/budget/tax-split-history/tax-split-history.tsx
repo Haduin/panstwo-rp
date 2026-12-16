@@ -1,9 +1,11 @@
+import { Link } from '@astryxdesign/core/Link';
 import { Text } from '@astryxdesign/core/Text';
 import { trezorUrl } from '../../../shared/data-sources';
 import { Section } from '../../../shared/section/section';
 import { SourceInfo } from '../../../shared/source-info/source-info';
 import { Table } from '../../../shared/table/table';
 import { yearRange } from '../history-chart/history-chart.utils';
+import { LOCAL_GOVERNMENT_ID } from '../local-government/local-government.utils';
 import type { TaxSplitHistoryProps } from './tax-split-history.props';
 import { SHARED_TAXES, splitRow } from './tax-split-history.utils';
 
@@ -11,7 +13,7 @@ import { SHARED_TAXES, splitRow } from './tax-split-history.utils';
 const COLUMN = { type: 'pixel', value: 112 } as const;
 
 /** PIT i CIT rok po roku: wpływy, udziały samorządów i reszta w budżecie państwa. */
-export function TaxSplitHistory({ years }: TaxSplitHistoryProps) {
+export function TaxSplitHistory({ years, hasLocalGovernment }: TaxSplitHistoryProps) {
   const range = yearRange(years);
   const last = years[years.length - 1];
 
@@ -21,6 +23,12 @@ export function TaxSplitHistory({ years }: TaxSplitHistoryProps) {
         mld zł. Przy każdym podatku trzy kwoty: wszystkie wpływy, część przekazana samorządom (gminom, powiatom,
         województwom) i to, co zostaje w budżecie państwa. W roku w toku ta reszta może być ujemna, bo zwroty z rozliczeń
         rocznych obniżają wpływy, a udziały płyną co miesiąc. Kwoty nie uwzględniają inflacji.
+        {hasLocalGovernment && (
+          <>
+            {' '}Ile samorządy mają razem ze wszystkich źródeł, pokazuje sekcja{' '}
+            <Link href={`#${LOCAL_GOVERNMENT_ID}`}>„Samorządy w latach”</Link>.
+          </>
+        )}
       </Text>
       <Table
         label={`PIT i CIT w latach ${range}: wpływy, udziały samorządów i budżet państwa, mld zł`}

@@ -1,0 +1,157 @@
+{
+  "years": [
+    {
+      "year": 2015,
+      "month": 12,
+      "totals": {
+        "month": 12,
+        "revenue": {
+          "planAfterChanges": 286700000000.0,
+          "executed": 289136706217.55
+        },
+        "expenditure": {
+          "planAfterChanges": 336680000000.0,
+          "executed": 331743437240.16
+        },
+        "deficit": {
+          "planAfterChanges": -49980000000.0,
+          "executed": -42606731022.61
+        }
+      },
+      "revenueBySource": [
+        {
+          "code": "vat",
+          "name": "Podatek od towarów i usług (VAT)",
+          "amounts": {
+            "planAfterChanges": 121301000000.0,
+            "executed": 123120798097.84
+          }
+        }
+      ],
+      "expenditureByDivision": [
+        {
+          "code": "753",
+          "name": "Obowiązkowe ubezpieczenia społeczne",
+          "amounts": {
+            "planAfterChanges": 82145916191.0,
+            "executed": 82050409261.72
+          }
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "month": 9,
+      "totals": {
+        "month": 9,
+        "revenue": {
+          "planAfterChanges": 647200000000.0,
+          "executed": 438818836230.0
+        },
+        "expenditure": {
+          "planAfterChanges": 918940000000.0,
+          "executed": 611027555790.0
+        },
+        "deficit": {
+          "planAfterChanges": -271740000000.0,
+          "executed": -172208719560.0
+        }
+      },
+      "revenueBySource": [
+        {
+          "code": "vat",
+          "name": "Podatek od towarów i usług (VAT)",
+          "amounts": {
+            "planAfterChanges": 341500000000.0,
+            "executed": 244086456720.0
+          }
+        },
+        {
+          "code": "pit",
+          "name": "Podatek dochodowy od osób fizycznych (PIT)",
+          "amounts": {
+            "planAfterChanges": 32036796000.0,
+            "executed": 156814096870.04
+          }
+        },
+        {
+          "code": "pit_jst_share",
+          "name": "Udziały samorządów w PIT",
+          "amounts": {
+            "planAfterChanges": 0.0,
+            "executed": -163945204167.0
+          }
+        }
+      ],
+      "expenditureByDivision": [
+        {
+          "code": "753",
+          "name": "Obowiązkowe ubezpieczenia społeczne",
+          "amounts": {
+            "planAfterChanges": 190971660176.0,
+            "executed": 131873452937.41
+          }
+        }
+      ]
+    }
+  ],
+  "inflation": {
+    "sourceUrl": "https://bdl.stat.gov.pl/api/v1/data/by-unit/000000000000?var-id=217230&var-id=1753092&var-id=1753110&format=json",
+    "fetchedAt": "2026-12-16T03:10:00Z",
+    "years": [
+      {
+        "year": 2014,
+        "index": 100.0
+      },
+      {
+        "year": 2015,
+        "index": 99.1
+      },
+      {
+        "year": 2016,
+        "index": 99.4
+      },
+      {
+        "year": 2017,
+        "index": 102.0
+      },
+      {
+        "year": 2018,
+        "index": 101.6
+      },
+      {
+        "year": 2019,
+        "index": 102.3
+      },
+      {
+        "year": 2020,
+        "index": 103.4
+      },
+      {
+        "year": 2021,
+        "index": 105.1
+      },
+      {
+        "year": 2022,
+        "index": 114.4
+      },
+      {
+        "year": 2023,
+        "index": 111.4
+      },
+      {
+        "year": 2024,
+        "index": 103.6
+      },
+      {
+        "year": 2025,
+        "index": 103.6
+      },
+      {
+        "year": 2026,
+        "index": 102.65,
+        "quarters": 2
+      }
+    ]
+  }
+}

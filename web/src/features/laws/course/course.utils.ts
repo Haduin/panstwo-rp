@@ -1,4 +1,4 @@
-import type { ProcessDetail, VotingDto } from '../../../api/generated';
+import type { ProcessDetail, StageDto, VotingDto } from '../../../api/generated';
 
 export type CourseStep = {
   date?: string | null;
@@ -15,6 +15,9 @@ const capitalize = (s?: string | null) => (s ? s[0].toUpperCase() + s.slice(1) :
 const institution = (type?: string | null) =>
   /Senate/.test(type ?? '') ? 'Senat' : /President|Veto/.test(type ?? '') ? 'Prezydent' : 'Sejm';
 
+const reportNote = (report: StageDto) =>
+  `${report.name}: druk ${report.printNumber}` + (report.rapporteur ? `, sprawozdawca: ${report.rapporteur.name}` : '');
+
 export const votingText = (v: VotingDto) => `za ${v.yes} · przeciw ${v.no} · wstrzymało się ${v.abstain}`;
 
 /** Etapy z datą w kolejności z API Sejmu, po ogłoszeniu także Dziennik Ustaw; obecny etap to ostatni, który już nastąpił. */
@@ -26,7 +29,7 @@ export function courseSteps(detail: ProcessDetail): CourseStep[] {
       date: stage.date,
       name: stage.name,
       group: institution(stage.type),
-      note: capitalize(stage.decision) ?? (report ? `${report.name}: druk ${report.printNumber}` : undefined),
+      note: capitalize(stage.decision) ?? (report ? reportNote(report) : undefined),
       voting: stage.children.find((c) => c.voting)?.voting,
       // Sejm odsyła projekt do komisji po II czytaniu („skierowano ponownie do komisji…”)
       returned: /ponownie/.test(dated[i - 1]?.decision ?? ''),

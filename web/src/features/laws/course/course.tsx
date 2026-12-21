@@ -1,6 +1,6 @@
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden';
 import { formatDate } from '../laws.utils';
-import { VoteBar } from '../vote-bar/vote-bar';
+import { VoteBar } from '../../../shared/vote-bar/vote-bar';
 import { votingText } from './course.utils';
 import type { CourseProps } from './course.props';
 import './course.css';

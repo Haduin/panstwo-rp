@@ -1,0 +1,123 @@
+{
+ "count": 2,
+ "offset": 0,
+ "totalCount": 3,
+ "searchQuery": {
+  "comparator": {
+   "column": "publisher",
+   "dir": "asc"
+  },
+  "dateEffectType": "NONE",
+  "dateType": "NONE",
+  "exile": false,
+  "keyword": [],
+  "position": -1,
+  "pubDateType": "NONE",
+  "publisher": "MP",
+  "publisherName": "Monitor Polski",
+  "statusInForce": false,
+  "title": "postanowienie prezydenta",
+  "type": [],
+  "volume": -1,
+  "year": 2025
+ },
+ "items": [
+  {
+   "address": "WMP20250000690",
+   "announcementDate": "2025-07-24",
+   "changeDate": "2025-07-25T11:23:33",
+   "displayAddress": "M.P. 2025 poz. 690",
+   "pos": 690,
+   "promulgation": "2025-07-24",
+   "publisher": "MP",
+   "status": "akt indywidualny",
+   "textHTML": false,
+   "textPDF": true,
+   "title": "Postanowienie Prezydenta Rzeczypospolitej Polskiej z dnia 24 lipca 2025 r. nr 1131.28.2025 o zmianie w składzie Rady Ministrów",
+   "type": "Postanowienie",
+   "volume": 0,
+   "year": 2025,
+   "authorizedBody": [],
+   "directives": [],
+   "entryIntoForce": "2025-07-24",
+   "inForce": "IN_FORCE",
+   "keywords": [
+    "ministrowie"
+   ],
+   "keywordsNames": [
+    "Rada Ministrów"
+   ],
+   "obligated": [],
+   "previousTitle": [],
+   "prints": [],
+   "references": {
+    "Podstawa prawna": [
+     {
+      "id": "DU/1997/483"
+     }
+    ],
+    "Podstawa prawna z art.": [
+     {
+      "id": "DU/1997/483",
+      "art": "art. 161"
+     }
+    ]
+   },
+   "releasedBy": [
+    "PREZYDENT RZECZYPOSPOLITEJ POLSKIEJ"
+   ],
+   "texts": [
+    {
+     "fileName": "M20250690.pdf",
+     "type": "O"
+    },
+    {
+     "fileName": "M20250690.pdf",
+     "type": "I"
+    }
+   ],
+   "ELI": "MP/2025/690"
+  },
+  {
+   "address": "WMP20250001316",
+   "announcementDate": "2025-08-01",
+   "changeDate": "2026-01-02T11:22:03",
+   "displayAddress": "M.P. 2025 poz. 1316",
+   "pos": 1316,
+   "promulgation": "2025-12-31",
+   "publisher": "MP",
+   "status": "akt indywidualny",
+   "textHTML": false,
+   "textPDF": true,
+   "title": "Postanowienie Prezydenta Rzeczypospolitej Polskiej z dnia 1 sierpnia 2025 r. nr rej. 564/2025 o nadaniu orderu",
+   "type": "Postanowienie",
+   "volume": 0,
+   "year": 2025,
+   "authorizedBody": [],
+   "directives": [],
+   "inForce": "IN_FORCE",
+   "keywords": [
+    "ordery, odznaczenia i odznaki"
+   ],
+   "keywordsNames": [],
+   "obligated": [],
+   "previousTitle": [],
+   "prints": [],
+   "references": {},
+   "releasedBy": [
+    "PREZYDENT RZECZYPOSPOLITEJ POLSKIEJ"
+   ],
+   "texts": [
+    {
+     "fileName": "M20251316.pdf",
+     "type": "O"
+    },
+    {
+     "fileName": "M20251316.pdf",
+     "type": "I"
+    }
+   ],
+   "ELI": "MP/2025/1316"
+  }
+ ]
+}

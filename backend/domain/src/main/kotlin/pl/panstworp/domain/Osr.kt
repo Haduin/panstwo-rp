@@ -4,7 +4,7 @@ import java.math.BigDecimal
 
 enum class OsrSection { INCOME, EXPENDITURE, BALANCE }
 
-/** Wiersz tabeli OSR w mln zł: kwoty dla kolejnych lat i kolumna „Łącznie”; [label] jak w druku (np. „budżet państwa (CIT)”). */
+/** Wiersz tabeli OSR w mln zł: kwoty dla kolejnych lat i kolumna „Łącznie” (suma lat, gdy druk jej nie podaje); [label] jak w druku (np. „budżet państwa (CIT)”). */
 data class OsrRow(val section: OsrSection, val label: String, val amounts: List<BigDecimal>, val total: BigDecimal)
 
 /**

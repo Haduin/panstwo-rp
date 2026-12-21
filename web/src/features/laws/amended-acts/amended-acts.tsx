@@ -2,7 +2,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { ActLink } from '../act-link/act-link';
 import { formatDate } from '../laws.utils';
 import { isEmpty } from '../../../shared/type-guards/type-guards';
-import { count } from './amended-acts.utils';
+import { count } from '../../../shared/count';
 import type { AmendedActsProps } from './amended-acts.props';
 import './amended-acts.css';
 

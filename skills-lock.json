@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "kotlin-exposed-patterns": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "66d33eb629289205af256c5fc972b96932476fcd0f326072324df17547f8289d",
+      "skillPath": "skills/kotlin-exposed-patterns/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "kotlin-ktor-patterns": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "b3c53370cc759c0818af9e51e6f16ed0735ded79138777a379aaf1cdcc759f7f",
+      "skillPath": "skills/kotlin-ktor-patterns/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "kotlin-patterns": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "440a4d922cbffb97e99f9de1668acf5b50ab4bc838a1c951c562bf08acd43235",
+      "skillPath": "skills/kotlin-patterns/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "kotlin-testing": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "c894346ba381187c2ad004ff0acd621c19f58bfb4afbddd299f674a601f29b02",
+      "skillPath": "skills/kotlin-testing/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -70,7 +70,8 @@ Repo: GitHub, `Haduin/panstwo-rp`.
 - Język interfejsu i treści: polski. Kod i nazwy w kodzie: angielski.
 - Klucze API modeli tylko w zmiennych środowiskowych (`.env`, poza repozytorium).
 - Najpierw warstwa danych (pobieranie i przechowywanie), potem analiza AI, na końcu interfejs.
-- Każde zgłoszenie implementacyjne (od 2026-12-06 issue na GitHubie) robimy na osobnym feature branchu nazwanym od numeru issue: `#15` → `feature/15-<slug>`, odgałęzionym od `main` (albo od gałęzi blokującego zgłoszenia, gdy jej PR nie jest scalony: stos PR-ów). PR zawiera `Closes #<nr>`. Starsze zgłoszenia z `.scratch/` miały gałęzie `feature/NN-<slug>` od nazwy pliku. Nie commitujemy prac do `main` bezpośrednio. Każde zgłoszenie trafia do `main` przez pull request na GitHubie (`Haduin/panstwo-rp`, `gh pr create`). Po merge'u: `git switch main && git pull`, potem usuwamy lokalny branch zgłoszenia (`git branch -d feature/NN-<slug>`).
+- Każde zgłoszenie implementacyjne (od 2026-12-06 issue na GitHubie) robimy na osobnym feature branchu nazwanym od numeru issue: `#15` → `feature/15-<slug>`, odgałęzionym od `main` (albo od gałęzi blokującego zgłoszenia, gdy jej PR nie jest scalony: stos PR-ów). PR zawiera `Closes #<nr>`. Starsze zgłoszenia z `.scratch/` miały gałęzie `feature/NN-<slug>` od nazwy pliku. Nie commitujemy prac do `main` bezpośrednio. Każde zgłoszenie trafia do `main` przez pull request na GitHubie (`Haduin/panstwo-rp`, `gh pr create`), scalany merge commitem (squash wyłączony, bo psuje stosy PR-ów; historia zgłoszeń: `git log --first-parent main`). Po merge'u: `git switch main && git pull`, potem usuwamy lokalny branch zgłoszenia (`git branch -d feature/NN-<slug>`).
+- Dokumentacja systemu dla człowieka w `docs/system/`: każde zgłoszenie implementacyjne w swoim PR dodaje notkę w `docs/system/zmiany/` i poprawia stronę obszaru, pisane prostym językiem (skill `humanizer`). Reguła: `docs/standards/global.md`. Bez wymuszenia w CI.
 
 ## Front: projekt i jakość
 
@@ -106,18 +107,14 @@ Szczegóły w `docs/koncepcja-prawo-jak-git.md`. W skrócie:
 ## TODO
 
 ### Parser OSR (skutki ustaw dla budżetu)
-- [ ] Pobierać z API Sejmu rządowe projekty ustaw (`/sejm/term{N}/prints`, tytuł zaczyna się od „Rządowy projekt ustawy”); kadencja jako parametr.
-- [ ] Ściągać PDF druku (`/prints/{nr}/{nr}.pdf`) i zamieniać na tekst przez `pdftotext -layout`.
-- [ ] Znajdować sekcję „OCENA SKUTKÓW REGULACJI”, pkt 6 „Wpływ na sektor finansów publicznych”, i parsować tabelę: lata (0–10, nagłówek z rokiem), wiersze dochody/wydatki/saldo × budżet państwa/JST/pozostałe jednostki (np. NFZ), kwoty w mln zł, kolumna „Łącznie”.
-- [ ] Zapisywać też tekst „Źródła finansowania” i „Dodatkowe informacje… założenia”, bo to kontekst dla analizy AI.
-- [ ] Obsłużyć przypadki brzegowe: puste wiersze (brak skutków), OSR bez tabeli („projekt nie wpływa na…”), tabela łamana na dwie strony, starsze formaty OSR.
-- [ ] Samokontrola: dla każdego wiersza suma lat = „Łącznie”; saldo = dochody − wydatki.
-- [ ] Przetestować na kilku drukach (punkt startowy: nr 3136, akcyza na alkohol, sprawdzony ręcznie) i na projektach z poprzednich kadencji.
+Działa w `import-sejm` (`OsrParser`, opis w README modułu): PDF druku rządowego, `pdftotext -layout`, tabela pkt 6 czytana po położeniu kolumn (tys. zł → mln zł, wiersze łamane, pusta „Łącznie” = suma lat), tekst pkt 6 jako kontekst, samokontrola sum i salda jako ostrzeżenia importu. Zostało:
+- [ ] Tabele, w których `pdftotext` rozbija komórkę na kilka linii albo przesuwa kolumny (na próbce 45 druków z 2026-12-16 poprawne 19): dziś trafiają na stronę z ostrzeżeniem; rozważyć stan „tabela nieczytelna” zamiast złych kwot.
+- [ ] Przetestować na projektach z poprzednich kadencji (starsze formaty OSR).
 - [ ] Powiązać druk z ustawą uchwaloną (proces legislacyjny / ELI), bo OSR dotyczy projektu, a wersja uchwalona może się różnić (poprawki Sejmu i Senatu).
 - [ ] Porównanie „prognoza OSR a wykonanie”: zestawić prognozę z wykonaniem dochodów/wydatków z MF (zbiór 163) dla właściwego podatku lub działu w kolejnych latach.
 
 ### Dane budżetowe
-- [ ] Dochody samorządów (udziały w PIT/CIT): źródło wskazane w researchu (dane.gov.pl, zbiory 3313 i 1878, oraz 872 dla Rb-27S/Rb-28S), do weryfikacji. Bez nich skutki ustaw podatkowych dla budżetu państwa są niepełne (np. PIT 2025).
+- [ ] Dochody samorządów (udziały w PIT/CIT), ustalone 2026-12-11. Sumy krajowe są już w Rb-27 (rozdziały 75621/75622/75623/75640/75634, kwoty ujemne): PIT i CIT brutto i udziały w #64; sektor JST razem ze zbioru 4315 w #29, sekcja „Samorządy” w #79. Dane per JST (3313/1878, Rb-27S z 872, GUS BDL, klucz TERYT) w #80. Fakty: research §3.5 i §3.8.
 - [ ] Miesięczne szacunki wykonania z gov.pl (PDF) do bieżącego śledzenia roku.
 - [ ] Podział projektu budżetu na działy (tylko PDF z załącznikami do druku).
 

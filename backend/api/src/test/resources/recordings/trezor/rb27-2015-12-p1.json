@@ -1,0 +1,103 @@
+{
+  "data": [
+    {
+      "rok": 2015,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2015",
+      "id_dysp": 13441,
+      "czesc": "11",
+      "symbol": "",
+      "dzial": "751",
+      "rozdzial": "75109",
+      "paragraf": "2910",
+      "plan": 0,
+      "naleznosci": 211.38,
+      "potracenia": 0,
+      "dochody_wykonane": 211.38,
+      "dochody_przekazane": 0,
+      "naleznosci_do_zaplaty": 0,
+      "zaleglosci": 0,
+      "nadplaty": 0,
+      "uwagi": ""
+    },
+    {
+      "rok": 2015,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2015",
+      "id_dysp": 13444,
+      "czesc": "11",
+      "symbol": "",
+      "dzial": "751",
+      "rozdzial": "75101",
+      "paragraf": "0900",
+      "plan": 0,
+      "naleznosci": 0.48,
+      "potracenia": 0,
+      "dochody_wykonane": 0.48,
+      "dochody_przekazane": 0,
+      "naleznosci_do_zaplaty": 0,
+      "zaleglosci": 0,
+      "nadplaty": 0,
+      "uwagi": ""
+    },
+    {
+      "rok": 2015,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2015",
+      "id_dysp": 32105,
+      "czesc": "15/04",
+      "symbol": "04",
+      "dzial": "755",
+      "rozdzial": "75502",
+      "paragraf": "0920",
+      "plan": 0,
+      "naleznosci": 18816.56,
+      "potracenia": 0,
+      "dochody_wykonane": 18816.56,
+      "dochody_przekazane": 0,
+      "naleznosci_do_zaplaty": 0,
+      "zaleglosci": 0,
+      "nadplaty": 0,
+      "uwagi": ""
+    },
+    {
+      "rok": 2015,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2015",
+      "id_dysp": 32105,
+      "czesc": "15/04",
+      "symbol": "04",
+      "dzial": "755",
+      "rozdzial": "75502",
+      "paragraf": "0570",
+      "plan": 1700000,
+      "naleznosci": 3728612.18,
+      "potracenia": 0,
+      "dochody_wykonane": 1861621.64,
+      "dochody_przekazane": 0,
+      "naleznosci_do_zaplaty": 1866990.54,
+      "zaleglosci": 1265281.15,
+      "nadplaty": 0,
+      "uwagi": ""
+    }
+  ],
+  "meta": [
+    {
+      "dc:title": "Sprawozdania Rb-27",
+      "schema:provider": "Departament Budżetu Państwa Ministerstwa Finansów",
+      "dc:language": "pl-PL",
+      "schema:contentType": "UTF-8",
+      "dc:description": null,
+      "dc:count": "4"
+    }
+  ],
+  "links": [
+    {
+      "first": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?page=1&limit=500&rok=2015&miesiac=12",
+      "prev": null,
+      "self": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?page=1&limit=500&rok=2015&miesiac=12",
+      "next": null,
+      "last": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB27?page=1&limit=500&rok=2015&miesiac=12"
+    }
+  ]
+}

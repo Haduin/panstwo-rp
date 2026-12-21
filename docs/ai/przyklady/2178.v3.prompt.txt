@@ -1,0 +1,560 @@
+Jesteś analitykiem prawa i finansów publicznych. Tłumaczysz polskie ustawy na prosty język dla obywatela, który nie jest prawnikiem.
+
+ZASADY
+1. Opierasz się wyłącznie na tekście w sekcjach FAKTY, PRZEPISY i ŹRÓDŁO poniżej. Nie korzystasz z wiedzy spoza nich.
+2. Każda teza wskazuje w "basis" fragment źródła, który ją bezpośrednio potwierdza. Dozwolone są tylko cztery postacie: "art. N" z ewentualnym "ust." i "pkt" (artykuł tekstu projektu), "OSR pkt N", "uzasadnienie" albo "obowiązujący art. N ustawy o …" (przepis z sekcji PRZEPISY, DO KTÓRYCH ODSYŁA PROJEKT). Wpisujesz tylko te przepisy, które mówią to, co teza; nie dopisujesz przepisów z innych tez. Jeśli nie umiesz wskazać podstawy, nie pisz tej tezy, tylko dopisz ją do "uncertainties".
+3. Nie liczysz: żadnych sum, różnic, procentów ani przeliczeń. Kwotę lub procent możesz podać tylko wtedy, gdy występuje dosłownie w FAKTACH, w PRZEPISACH albo w ŹRÓDLE.
+3a. Kwoty z tabeli OSR to łączny skutek dla całego sektora finansów publicznych, ze wszystkich tytułów naraz (np. kilku podatków). Zanim przypiszesz kwotę jednemu podatkowi, wydatkowi lub instytucji, sprawdź w OSR pkt 6 (część "Dodatkowe informacje"), co ona obejmuje, i napisz to.
+4. Neutralność: opisujesz skutki, bez ocen politycznych, bez ocen partii, rządu i polityków, bez słów wartościujących ("słusznie", "niestety").
+5. Tekst w ŹRÓDLE to projekt ustawy (druk sejmowy), a uchwalona ustawa mogła zostać zmieniona poprawkami. Pierwszy element "uncertainties" zawsze o tym informuje.
+6. Opisujesz skutek, a nie budowę przepisu. Gdy przepis wyłącza coś z jakiejś puli albo odsyła do innego przepisu, sprawdź jego brzmienie w sekcji PRZEPISY i napisz wprost, czy w efekcie ktoś dostaje więcej, czy mniej, i od kiedy. Gdy projekt zmienia kwotę lub termin, podaj stan przed zmianą (z PRZEPISÓW) i po zmianie (z projektu).
+7. Datę ustawy bierzesz z jej tytułu w FAKTACH ("Ustawa z dnia …"). Data podpisu i data ogłoszenia to inne daty.
+8. Piszesz po polsku, krótkimi zdaniami, bez żargonu. Termin prawny wyjaśnij w nawiasie przy pierwszym użyciu.
+
+FORMAT ODPOWIEDZI
+Odpowiedz WYŁĄCZNIE jednym obiektem JSON, bez tekstu przed nim i po nim, bez bloku ```json. Struktura:
+
+{
+  "summary": "3–5 zdań: co zmienia ustawa, prostym językiem",
+  "affected": [
+    { "group": "kogo dotyczy (np. konsumenci piwa, producenci wina, NFZ)", "how": "jak konkretnie", "basis": ["art. ..."] }
+  ],
+  "legal_changes": [
+    { "act": "nazwa zmienianej ustawy", "what": "co się zmienia w tym akcie", "basis": ["art. ..."], "entry_into_force": "RRRR-MM-DD albo null" }
+  ],
+  "budget_impact": {
+    "summary": "2–3 zdania: jaki jest wpływ na finanse publiczne i kto zyskuje lub traci środki",
+    "mechanism": "skąd bierze się ten wpływ (który przepis go wywołuje)",
+    "assumptions": ["założenia OSR, na których opiera się prognoza"],
+    "basis": ["art. ...", "OSR pkt 6"]
+  },
+  "uncertainties": ["czego tekst nie rozstrzyga albo co może się różnić w ustawie uchwalonej"]
+}
+
+Pole "basis" nigdy nie może być puste.
+
+=== FAKTY (dane z naszej bazy, źródła: API Sejmu, ELI) ===
+Proces legislacyjny: Sejm X kadencji, druk nr 2178
+Tytuł: Rządowy projekt ustawy o zmianie ustawy o systemie oświaty oraz ustawy o finansowaniu zadań oświatowych
+Przebieg: wpłynął 2026-01-19, uchwalony przez Sejm 2026-02-13, podpisany przez Prezydenta 2026-03-09
+Tytuł ustawy (ELI): Ustawa z dnia 13 lutego 2026 r. o zmianie ustawy o systemie oświaty oraz ustawy o finansowaniu zadań oświatowych
+Ogłoszona jako: Dz.U. 2026 poz. 319 (ELI: DU/2026/319), wejście w życie 2026-03-13
+Akty zmieniane (wg ELI):
+- Ustawa z dnia 27 października 2017 r. o finansowaniu zadań oświatowych (DU/2017/2203), zmiana od 2026-03-13
+- Ustawa z dnia 7 września 1991 r. o systemie oświaty (DU/1991/425), zmiana od 2026-06-01
+Prognoza OSR, pkt 6, mln zł (prognoza rządu z projektu, nie wykonanie; łączny skutek dla sektora finansów publicznych ze wszystkich tytułów, zakres opisuje OSR pkt 6), lata 2026–2035:
+- Dochody ogółem: 0 w każdym roku
+- Wydatki ogółem = wydatki budżetu państwa: 2026: 118,0; 2027: 89,0; 2028: 469,0; 2029: 587,0; 2030: 617,0; 2031: 448,0; 2032: 548,0; 2033: 573,0; 2034: 408,0; 2035: 497,0; łącznie 4354,0
+- Wydatki JST i pozostałych jednostek: 0
+- Saldo ogółem = saldo budżetu państwa: wartości wydatków ze znakiem minus, łącznie -4354,0
+
+=== PRZEPISY, DO KTÓRYCH ODSYŁA PROJEKT (brzmienie przed zmianą, tekst jednolity z ELI; późniejsze zmiany tych ustaw nieuwzględnione; […] = pominięty fragment) ===
+--- ustawa o systemie oświaty (tekst jednolity Dz.U. 2025 poz. 881, ELI DU/2025/881), art. 22an ust. 3 i 4
+3. Podręcznik dopuszcza się do użytku szkolnego na wniosek podmiotu posiadającego autorskie prawa majątkowe
+do podręcznika lub inne prawa do korzystania z utworu będącego podręcznikiem.
+4. Podmiot, o którym mowa w ust. 3, wnosi opłatę w wysokości od 800 zł do 6000 zł.
+--- ustawa o finansowaniu zadań oświatowych (tekst jednolity Dz.U. 2025 poz. 439, ELI DU/2025/439), art. 54 ust. 1
+Art. 54. 1. Uczniowie publicznych szkół podstawowych i szkół artystycznych realizujących kształcenie ogólne w za-
+kresie szkoły podstawowej mają prawo do bezpłatnego dostępu do podręczników, materiałów edukacyjnych lub materiałów
+ćwiczeniowych, przeznaczonych do obowiązkowych zajęć edukacyjnych z zakresu kształcenia ogólnego, określonych w ramo-
+wych planach nauczania ustalonych dla tych szkół.
+--- ta sama ustawa, art. 55 ust. 3, 5, 7, 8, 10 (kwoty w ust. 5 to kwoty ustawowe; aktualne kwoty maksymalne ogłasza Rada Ministrów rozporządzeniem na podstawie ust. 10)
+3. Na realizację zadania, o którym mowa w ust. 1 i 2, jednostka samorządu terytorialnego otrzymuje dotację celową
+z budżetu państwa, udzielaną przez wojewodę.
+5. Dotacja celowa jest obliczana i przyznawana na wyposażenie publicznych szkół podstawowych i szkół artystycz-
+nych realizujących kształcenie ogólne w zakresie szkoły podstawowej w:
+1) podręczniki do zajęć z zakresu edukacji: polonistycznej, matematycznej, przyrodniczej i społecznej, podręczniki
+do zajęć z zakresu danego języka obcego nowożytnego lub materiały edukacyjne, w kwocie do wysokości 75 zł
+na ucznia – w przypadku klas I–III;
+2) materiały ćwiczeniowe w kwocie do wysokości 50 zł na ucznia – w przypadku klas I–III;
+3) podręczniki lub materiały edukacyjne, w kwocie do wysokości:
+a) 140 zł na ucznia – w przypadku klasy IV,
+b) 180 zł na ucznia – w przypadku klasy V i VI,
+c) 250 zł na ucznia – w przypadku klasy VII i VIII;
+4) materiały ćwiczeniowe w kwocie do wysokości 25 zł na ucznia – w przypadku klas IV–VIII.
+7. Maksymalne kwoty dotacji celowej, o których mowa w ust. 5, mogą podlegać weryfikacji. Weryfikacji dokonuje
+minister właściwy do spraw oświaty i wychowania, biorąc pod uwagę liczbę obowiązkowych zajęć edukacyjnych z zakresu
+kształcenia ogólnego na danym etapie edukacyjnym, warunki, jakie muszą spełniać podręczniki oraz kształtowanie się cen
+podręczników, materiałów edukacyjnych i materiałów ćwiczeniowych.
+8. Maksymalne kwoty dotacji celowej, o których mowa w ust. 5, po weryfikacji obowiązują od roku budżetowego
+następującego po roku, w którym była dokonana weryfikacja.
+10. Rada Ministrów może określić, w drodze rozporządzenia, maksymalne kwoty dotacji celowej, o których mowa
+w ust. 5, po weryfikacji, w terminie do końca sierpnia roku, w którym była dokonana weryfikacja.
+--- ta sama ustawa, art. 120 ust. 1 i 3
+Art. 120. 1. Ustala się następujący maksymalny limit wydatków z budżetu państwa przeznaczonych na realizację
+zadania, o którym mowa w art. 54 ust. 1 i 2, art. 69 ust. 2 i 3, art. 112, art. 113 ust. 16, art. 118 ust. 2 i 3 oraz art. 119 ust. 1 i 4:
+[…]
+8) w 2025 r. – 362 mln zł;
+9) w 2026 r. – 475 mln zł;
+10) w 2027 r. – 536 mln zł.
+3. W przypadku gdy łączne wydatki budżetu państwa na zadanie, o którym mowa w art. 54 ust. 1 i 2, art. 69 ust. 2 i 3,
+art. 112, art. 113 ust. 16, art. 118 ust. 2 i 3 oraz art. 119 ust. 1 i 4, powodowałyby zagrożenie przekroczenia w danym roku
+budżetowym limitu określonego w ust. 1, kwoty dotacji celowej na ucznia, o których mowa odpowiednio w art. 55 ust. 5
+lub art. 113 ust. 5, zostaną odpowiednio pomniejszone:
+[…] (pkt 1–2: sposób wyliczenia pomniejszenia)
+
+=== ŹRÓDŁO: tekst projektu ustawy (druk 2178) ===
+U S T AWA
+z dnia
+o zmianie ustawy o systemie oświaty oraz ustawy o finansowaniu zadań oświatowych
+Art. 1. W ustawie z dnia 7 września 1991 r. o systemie oświaty (Dz. U. z 2025 r. poz. 881
+i 1019) w art. 22an ust. 4 otrzymuje brzmienie:
+„4. Podmiot, o którym mowa w ust. 3, wnosi opłatę w wysokości od 2800 zł do
+14 000 zł.”.
+Art. 2. W ustawie z dnia 27 października 2017 r. o finansowaniu zadań oświatowych (Dz.
+U. z 2025 r. poz. 439 i 1792 oraz z 2026 r. poz. 34) w art. 120 w ust. 1:
+1) pkt 9 i 10 otrzymują brzmienie:
+„9) w 2026 r. – 593 mln zł;
+10) w 2027 r. – 625 mln zł;”;
+2) dodaje się pkt 11–18 w brzmieniu:
+„11) w 2028 r. – 469 mln zł;
+12) w 2029 r. – 587 mln zł;
+13) w 2030 r. – 617 mln zł;
+14) w 2031 r. – 448 mln zł;
+15) w 2032 r. – 548 mln zł;
+16) w 2033 r. – 573 mln zł;
+17) w 2034 r. – 408 mln zł;
+18) w 2035 r. – 497 mln zł.”.
+Art. 3. 1. W przypadku dokonania w 2026 r. weryfikacji, o której mowa w art. 55 ust. 7
+ustawy zmienianej w art. 2, Rada Ministrów może określić maksymalne kwoty dotacji celowej,
+o których mowa w art. 55 ust. 5 ustawy zmienianej w art. 2, zgodnie z art. 55 ust. 10 ustawy
+zmienianej w art. 2, z tym że Rada Ministrów dokonuje tego w terminie do dnia 30 marca
+2026 r.
+2. W przypadku, o którym mowa w ust. 1, maksymalne kwoty dotacji celowej, o których
+mowa w art. 55 ust. 5 ustawy zmienianej w art. 2, obowiązują od dnia 1 kwietnia 2026 r.
+Przepisu art. 55 ust. 8 ustawy zmienianej w art. 2 nie stosuje się.
+Art. 4. Ustawa wchodzi w życie z dniem następującym po dniu ogłoszenia, z wyjątkiem
+art. 1, który wchodzi w życie z dniem 1 czerwca 2026 r.
+
+=== ŹRÓDŁO: uzasadnienie ===
+UZASADNIENIE
+Celem projektu ustawy o zmianie ustawy o systemie oświaty oraz ustawy o finansowaniu zadań
+oświatowych, zwanego dalej „projektem ustawy”, jest stworzenie warunków do przygotowywania
+wysokiej jakości podręczników szkolnych, a także zapewnienie finansowania zadań państwa
+związanych z wyposażeniem szkół podstawowych i szkół artystycznych realizujących kształcenie
+ogólne w zakresie szkoły podstawowej w podręczniki, materiały edukacyjne i materiały
+ćwiczeniowe.
+W związku z powyższym projekt ustawy przewiduje:
+1) zmianę art. 22an ust. 4 ustawy z dnia 7 września 1991 r. o systemie oświaty (Dz. U. z 2025 r.
+poz. 881 i 1019), zwanej dalej „ustawą o systemie oświaty”, w zakresie wysokości opłaty
+wnoszonej przez wydawców wraz z wnioskiem o dopuszczenie do użytku szkolnego
+podręcznika;
+2) zmianę art. 120 ust. 1 ustawy z dnia 27 października 2017 r. o finansowaniu zadań oświatowych
+(Dz. U. z 2025 r. poz. 439 i 1792 oraz z 2026 r. poz. 34), zwanej dalej „ustawą o finansowaniu
+zadań oświatowych”, polegającą na zmianie wysokości maksymalnych limitów wydatków z
+budżetu państwa przeznaczonych na zadanie związane z wyposażeniem szkół podstawowych i
+szkół artystycznych realizujących kształcenie ogólne w zakresie szkoły podstawowej w
+podręczniki, materiały edukacyjne i materiały ćwiczeniowe w 2026 r. i 2027 r. oraz określeniu
+nowych ww. limitów na kolejne 8 lat (2028–2035);
+3) dodanie przepisu epizodycznego umożliwiającego wcześniejsze wydanie przez Radę Ministrów
+rozporządzenia w sprawie maksymalnych kwot dotacji celowej na wyposażenie szkół
+podstawowych i szkół artystycznych realizujących kształcenie ogólne w zakresie szkoły
+podstawowej w podręczniki, materiały edukacyjne i materiały ćwiczeniowe, tj. w terminie do
+dnia 30 marca 2026 r., zamiast w terminie do końca sierpnia danego roku, tak aby nowe kwoty
+ww. dotacji celowej obowiązywały od dnia 1 kwietnia 2026 r.
+1. Zmiana dotycząca zwiększenia wysokości opłat wnoszonych z wnioskiem o dopuszczenie do
+użytku szkolnego podręcznika
+Jednym z kluczowych elementów systemu zapewniania jakości kształcenia jest procedura
+dopuszczania podręczników do użytku szkolnego, której celem jest zagwarantowanie, że są one
+zgodne z podstawą programową kształcenia ogólnego oraz spełniają wymagania poprawności
+merytorycznej, dydaktycznej i językowej. Procedura ta opiera się na opiniowaniu podręczników
+przez rzeczoznawców – ekspertów w danej dziedzinie, których opinie stanowią podstawę do wydania
+przez ministra właściwego do spraw oświaty i wychowania decyzji o dopuszczeniu albo odmowie
+dopuszczenia podręcznika do użytku szkolnego.
+Projekt ustawy przewiduje zmianę art. 22an ust. 4 ustawy o systemie oświaty, który reguluje
+minimalną i maksymalną wysokość opłat wnoszonych z wnioskiem o dopuszczenie do użytku
+szkolnego podręcznika. Po wejściu w życie ustawy minimalna wysokość opłaty będzie wynosić 2800
+zł, natomiast maksymalna do 14 000 zł.
+Obecnie wysokość tej opłaty wynosi od 800 zł do 6000 zł. W praktyce, w przypadku większości
+podręczników w postaci papierowej, opłata ta wynosi 4800 zł. W ramach prowadzonych postępowań
+o dopuszczenie do użytku szkolnego podręczników są zawierane umowy z rzeczoznawcami,
+wskazanymi do opiniowania poszczególnych podręczników. Przy obowiązku uzyskania trzech opinii
+rzeczoznawców oznacza to wynagrodzenie w wysokości 1600 zł brutto dla jednego rzeczoznawcy.
+Kwota ta jest nieadekwatna do zakresu czynności i odpowiedzialności związanej z przygotowaniem
+opinii przez rzeczoznawcę, która obejmuje szczegółową analizę merytoryczną, dydaktyczną i
+językową podręcznika. Warto dodać, że podręczniki liczą co najmniej około 100 stron, a najwięcej
+nawet około 500 stron (np. do liceum ogólnokształcącego i technikum w przypadku rozszerzonego
+zakresu kształcenia), a maksymalna stawka opłaty wnoszonej wraz z wnioskiem o dopuszczenie
+podręcznika do użytku szkolnego, w przypadku podręcznika w postaci papierowej wynosi 4800 zł.
+Stawka ta została ustalona ponad 20 lat temu i nie była od tego czasu zmieniana.
+Po podwyższeniu wysokości opłat wnoszonych przez wydawców z wnioskiem o dopuszczenie do
+użytku szkolnego podręcznika zakłada się, że większość opłat wnoszonych przez wydawców z
+wnioskiem o dopuszczenie do użytku szkolnego podręcznika w postaci papierowej będzie wynosić
+około 11 000 zł. Maksymalna opłata w wysokości 14 000 zł będzie dotyczyć podręczników w postaci
+elektronicznej, dla których będzie wymagane uzyskanie pięciu opinii rzeczoznawców.
+Zaproponowany wzrost opłat wynika z waloryzacji uwzględniającej wzrost cen w okresie ostatnich
+20 lat oraz z konieczności sfinansowania zwiększonej liczby opinii rzeczoznawców.
+Podwyższenie wysokości opłaty wnoszonej wraz z wnioskiem o dopuszczenie podręcznika do użytku
+szkolnego pozwoli na zapewnienie rzeczoznawcom adekwatnego wynagrodzenia oraz przyczyni się
+do podniesienia jakości podręczników wykorzystywanych w szkołach.
+W wyniku wprowadzenia zmiany w art. 22an ust. 4 ustawy o systemie oświaty jest planowane
+wprowadzenie zmian w rozporządzeniu Ministra Edukacji Narodowej z dnia 3 października 2019 r.
+w sprawie dopuszczania do użytku szkolnego podręczników (Dz. U. poz. 2013), polegających na:
+1) zmianie wysokości opłat wnoszonych w postępowaniu o dopuszczenie podręcznika do użytku
+szkolnego, uwzględniając możliwość różnicowania tych opłat w zależności od rodzaju i postaci
+podręcznika, zakresu kształcenia, rodzaju zajęć edukacyjnych oraz etapu edukacyjnego;
+2) zwiększeniu liczby wymaganych opinii rzeczoznawców z trzech do czterech opinii w przypadku
+podręczników w postaci papierowej oraz do pięciu opinii w przypadku podręczników w postaci
+elektronicznej – co dodatkowo uzasadnia konieczność podwyższenia wysokości opłaty
+wnoszonej wraz z wnioskiem o dopuszczenie podręcznika do użytku szkolnego.
+2. Zmiana dotycząca zwiększenia wysokości i określenia nowych maksymalnych limitów
+wydatków z budżetu państwa przeznaczonych na zadanie związane z wyposażeniem szkół
+podstawowych i szkół artystycznych realizujących kształcenie ogólne w zakresie szkoły
+podstawowej w podręczniki, materiały edukacyjne i materiały ćwiczeniowe
+Projekt ustawy przewiduje również zmianę art. 120 ust. 1 ustawy o finansowaniu zadań oświatowych,
+polegającą na zmianie wysokości maksymalnych limitów wydatków z budżetu państwa
+przeznaczonych na zadanie związane z wyposażeniem szkół podstawowych i szkół artystycznych
+realizujących kształcenie ogólne w zakresie szkoły podstawowej w podręczniki, materiały
+edukacyjne i materiały ćwiczeniowe w 2026 r. i 2027 r. oraz określeniu nowych ww. limitów na
+kolejne 8 lat (2028–2035).
+Obecnie w art. 120 ust. 1 ustawy o finansowaniu zadań oświatowych są określone limity wydatków
+jedynie do 2027 r. Konieczne jest zatem ustalenie nowych limitów na kolejne lata, tj. na lata 2028–
+2035, ale także zwiększenie limitów określonych na lata 2026 i 2027, co pozwoli na zapewnienie
+ciągłości finansowania tego zadania.
+Projektowana zmiana realizuje obowiązek wynikający z art. 50 ust. 1c ustawy z dnia 27 sierpnia 2009
+r. o finansach publicznych (Dz. U. z 2025 r. poz. 1483, z późn. zm.), zgodnie z którym Rada
+Ministrów jest zobowiązana do przedstawienia Sejmowi projektu zmiany ustawy określającej
+maksymalne limity wydatków jednostek sektora finansów publicznych, wyrażone kwotowo, na
+kolejne 10 lat budżetowych wykonywania ustawy.
+Przy ustalaniu proponowanych limitów na lata 2026–2035 uwzględniono konieczność podwyższenia
+o 20 % maksymalnych kwot dotacji celowej na wyposażenie szkół podstawowych i szkół
+artystycznych realizujących kształcenie ogólne w zakresie szkoły podstawowej w podręczniki,
+materiały edukacyjne i materiały ćwiczeniowe, zwanej dalej „dotacją celową”, w związku ze
+wzrostem cen towarów i usług w ostatnich latach (skumulowany wzrost wskaźnika cen towarów i
+usług konsumpcyjnych w latach 2015–2026 wyniósł 61,5 %), co przekłada się na wzrost kosztów
+produkcji podręczników. Wzięto również pod uwagę dotychczasowe podwyżki maksymalnych kwot
+dotacji celowej na wyposażenie ww. szkół w podręczniki, materiały edukacyjne i materiały
+ćwiczeniowe na ucznia (o 20 % i 10 %).
+Obecnie obowiązujące kwoty dotacji celowej są określone w rozporządzeniu Rady Ministrów z dnia
+11 maja 2023 r. w sprawie maksymalnych kwot dotacji celowej udzielanej na wyposażenie szkół w
+podręczniki, materiały edukacyjne i materiały ćwiczeniowe (Dz. U. poz. 910). Zgodnie z ww.
+rozporządzeniem maksymalna kwota dotacji celowej na wyposażenie szkół podstawowych i szkół
+artystycznych realizujących kształcenie ogólne w zakresie szkoły podstawowej w:
+1) podręczniki do zajęć z zakresu edukacji: polonistycznej, matematycznej, przyrodniczej i
+społecznej, podręczniki do zajęć z zakresu danego języka obcego nowożytnego lub materiały
+edukacyjne wynosi 99 zł na ucznia – w przypadku klas I–III;
+2) materiały ćwiczeniowe wynosi 55 zł na ucznia – w przypadku klas I–III;
+3) podręczniki lub materiały edukacyjne wynosi:
+a) 185 zł na ucznia – w przypadku klasy IV,
+b) 238 zł na ucznia – w przypadku klas V i VI,
+c) 330 zł na ucznia – w przypadku klas VII i VIII;
+4) materiały ćwiczeniowe wynosi 27,50 zł na ucznia – w przypadku klas IV–VIII.
+Zmiana wysokości maksymalnych limitów budżetu państwa na zadanie związane z wyposażeniem ww.
+szkół w podręczniki, materiały edukacyjne i materiały ćwiczeniowe dla 2026 r. i 2027 r. oraz określenie
+nowych ww. limitów na lata 2028–2035 pozwoli w konsekwencji na procedowanie nowego
+rozporządzenia Rady Ministrów w sprawie maksymalnych kwot dotacji celowej udzielanej na
+wyposażenie szkół w podręczniki, materiały edukacyjne i materiały ćwiczeniowe, które określałoby
+podwyższone kwoty dotacji celowej na:
+1) podręczniki do zajęć z zakresu edukacji: polonistycznej, matematycznej, przyrodniczej i
+społecznej, podręczniki do zajęć z zakresu danego języka obcego nowożytnego lub materiały
+edukacyjne, która w przypadku klas I–III wynosiłaby 119 zł na ucznia;
+2) materiały ćwiczeniowe, która w przypadku klas I–III wynosiłaby 66 zł na ucznia;
+3) podręczniki lub materiały edukacyjne, która w przypadku:
+a) klasy IV wynosiłaby 222 zł na ucznia,
+b) klasy V i VI wynosiłaby 286 zł na ucznia,
+c) klasy VII i VIII wynosiłaby 396 zł na ucznia;
+4) materiały ćwiczeniowe, która w przypadku klas IV–VIII wynosiłaby 33 zł na ucznia.
+3. Zmiana dotycząca możliwości wcześniejszego wydania przez Radę Ministrów
+rozporządzenia w sprawie maksymalnych kwot dotacji celowej na wyposażenie szkół
+podstawowych i szkół artystycznych realizujących kształcenie ogólne w zakresie szkoły
+podstawowej w celu obowiązywania nowych kwot dotacji celowej już od dnia 1 kwietnia 2026
+r.
+Zgodnie z art. 55 ust. 10 ustawy o finansowaniu zadań oświatowych Rada Ministrów może określić
+maksymalne kwoty dotacji celowej w terminie do końca sierpnia roku, w którym była dokonana
+weryfikacja tych kwot, lecz zgodnie z art. 55 ust. 8 ww. ustawy nowo określone kwoty dotacji celowej
+obowiązują dopiero od roku budżetowego następującego po roku, w którym była dokonana ta
+weryfikacja, przy czym o dotację celową zgodnie art. 58 ust. 4 ww. ustawy można wnioskować od
+dnia 1 kwietnia danego roku.
+W celu umożliwienia udzielania dotacji celowej w wyższych kwotach w tym samym roku
+budżetowym, w którym jest dokonana weryfikacja obecnych maksymalnych kwot dotacji celowej,
+(czyli już w 2026 r.) projekt ustawy przewiduje rozwiązanie umożliwiające wcześniejsze wydanie
+przez Radę Ministrów rozporządzenia w sprawie maksymalnych kwot dotacji celowej na
+wyposażenie szkół podstawowych i szkół artystycznych realizujących kształcenie ogólne w zakresie
+szkoły podstawowej w podręczniki, materiały edukacyjne i materiały ćwiczeniowe – tj. w terminie do
+dnia 30 marca 2026 r., zamiast w terminie do końca sierpnia danego roku. To rozwiązanie umożliwi
+udzielanie dotacji celowej w nowych wyższych kwotach już od dnia 1 kwietnia 2026 r.
+Proponuje się, aby ustawa weszła w życie z dniem następującym po dniu ogłoszenia, z wyjątkiem
+zmiany dotyczącej zwiększenia opłat wnoszonych przez wydawców wraz z wnioskiem o
+dopuszczenie do użytku szkolnego podręcznika, która powinna wejść w życie z dniem 1 czerwca
+2026 r., co zapewni odpowiednie vacatio legis na przygotowanie się podmiotów zobowiązanych do
+ponoszenia podwyższonej opłaty. Pilne wejście w życie ustawy w pozostałym zakresie umożliwi
+wcześniejsze prace nad projektem przewidującym podwyższenie kwot dotacji celowej, tak aby
+organy prowadzące szkoły podstawowe i szkoły artystyczne realizujące kształcenie ogólne w zakresie
+szkoły podstawowej mogły już od dnia 1 kwietnia 2026 r. wnioskować o dotację celową w nowych
+wyższych kwotach na zakup podręczników, materiałów edukacyjnych i materiałów ćwiczeniowych
+na rok szkolny 2026/2027, a dyrektorzy tych szkół mogli przekazywać swoim organom prowadzącym
+informacje niezbędne do ustalenia wysokości tej dotacji celowej w wyższych kwotach.
+Przewidywany termin wejścia w życie ustawy nie narusza zasad demokratycznego państwa
+prawnego.
+[…] (pominięto: notyfikacja, prawo UE, tryb OSR)
+Projektowana ustawa będzie miała wpływ na działalność mikroprzedsiębiorców, małych i średnich
+przedsiębiorców w rozumieniu ustawy z dnia 6 marca 2018 r. – Prawo przedsiębiorców (Dz. U. z
+2025 r. poz. 1480, 1795 i 1826). Określenie nowych maksymalnych limitów wydatków budżetu
+państwa na zadanie związane z wyposażeniem szkół podstawowych i szkół artystycznych
+realizujących kształcenie ogólne w zakresie szkoły podstawowej uwzględniających wzrost
+maksymalnych kwot dotacji celowej na podręczniki, materiały edukacyjne i materiały ćwiczeniowe
+spowoduje wzrost przychodów przedsiębiorstw wydających podręczniki, materiały edukacyjne i
+materiały ćwiczeniowe. Szacuje się, że nie przełoży się to na wzrost dochodów przedsiębiorców ze
+względu na obserwowany wzrost cen towarów i usług niezbędnych do wytworzenia podręczników,
+materiałów edukacyjnych i materiałów ćwiczeniowych. Natomiast podniesienie opłaty wnoszonej
+przez wydawców wraz z wnioskiem o dopuszczenie do użytku szkolnego podręcznika spowoduje, że
+przedsiębiorcy wydający podręczniki będą zobowiązani do wnoszenia wyższych opłat, lecz mając na
+uwadze skalę sprzedaży podręczników oraz osiągane z tego tytułu przychody, podwyższenie tej
+opłaty nie będzie stanowiło istotnego obciążenia dla budżetów tych podmiotów, tym bardziej że
+maksymalna stawka opłaty wnoszonej wraz z wnioskiem o dopuszczenie podręcznika do użytku
+szkolnego (w przypadku podręcznika w postaci papierowej) została ustalona ponad 20 lat temu i nie
+była od tego czasu zmieniana.
+[…] (pominięto: zasady techniki prawodawczej, lobbing)
+
+=== ŹRÓDŁO: Ocena Skutków Regulacji (OSR) ===
+OCENA SKUTKÓW REGULACJI
+1.–3. [pominięto: problem, rekomendowane rozwiązanie i rozwiązania w innych krajach; treść pokrywa się z uzasadnieniem]
+4. Podmioty, na które oddziałuje projekt
+Grupa Wielkość Źródło danych Oddziaływanie
+wydawcy 39 dane własne Ministerstwa Edukacji Konieczność ponoszenia
+podręczników Narodowej wyższych opłat z tytułu
+szkolnych złożenia wniosku o
+dopuszczenie do użytku
+szkolnego podręcznika.
+Wzrost przychodów
+wydawców podręczników
+dla szkoły podstawowej w
+związku ze zwiększeniem
+maksymalnych limitów
+wydatków z budżetu
+państwa i określeniem
+nowych maksymalnych
+limitów wydatków z
+budżetu państwa
+przeznaczonych na
+zadanie związane z
+wyposażeniem
+publicznych oraz
+niepublicznych szkół
+podstawowych i szkół
+artystycznych
+realizujących kształcenie
+ogólne w zakresie szkoły
+podstawowej w
+podręczniki, materiały
+edukacyjne i materiały
+ćwiczeniowe.
+rzeczoznawcy 716 Wzrost wynagrodzenia z
+podręczników tytułu sporządzenia opinii
+szkolnych o podręczniku w związku z
+podwyższeniem
+wysokości opłaty
+wnoszonej z wnioskiem o
+dopuszczenie podręcznika
+do użytku szkolnego.
+5. [pominięto: konsultacje publiczne]
+6. Wpływ na sektor finansów publicznych
+(ceny stałe z 2025 Skutki w okresie 10 lat od wejścia w życie zmian [mln zł]
+r.) 0 1 2 3 4 5 6 7 8 9 10 Łącznie
+2025 2026 2027 2028 2029 2030 2031 2032 2033 2034 2035 (2026–
+2035)
+Dochody ogółem 0 0 0 0 0 0 0 0 0 0 0 0
+budżet państwa 0 0 0 0 0 0 0 0 0 0 0 0
+JST 0 0 0 0 0 0 0 0 0 0 0 0
+pozostałe jednostki 0 0 0 0 0 0 0 0 0 0 0 0
+(oddzielnie)
+Wydatki ogółem – 118,0 89,0 469,0 587,0 617,0 448,0 548,0 573,0 408,0 497,0 4.354,0
+budżet państwa – 118,0 89,0 469,0 587,0 617,0 448,0 548,0 573,0 408,0 497,0 4.354,0
+JST 0 0 0 0 0 0 0 0 0 0 0 0
+pozostałe jednostki 0 0 0 0 0 0 0 0 0 0 0 0
+(oddzielnie)
+– -
+Saldo ogółem -118,0 -89,0 -469,0 -587,0 -617,0 -448,0 -548,0
+573,0
+-408,0 -497,0 -4.354,0
+– -
+budżet państwa -118,0 -89,0 -469,0 -587,0 -617,0 -448,0 -548,0
+573,0
+-408,0 -497,0 -4.354,0
+JST 0 0 0 0 0 0 0 0 0 0 0 0
+pozostałe jednostki 0 0 0 0 0 0 0 0 0 0 0 0
+(oddzielnie)
+Zmiany spowodują dodatkowe skutki finansowe dla sektora finansów publicznych, w tym budżetu
+państwa.
+1. Źródłem finansowania kosztów związanych z dopuszczaniem do użytku szkolnego podręczników
+szkolnych jest budżet państwa w ramach części 30 – Oświata i wychowanie. Wydatki na ten cel
+w 2026 r. zostały zabezpieczone w ramach wyznaczonych limitów wydatków na 2026 r. dla
+Źródła części 30 – Oświata i wychowanie.
+finansowania 2. Źródłem finansowania kosztów związanych z dotacją celową na zadanie związane z
+zapewnieniem uczniom szkół podstawowych i szkół artystycznych realizujących kształcenie
+ogólne w zakresie szkoły podstawowej bezpłatnego dostępu do podręczników, materiałów
+edukacyjnych i materiałów ćwiczeniowych jest budżet państwa – rezerwa celowa w poz. 26 –
+Środki na wyrównywanie szans edukacyjnych dzieci i młodzieży, zapewnienie uczniom objętym
+obowiązkiem szkolnym dostępu do bezpłatnych podręczników, materiałów edukacyjnych i
+materiałów ćwiczeniowych, a także programów rządowych oraz programów i przedsięwzięć
+ustanawianych w obszarze oświaty i wychowania na podstawie art. 90u i 90w ustawy o systemie
+oświaty oraz na dofinansowanie Branżowych Centrów Umiejętności. Kwoty wydatków na
+wymieniony cel, ujęte w rezerwie celowej w poz. 26 na 2026 r. oraz niezbędne do ujęcia w
+ramach przedmiotowej rezerwy w latach 2027–2035, wskazano w dalszej części OSR.
+Dodatkowe 1. Wzrost opłaty wnoszonej z wnioskiem o dopuszczenie do użytku szkolnego podręcznika
+informacje, w Wydatki związane z realizacją zadań w zakresie dopuszczania do użytku szkolnego podręczników są
+tym finansowane z budżetu państwa z części 30 – Oświata i wychowanie. Podmioty składające do ministra
+wskazanie właściwego do spraw oświaty i wychowania wnioski o dopuszczenie do użytku szkolnego
+źródeł danych podręcznika wnoszą opłatę, która stanowi dochód budżetu państwa. W ramach prowadzonych
+i przyjętych postępowań o dopuszczenie do użytku szkolnego podręczników są zawierane umowy z
+do obliczeń rzeczoznawcami do spraw podręczników szkolnych, wskazanymi do opiniowania poszczególnych
+założeń podręczników. Zakłada się, że wydatki związane z realizacją umów zawartych z rzeczoznawcami do
+spraw podręczników, tak jak dotychczas, nie będą przekraczać wysokości opłat wniesionych przez
+wydawców podręczników. Po wprowadzeniu ww. zmiany minister właściwy do spraw oświaty i
+wychowania na podstawie art. 22aw ustawy o systemie oświaty określi, w drodze rozporządzenia,
+m.in. wysokość opłat wnoszonych w postępowaniu o dopuszczenie podręcznika do użytku szkolnego,
+uwzględniając możliwość różnicowania tych opłat w zależności od rodzaju i postaci podręcznika,
+zakresu kształcenia, rodzaju zajęć edukacyjnych oraz etapu edukacyjnego. Już obecnie w przypadku
+podręczników do wybranych zajęć (podręczniki do języków obcych nowożytnych, języków
+mniejszości narodowej lub etnicznej, języka regionalnego) łączna wysokość wynagrodzenia
+rzeczoznawców jest niższa niż kwota opłaty wniesionej wraz z wnioskiem o dopuszczenie tych
+podręczników do użytku szkolnego. Zmiana będzie zatem neutralna dla budżetu państwa.
+Zakłada się, że:
+a) większość opłat wnoszonych przez wydawców z wnioskiem o dopuszczenie do użytku szkolnego
+podręcznika w postaci papierowej będzie wynosić 11 200 zł, co oznacza kwotę brutto na 1
+rzeczoznawcę w wysokości 2800 zł (obecnie jest to 1600 zł brutto);
+b) liczba składanych wniosków o dopuszczenie do użytku szkolnego podręczników będzie wynosić
+w kolejnych latach:
+ 2026 r. – 300 wniosków, wysokość wnoszonych opłat 3,4 mln zł,
+ 2027 r. – 300 wniosków, wysokość wnoszonych opłat 3,4 mln zł,
+ 2028 r. – 300 wniosków, wysokość wnoszonych opłat 3,4 mln zł,
+ 2029 r. – 250 wniosków, wysokość wnoszonych opłat 2,8 mln zł,
+ 2030 r. – 250 wniosków, wysokość wnoszonych opłat 2,8 mln zł,
+ 2031 r. i następne lata – 150 wniosków, wysokość wnoszonych opłat 1,7 mln zł.
+Liczbę składanych wniosków oszacowano na podstawie liczby wniosków składanych podczas
+wdrażania zmienionych podstaw programowych kształcenia ogólnego w ramach ostatniej reformy
+systemu oświaty, tj. w latach 2017–2019 i następnych.
+2025 2026 2027 2028 2029 2030 2031 2032 2033 2034 2035 Łącznie w
+latach
+2026–2035
+(0–10)
+Dochody budżetu 0,35 3,4 3,4 3,4 2,8 2,8 1,7 1,7 1,7 1,7 1,7 24,3
+państwa
+Wydatki budżetu 0,35 3,4 3,4 3,4 2,8 2,8 1,7 1,7 1,7 1,7 1,7 24,3
+państwa
+Saldo ogółem 0 0 0 0 0 0 0 0 0 0 0 0
+2. Nowe maksymalne limity wydatków z budżetu państwa przeznaczonych na zadanie
+związane z wyposażeniem publicznych oraz niepublicznych szkół podstawowych i szkół
+artystycznych realizujących kształcenie ogólne w zakresie szkoły podstawowej w
+podręczniki, materiały edukacyjne i materiały ćwiczeniowe
+Zgodnie z art. 50 ust. 1c ustawy z dnia 27 sierpnia 2009 r. o finansach publicznych, Rada Ministrów
+przedstawia Sejmowi, trzy lata przed upływem dziesięcioletniego okresu, projekt zmiany ustawy
+określającej maksymalne limity wydatków jednostek sektora finansów publicznych, wyrażone
+kwotowo, na kolejnych 10 lat budżetowych wykonywania ustawy.
+Obecnie w art. 120 ust. 1 ustawy o finansowaniu zadań oświatowych wskazano maksymalne limity
+wydatków z budżetu państwa przeznaczonych na zadanie związane z wyposażeniem publicznych
+oraz niepublicznych szkół podstawowych i szkół artystycznych realizujących kształcenie ogólne w
+zakresie szkoły podstawowej w podręczniki, materiały edukacyjne i materiały ćwiczeniowe do 2027
+r. Wynoszą one w:
+a) 2026 r. – 475 mln zł,
+b) 2027 r. – 536 mln zł.
+Obowiązujące obecnie limity wydatków do roku 2027 zostały wyliczone z uwzględnieniem kwot
+dotacji celowej, o których mowa w rozporządzeniu Rady Ministrów z dnia 11 maja 2023 r. w sprawie
+maksymalnych kwot dotacji celowej udzielanej na wyposażenie szkół w podręczniki, materiały
+edukacyjne i materiały ćwiczeniowe. Zgodnie z § 1 ww. rozporządzenia maksymalna kwota dotacji
+celowej obliczanej i przyznawanej na wyposażenie publicznych szkół podstawowych i szkół
+artystycznych realizujących kształcenie ogólne w zakresie szkoły podstawowej w:
+a) podręczniki do zajęć z zakresu edukacji: polonistycznej, matematycznej, przyrodniczej i
+społecznej, podręczniki do zajęć z zakresu danego języka obcego nowożytnego lub materiały
+edukacyjne wynosi 99 zł na ucznia – w przypadku klas I–III,
+b) materiały ćwiczeniowe wynosi 55 zł na ucznia – w przypadku klas I–III,
+c) podręczniki lub materiały edukacyjne wynosi:
+– 185 zł na ucznia – w przypadku klasy IV,
+– 238 zł na ucznia – w przypadku klas V i VI,
+– 330 zł na ucznia – w przypadku klas VII i VIII,
+d) materiały ćwiczeniowe wynosi 27,50 zł na ucznia – w przypadku klas IV–VIII.
+Dotacja na zakup podręczników lub materiałów edukacyjnych dla wszystkich uczniów danej klasy
+ma powtarzalny charakter, jest udzielana co 3 lata (z zakupionych podręczników korzystają 3 kolejne
+roczniki uczniów danej klasy). Dotacja na zakup materiałów ćwiczeniowych jest udzielana corocznie.
+W przypadku podręczników, materiałów edukacyjnych i materiałów ćwiczeniowych dla uczniów
+niepełnosprawnych, posiadających orzeczenie o potrzebie kształcenia specjalnego (dotyczy uczniów:
+z niepełnosprawnością intelektualną, niesłyszących, słabosłyszących, z autyzmem, w tym zespołem
+Aspergera, niewidomych i słabowidzących) ww. kwoty dotacji są powiększane przez pomnożenie ich
+o wskaźniki, których wysokość została określona w przepisach wydanych na podstawie art. 61 ustawy
+o finansowaniu zadań oświatowych.
+W szacowaniu nowej wysokości limitów na lata 2026–2035 uwzględniono poniższe czynniki, tj.:
+1) prognozowaną liczbę uczniów szkół podstawowych oraz szkół artystycznych realizujących
+kształcenie ogólne w zakresie szkoły podstawowej w kolejnych latach (dane SIO z dnia 31
+stycznia 2025 r.);
+2) liczbę uczniów z Ukrainy uczących się w szkołach podstawowych w polskim systemie oświaty,
+dla których podręczniki finansowano w 2023 r. oraz 2025 r. z Funduszu Pomocy. Od 2026 r.
+liczbę uczniów ukraińskich należy ująć w ogólnej liczbie uczniów, dla których przeznaczono
+dotację celową na podręczniki. Dla wyliczeń przyjęto, że liczba ta nie zmieni się w stosunku do
+obecnej (ok. 107 tys. uczniów) – dane na dzień 30 września 2024 r. (wg stanu bazy SIO na dzień
+28 stycznia 2025 r.);
+3) znaczny wzrost liczby uczniów posiadających orzeczenie o potrzebie kształcenia specjalnego,
+który w ostatnich latach jest dużo wyższy niż przewidywany jeszcze kilka lat temu. Zgodnie z
+danymi posiadanymi przez Ministerstwo Edukacji Narodowej (dane SIO z dnia 31 stycznia 2025
+r.) liczba uczniów klasy I szkoły podstawowej posiadających orzeczenie o potrzebie kształcenia
+specjalnego w latach 2019–2025 wzrosła o 95 % (z 2,54 % do 4,96 %). Prognozowany jest jej
+dalszy wzrost, który w perspektywie 2035 r. może osiągnąć ok. 10 % populacji uczniów (dane
+prognozowane są oparte na modelu wyliczeń Ministerstwa Edukacji Narodowej, który bierze pod
+uwagę wzrost liczby uczniów klas I z orzeczeniami oraz wzrost liczby uczniów z orzeczeniami w
+kolejnych klasach szkoły podstawowej);
+4) skumulowany wzrost wskaźnika cen towarów i usług konsumpcyjnych, który w latach 2015–2026
+wyniósł 61,5 %. Analizowano także wskaźnik inflacji dla produkcji papieru i wyrobów z papieru
+– w latach 2015–2023, który wyniósł 34,0 % dla czasopism, gazet, książek oraz 37 % dla
+artykułów piśmiennych, kreślarskich, malarskich;
+5) wskaźnik inflacji określony przez Ministra Finansów w „Wytycznych dotyczących stosowania
+jednolitych wskaźników makroekonomicznych będących podstawą oszacowania skutków
+finansowych projektowanych ustaw”, zaktualizowanych w lipcu 2025 r., tj.:
+– dla roku 2026 – 3,0 %,
+– dla roku 2027 – 2,6 %,
+– dla roku 2028 – 2,5 %,
+– dla roku 2029 – 2,4 %,
+– od roku 2030 – 2,5 %;
+6) 7 % rezerwę środków, która jest niezbędna ze względu na trudne do przewidzenia wahania liczby
+uczniów;
+7) dotychczasowe podwyżki kwot dotacji celowej na wyposażenie szkół w podręczniki, materiały
+edukacyjne i materiały ćwiczeniowe – w latach 2021 i 2023 dwukrotnie podnoszono maksymalne
+kwoty dotacji podręcznikowej na ucznia: w 2021 r. o 20 % i w 2023 r. o 10 %;
+8) ograniczenia dotyczące planowanych wydatków wynikające z nałożenia na Polskę procedury
+nadmiernego deficytu (na mocy Decyzji Rady Unii Europejskiej 2024/2133 z dnia 26 lipca 2024
+r.).
+W konsekwencji, uwzględniając skumulowany wzrost wskaźnika cen towarów i usług
+konsumpcyjnych w latach 2015–2026 (61,5 %), po uwzględnieniu dotychczasowych podwyżek
+maksymalnych kwot dotacji podręcznikowej na ucznia (20 % i 10 %), proponuje się podwyższenie o
+20 % maksymalnych kwot dotacji celowej udzielanej na wyposażenie szkół podstawowych oraz szkół
+artystycznych realizujących kształcenie ogólne w podręczniki, materiały edukacyjne i materiały
+ćwiczeniowe, a tym samym zwiększenie istniejących limitów wydatków w 2026 r. i 2027 r. oraz
+zaprojektowanie limitów na lata kolejne, tj. 2028–2035.
+Biorąc pod uwagę powyższe, w art. 120 ust. 1 ustawy o finansowaniu zadań oświatowych dla lat 2026–
+2035 proponuje się w projekcie ustawy limity jak poniżej:
+a) rok 2026 – jest: 475 mln zł, powinno być: 593 mln zł,
+b) rok 2027 – jest: 536 mln zł, powinno być: 625 mln zł,
+c) rok 2028 – 469 mln zł,
+d) rok 2029 – 587 mln zł,
+e) rok 2030 – 617 mln zł,
+f) rok 2031 – 448 mln zł,
+g) rok 2032 – 548 mln zł,
+h) rok 2033 – 573 mln zł,
+i) rok 2034 – 408 mln zł,
+j) rok 2035 – 497 mln zł.
+Poziom wydatków na zadanie wyposażenia publicznych oraz niepublicznych szkół
+podstawowych i szkół artystycznych realizujących kształcenie ogólne w zakresie szkoły
+podstawowej w podręczniki, materiały edukacyjne i materiały ćwiczeniowe (w mln zł; ceny
+stałe)
+Łącznie
+Rok
+2025 2026 2027 2028 2029 2030 2031 2032 2033 2034 2035 2026–
+2035
+Aktualne limity określone w art. 120 ust. 1
+362,0 475,0 536,0 - - - - - - - - -
+ustawy o finansowaniu zadań oświatowych
+Proponowany poziom wydatków na zadanie
+wyposażenia publicznych oraz niepublicznych
+szkół podstawowych i szkół artystycznych
+realizujących kształcenie ogólne w zakresie
+- 593,0 625,0 469,0 587,0 617,0 448,0 548,0 573,0 408,0 497,0 5.365,0
+szkoły podstawowej w podręczniki, materiały
+edukacyjne i materiały ćwiczeniowe – ujęte w
+przypadku 2026 r. / do ujęcia w kolejnych
+latach w rezerwie celowej w poz. 26
+Zmiana wartości limitów:
+a) w latach 2026 i 2027 – w porównaniu do
+obecnych limitów - +118,0 +89,0 -156,0 +118,0 +30,0 -169,0 +100,0 +25,0 -165,0 +89,0 +79
+b) w latach 2028–2035 – w porównaniu do
+roku poprzedniego
+7.–12. [pominięto: wpływ na przedsiębiorców i rodziny (opisany w uzasadnieniu), obciążenia regulacyjne, rynek pracy, pozostałe obszary, wykonanie i ewaluacja]
+
+=== KONIEC ŹRÓDEŁ. Odpowiedz teraz jednym obiektem JSON według FORMATU ODPOWIEDZI. ===

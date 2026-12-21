@@ -265,7 +265,11 @@
                                                             "name": "Sprawozdanie komisji",
                                                             "decision": null,
                                                             "printNumber": "3250",
-                                                            "children": []
+                                                            "children": [],
+                                                            "rapporteur": {
+                                                                "mpId": 233,
+                                                                "name": "Dorota Marek"
+                                                            }
                                                         }
                                                     ]
                                                 },
@@ -287,7 +291,11 @@
                                                                 "no": 59,
                                                                 "abstain": 1
                                                             },
-                                                            "children": []
+                                                            "children": [],
+                                                            "votingKey": {
+                                                                "sitting": 67,
+                                                                "number": 63
+                                                            }
                                                         }
                                                     ]
                                                 },
@@ -405,7 +413,15 @@
                                                     }
                                                 ],
                                                 "rawText": "6. Wpływ na sektor finansów publicznych\n…\nŹródła finansowania  Środki w szacunkowej wysokości 1,4 mld zł…"
-                                            }
+                                            },
+                                            "sponsors": [],
+                                            "representatives": [
+                                                {
+                                                    "office": "Minister Finansów i Gospodarki",
+                                                    "person": "Andrzej Domański",
+                                                    "appointedBy": "MP/2025/690"
+                                                }
+                                            ]
                                         }
                                     }
                                 }
@@ -427,13 +443,155 @@
                 "deprecated": false
             }
         },
+        "/api/budget/history": {
+            "get": {
+                "tags": [
+                    "budget"
+                ],
+                "summary": "Budżet państwa rok po roku: dochody, wydatki, deficyt, źródła dochodów i wydatki według działów (Trezor MF, Rb-27 i Rb-28)",
+                "description": "Kwoty w zł, nominalnie. Dla zamkniętego roku stan na koniec grudnia (wykonanie roczne), dla roku w toku najnowszy miesiąc z oboma sprawozdaniami (`month` < 12). Plan to plan po zmianach. To dochody budżetu państwa: udziały samorządów w PIT i CIT są poza nim. `inflation`: wskaźnik cen towarów i usług konsumpcyjnych (CPI, GUS BDL) rok do roku, do przeliczenia kwot na ceny stałe.",
+                "operationId": "getBudgetHistory",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Lata od najstarszego; pusta lista, gdy nic nie zaimportowano.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BudgetHistory"
+                                },
+                                "examples": {
+                                    "2025 i 2026": {
+                                        "value": {
+                                            "years": [
+                                                {
+                                                    "year": 2015,
+                                                    "month": 12,
+                                                    "totals": {
+                                                        "month": 12,
+                                                        "revenue": {
+                                                            "planAfterChanges": 2.867E11,
+                                                            "executed": 2.8913670621755E11
+                                                        },
+                                                        "expenditure": {
+                                                            "planAfterChanges": 3.3668E11,
+                                                            "executed": 3.3174343724016E11
+                                                        },
+                                                        "deficit": {
+                                                            "planAfterChanges": -4.998E10,
+                                                            "executed": -4.260673102261E10
+                                                        }
+                                                    },
+                                                    "revenueBySource": [
+                                                        {
+                                                            "code": "vat",
+                                                            "name": "Podatek od towarów i usług (VAT)",
+                                                            "amounts": {
+                                                                "planAfterChanges": 1.21301E11,
+                                                                "executed": 1.2312079809784E11
+                                                            }
+                                                        }
+                                                    ],
+                                                    "expenditureByDivision": [
+                                                        {
+                                                            "code": "753",
+                                                            "name": "Obowiązkowe ubezpieczenia społeczne",
+                                                            "amounts": {
+                                                                "planAfterChanges": 8.2145916191E10,
+                                                                "executed": 8.205040926172E10
+                                                            }
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "year": 2026,
+                                                    "month": 9,
+                                                    "totals": {
+                                                        "month": 9,
+                                                        "revenue": {
+                                                            "planAfterChanges": 6.472E11,
+                                                            "executed": 4.3881883623E11
+                                                        },
+                                                        "expenditure": {
+                                                            "planAfterChanges": 9.1894E11,
+                                                            "executed": 6.1102755579E11
+                                                        },
+                                                        "deficit": {
+                                                            "planAfterChanges": -2.7174E11,
+                                                            "executed": -1.7220871956E11
+                                                        }
+                                                    },
+                                                    "revenueBySource": [
+                                                        {
+                                                            "code": "vat",
+                                                            "name": "Podatek od towarów i usług (VAT)",
+                                                            "amounts": {
+                                                                "planAfterChanges": 3.415E11,
+                                                                "executed": 2.4408645672E11
+                                                            }
+                                                        },
+                                                        {
+                                                            "code": "pit",
+                                                            "name": "Podatek dochodowy od osób fizycznych (PIT)",
+                                                            "amounts": {
+                                                                "planAfterChanges": 3.2036796E10,
+                                                                "executed": 1.5681409687004E11
+                                                            }
+                                                        },
+                                                        {
+                                                            "code": "pit_jst_share",
+                                                            "name": "Udziały samorządów w PIT",
+                                                            "amounts": {
+                                                                "planAfterChanges": 0.0,
+                                                                "executed": -1.63945204167E11
+                                                            }
+                                                        }
+                                                    ],
+                                                    "expenditureByDivision": [
+                                                        {
+                                                            "code": "753",
+                                                            "name": "Obowiązkowe ubezpieczenia społeczne",
+                                                            "amounts": {
+                                                                "planAfterChanges": 1.90971660176E11,
+                                                                "executed": 1.3187345293741E11
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "inflation": {
+                                                "sourceUrl": "https://bdl.stat.gov.pl/api/v1/data/by-unit/000000000000?var-id=217230&var-id=1753092&var-id=1753110&format=json",
+                                                "fetchedAt": "2026-12-16T03:10:00Z",
+                                                "years": [
+                                                    {
+                                                        "year": 2025,
+                                                        "index": 103.6
+                                                    },
+                                                    {
+                                                        "year": 2026,
+                                                        "index": 102.65,
+                                                        "quarters": 2
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
         "/api/budget/{year}": {
             "get": {
                 "tags": [
                     "budget"
                 ],
                 "summary": "Budżet państwa w roku: plan po zmianach i wykonanie narastająco (Trezor MF, Rb-27 i Rb-28)",
-                "description": "Kwoty w zł. Plan to plan po zmianach, a nie plan z ustawy budżetowej. Wykonanie jest częściowe: do końca miesiąca `latestMonth`, najnowszego z oboma sprawozdaniami. Deficyt = dochody − wydatki (ujemny przy deficycie).",
+                "description": "Kwoty w zł. Plan to plan po zmianach, a nie plan z ustawy budżetowej. Wykonanie jest częściowe: do końca miesiąca `latestMonth`, najnowszego z oboma sprawozdaniami. Deficyt = dochody − wydatki (ujemny przy deficycie). PIT i CIT to wpływy brutto, a udziały samorządów (`pit_jst_share`, `cit_jst_share`, ujemne) są osobnymi źródłami; `jstTaxShares` rozbija je na szczeble samorządu.",
                 "operationId": "getStateBudget",
                 "parameters": [
                     {
@@ -452,7 +610,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Podsumowanie, przebieg miesięczny, dochody według źródeł i wydatki według działów.",
+                        "description": "Podsumowanie, przebieg miesięczny, dochody według źródeł, udziały samorządów w PIT i CIT oraz wydatki według działów.",
                         "headers": {},
                         "content": {
                             "application/json": {
@@ -460,7 +618,7 @@
                                     "$ref": "#/components/schemas/StateBudget"
                                 },
                                 "examples": {
-                                    "2026, styczeń": {
+                                    "2026, styczeń–wrzesień": {
                                         "value": {
                                             "year": 2026,
                                             "latestMonth": 9,
@@ -504,6 +662,22 @@
                                                         "planAfterChanges": 3.415E11,
                                                         "executed": 2.4408645672E11
                                                     }
+                                                },
+                                                {
+                                                    "code": "pit",
+                                                    "name": "Podatek dochodowy od osób fizycznych (PIT)",
+                                                    "amounts": {
+                                                        "planAfterChanges": 3.2036796E10,
+                                                        "executed": 1.5681409687004E11
+                                                    }
+                                                },
+                                                {
+                                                    "code": "pit_jst_share",
+                                                    "name": "Udziały samorządów w PIT",
+                                                    "amounts": {
+                                                        "planAfterChanges": 0.0,
+                                                        "executed": -1.63945204167E11
+                                                    }
                                                 }
                                             ],
                                             "expenditureByDivision": [
@@ -513,6 +687,102 @@
                                                     "amounts": {
                                                         "planAfterChanges": 1.90971660176E11,
                                                         "executed": 1.3187345293741E11
+                                                    }
+                                                }
+                                            ],
+                                            "jstTaxShares": [
+                                                {
+                                                    "tax": "pit",
+                                                    "level": "municipalities",
+                                                    "name": "Gminy",
+                                                    "amounts": {
+                                                        "planAfterChanges": 0.0,
+                                                        "executed": -7.4572855115E10
+                                                    }
+                                                },
+                                                {
+                                                    "tax": "pit",
+                                                    "level": "cities_with_county_rights",
+                                                    "name": "Miasta na prawach powiatu",
+                                                    "amounts": {
+                                                        "planAfterChanges": 0.0,
+                                                        "executed": -6.1629739127E10
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Brak zaimportowanych danych za ten rok.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/budget/{year}/transfers": {
+            "get": {
+                "tags": [
+                    "budget"
+                ],
+                "summary": "Komu budżet państwa przekazuje pieniądze: FUS, KRUS, NFZ, samorządy (Trezor MF, Rb-28)",
+                "description": "Kwoty w zł, ujęcie kasowe, narastająco do końca miesiąca `month` (najnowszego z oboma sprawozdaniami). Plan to plan po zmianach. Bez sprawozdań zbiorczych, więc kwoty się nie dublują. To wypływ z budżetu, nie całe przychody odbiorców (np. NFZ żyje głównie ze składki zdrowotnej).",
+                "operationId": "getBudgetTransfers",
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "path",
+                        "description": "Rok budżetowy, np. 2026",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Transfery według odbiorcy, od największego wykonania.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BudgetTransfers"
+                                },
+                                "examples": {
+                                    "2026, styczeń–wrzesień": {
+                                        "value": {
+                                            "year": 2026,
+                                            "month": 9,
+                                            "transfers": [
+                                                {
+                                                    "code": "fus",
+                                                    "name": "Fundusz Ubezpieczeń Społecznych (ZUS)",
+                                                    "amounts": {
+                                                        "planAfterChanges": 8.5752553E10,
+                                                        "executed": 4.769074634442E10
+                                                    }
+                                                },
+                                                {
+                                                    "code": "nfz",
+                                                    "name": "Narodowy Fundusz Zdrowia",
+                                                    "amounts": {
+                                                        "planAfterChanges": 3.36E10,
+                                                        "executed": 2.76E10
                                                     }
                                                 }
                                             ]
@@ -594,7 +864,7 @@
                     {
                         "name": "source",
                         "in": "query",
-                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), eli (akty prawne), budget (budżet państwa z Trezora) albo all (wszystkie po kolei)",
+                        "description": "Źródło: sejm (procesy legislacyjne, OSR, teksty projektów), mps (posłowie, kluby, komisje i wszystkie głosowania kadencji), eli (akty prawne), government (skład Rady Ministrów z postanowień Prezydenta w M.P.), budget (budżet państwa z Trezora), public_finance (szeregi czasowe MF: budżet państwa, JST, FUS, FER, FP, NFZ, fundusze BGK; dane.gov.pl, zbiór 4315), inflation (wskaźnik cen towarów i usług konsumpcyjnych z GUS BDL) albo all (wszystkie po kolei)",
                         "required": true,
                         "deprecated": false,
                         "explode": false,
@@ -605,7 +875,7 @@
                     {
                         "name": "term",
                         "in": "query",
-                        "description": "Kadencja Sejmu (domyślnie 10; sejm, eli, all)",
+                        "description": "Kadencja Sejmu (domyślnie 10; sejm, mps, eli, all)",
                         "required": false,
                         "deprecated": false,
                         "explode": false,
@@ -690,6 +960,452 @@
                     },
                     "409": {
                         "description": "Inny import już trwa.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/votings/{term}": {
+            "get": {
+                "tags": [
+                    "votings"
+                ],
+                "summary": "Głosowania Sejmu w kadencji, od najnowszych, bez głosów imiennych",
+                "operationId": "listVotings",
+                "parameters": [
+                    {
+                        "name": "term",
+                        "in": "path",
+                        "description": "Kadencja Sejmu",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "sitting",
+                        "in": "query",
+                        "description": "Tylko głosowania z tego posiedzenia",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "legislative",
+                        "in": "query",
+                        "description": "`true`: tylko głosowania z etapów procesów legislacyjnych, `false`: tylko pozostałe",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Boolean",
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Fragment tematu lub tytułu (bez względu na wielkość liter)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Numer strony, od 1",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "pageSize",
+                        "in": "query",
+                        "description": "Rekordów na stronę, 1–100 (domyślnie 20)",
+                        "required": false,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Strona listy z łączną liczbą wyników i numerami posiedzeń kadencji.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VotingPage"
+                                },
+                                "examples": {
+                                    "druk 3136, III czytanie": {
+                                        "value": {
+                                            "items": [
+                                                {
+                                                    "term": 10,
+                                                    "sitting": 67,
+                                                    "number": 63,
+                                                    "sittingDay": 3,
+                                                    "votedAt": "2026-10-22T15:55:12Z",
+                                                    "kind": "electronic",
+                                                    "title": "Pkt. 21 Sprawozdanie Komisji o rządowym projekcie ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (druki nr 3136, 3250 i 3250-A)",
+                                                    "topic": "głosowanie nad całością projektu.",
+                                                    "result": {
+                                                        "yes": 377,
+                                                        "no": 59,
+                                                        "abstain": 1
+                                                    },
+                                                    "notParticipating": 23,
+                                                    "legislative": true
+                                                }
+                                            ],
+                                            "total": 1,
+                                            "page": 1,
+                                            "pageSize": 20,
+                                            "sittings": [
+                                                67
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Kadencja nie jest liczbą.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/votings/{term}/{sitting}/{number}": {
+            "get": {
+                "tags": [
+                    "votings"
+                ],
+                "summary": "Głosowanie Sejmu z głosami imiennymi i wynikiem według klubów",
+                "operationId": "getVoting",
+                "parameters": [
+                    {
+                        "name": "term",
+                        "in": "path",
+                        "description": "Kadencja Sejmu",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "sitting",
+                        "in": "path",
+                        "description": "Numer posiedzenia",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "number",
+                        "in": "path",
+                        "description": "Numer głosowania na posiedzeniu",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Głosowanie; kluby od najliczniejszego, głosy imienne alfabetycznie.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VotingDetail"
+                                },
+                                "examples": {
+                                    "druk 3136, III czytanie": {
+                                        "value": {
+                                            "term": 10,
+                                            "sitting": 67,
+                                            "number": 63,
+                                            "sittingDay": 3,
+                                            "votedAt": "2026-10-22T15:55:12Z",
+                                            "kind": "electronic",
+                                            "title": "Pkt. 21 Sprawozdanie Komisji o rządowym projekcie ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (druki nr 3136, 3250 i 3250-A)",
+                                            "topic": "głosowanie nad całością projektu.",
+                                            "result": {
+                                                "yes": 377,
+                                                "no": 59,
+                                                "abstain": 1
+                                            },
+                                            "notParticipating": 23,
+                                            "totalVoted": 437,
+                                            "majority": "simple",
+                                            "majorityVotes": 60,
+                                            "options": [],
+                                            "legislative": true,
+                                            "processes": [
+                                                {
+                                                    "number": "3136",
+                                                    "title": "Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych"
+                                                }
+                                            ],
+                                            "clubs": [
+                                                {
+                                                    "club": "KO",
+                                                    "yes": 148,
+                                                    "no": 1,
+                                                    "abstain": 0,
+                                                    "absent": 7,
+                                                    "onList": 0
+                                                }
+                                            ],
+                                            "offClub": [
+                                                {
+                                                    "mpId": 70,
+                                                    "name": "Robert Dowhan",
+                                                    "club": "KO",
+                                                    "vote": "no",
+                                                    "clubVote": "yes"
+                                                }
+                                            ],
+                                            "votes": [
+                                                {
+                                                    "mpId": 1,
+                                                    "name": "Andrzej Adamczyk",
+                                                    "club": "PiS",
+                                                    "vote": "yes"
+                                                },
+                                                {
+                                                    "mpId": 233,
+                                                    "name": "Dorota Marek",
+                                                    "club": "KO",
+                                                    "vote": "yes"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nie ma takiego głosowania (albo import posłów go jeszcze nie pobrał).",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/sources": {
+            "get": {
+                "tags": [
+                    "sources"
+                ],
+                "summary": "Kiedy ostatnio pobraliśmy dane z każdego źródła",
+                "description": "Czas ostatniej udanej odpowiedzi (HTTP 200) zapisanej w surowych kopiach; źródło bez żadnej nie pojawia się na liście.",
+                "operationId": "listSourceFetches",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Źródła i czasy ostatniego pobrania, w kolejności alfabetycznej.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "title": "ArrayList<SourceFetch>",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SourceFetch"
+                                    }
+                                },
+                                "examples": {
+                                    "sejm": {
+                                        "value": [
+                                            {
+                                                "source": "sejm",
+                                                "lastFetchedAt": "2026-12-05T03:12:00Z"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/government/ministers": {
+            "get": {
+                "tags": [
+                    "government"
+                ],
+                "summary": "Skład Rady Ministrów w czasie: urzędy osób z postanowień Prezydenta o powołaniu i odwołaniu",
+                "description": "Bez wiceministrów (nie ma ich w Monitorze Polskim). Urzędy objęte przed 2023 r. i niczym potem niezmienione nie występują.",
+                "operationId": "listMinisterRoles",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Najpierw urzędy sprawowane dziś (alfabetycznie), potem od ostatnio zakończonych.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "title": "ArrayList<MinisterRoleDto>",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MinisterRoleDto"
+                                    }
+                                },
+                                "examples": {
+                                    "Minister Finansów i Gospodarki": {
+                                        "value": [
+                                            {
+                                                "office": "Minister Finansów i Gospodarki",
+                                                "person": "Andrzej Domański",
+                                                "startedOn": "2025-07-24",
+                                                "source": "MP/2025/690"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/api/public-finance/entities/{entity}": {
+            "get": {
+                "tags": [
+                    "public-finance"
+                ],
+                "summary": "Szeregi kwartalne podmiotu sektora finansów publicznych: przychody, koszty i wynik (MF, dane.gov.pl, zbiór 4315)",
+                "description": "Wartości za kwartał, nie narastająco (rok = suma czterech kwartałów), w jednostce wiersza: `mln zł` (BP, FUS, FER, FP, NFZ, BGK) albo `mld zł` (JST). Ujęcia się różnią: budżet państwa i JST kasowo, fundusze według planów finansowych. Podmiotów nie należy sumować: dotacje z budżetu są też przychodem funduszy i JST. Wiersze w kolejności arkusza MF; podpozycje („w tym”, „ze składek”) bez wcięć.",
+                "operationId": "getPublicFinanceEntity",
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "description": "Arkusz MF: BP, JST, FUS, FER, FP, NFZ albo BGK (wielkość liter bez znaczenia)",
+                        "required": true,
+                        "deprecated": false,
+                        "explode": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pozycje podmiotu z wartościami kwartalnymi od najstarszego kwartału.",
+                        "headers": {},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicFinanceEntity"
+                                },
+                                "examples": {
+                                    "NFZ, 2025": {
+                                        "value": {
+                                            "entity": "NFZ",
+                                            "sourceUrl": "https://api.dane.gov.pl/media/resources/20261102/Szeregi_czasowe__finanse_publiczne.xlsx",
+                                            "fetchedAt": "2026-12-11T03:20:00Z",
+                                            "rows": [
+                                                {
+                                                    "subject": "Narodowy Fundusz Zdrowia",
+                                                    "item": "Przychody",
+                                                    "unit": "mln zł",
+                                                    "values": [
+                                                        {
+                                                            "year": 2025,
+                                                            "quarter": 4,
+                                                            "value": 56046.79085
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "subject": "Narodowy Fundusz Zdrowia",
+                                                    "item": "ze składek",
+                                                    "unit": "mln zł",
+                                                    "values": [
+                                                        {
+                                                            "year": 2025,
+                                                            "quarter": 4,
+                                                            "value": 43714.99509
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nieznany podmiot albo szeregów jeszcze nie zaimportowano.",
                         "headers": {},
                         "content": {
                             "application/json": {
@@ -952,6 +1668,51 @@
                         "items": {
                             "$ref": "#/components/schemas/StageDto"
                         }
+                    },
+                    "votingKey": {
+                        "$ref": "#/components/schemas/VotingKeyDto"
+                    },
+                    "rapporteur": {
+                        "$ref": "#/components/schemas/RapporteurDto"
+                    }
+                }
+            },
+            "VotingKeyDto": {
+                "title": "VotingKeyDto",
+                "required": [
+                    "number",
+                    "sitting"
+                ],
+                "type": "object",
+                "properties": {
+                    "sitting": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "number": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "RapporteurDto": {
+                "title": "RapporteurDto",
+                "required": [
+                    "mpId",
+                    "name"
+                ],
+                "type": "object",
+                "properties": {
+                    "mpId": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
                     }
                 }
             },
@@ -1114,6 +1875,53 @@
                     "balance"
                 ]
             },
+            "SponsorDto": {
+                "title": "SponsorDto",
+                "required": [
+                    "name",
+                    "representative"
+                ],
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "mpId": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32",
+                        "nullable": true
+                    },
+                    "representative": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    }
+                }
+            },
+            "GovernmentRepresentativeDto": {
+                "title": "GovernmentRepresentativeDto",
+                "required": [
+                    "office"
+                ],
+                "type": "object",
+                "properties": {
+                    "office": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "person": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "appointedBy": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
             "ProcessDetail": {
                 "title": "ProcessDetail",
                 "required": [
@@ -1121,6 +1929,8 @@
                     "citedActs",
                     "osr",
                     "process",
+                    "representatives",
+                    "sponsors",
                     "stages"
                 ],
                 "type": "object",
@@ -1160,6 +1970,60 @@
                     },
                     "osr": {
                         "$ref": "#/components/schemas/OsrDto"
+                    },
+                    "sponsors": {
+                        "title": "ArrayList<SponsorDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SponsorDto"
+                        }
+                    },
+                    "representatives": {
+                        "title": "ArrayList<GovernmentRepresentativeDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GovernmentRepresentativeDto"
+                        }
+                    }
+                }
+            },
+            "BudgetYear": {
+                "title": "BudgetYear",
+                "required": [
+                    "expenditureByDivision",
+                    "month",
+                    "revenueBySource",
+                    "totals",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "year": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "month": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/BudgetMonth"
+                    },
+                    "revenueBySource": {
+                        "title": "ArrayList<BudgetLine>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetLine"
+                        }
+                    },
+                    "expenditureByDivision": {
+                        "title": "ArrayList<BudgetLine>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetLine"
+                        }
                     }
                 }
             },
@@ -1231,10 +2095,109 @@
                     }
                 }
             },
+            "Inflation": {
+                "title": "Inflation",
+                "required": [
+                    "fetchedAt",
+                    "sourceUrl",
+                    "years"
+                ],
+                "type": "object",
+                "properties": {
+                    "sourceUrl": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fetchedAt": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "years": {
+                        "title": "ArrayList<InflationYear>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InflationYear"
+                        }
+                    }
+                }
+            },
+            "InflationYear": {
+                "title": "InflationYear",
+                "required": [
+                    "index",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "year": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "index": {
+                        "title": "Double",
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "quarters": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32",
+                        "nullable": true
+                    }
+                }
+            },
+            "BudgetHistory": {
+                "title": "BudgetHistory",
+                "required": [
+                    "years"
+                ],
+                "type": "object",
+                "properties": {
+                    "years": {
+                        "title": "ArrayList<BudgetYear>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetYear"
+                        }
+                    },
+                    "inflation": {
+                        "$ref": "#/components/schemas/Inflation"
+                    }
+                }
+            },
+            "JstTaxShare": {
+                "title": "JstTaxShare",
+                "required": [
+                    "amounts",
+                    "level",
+                    "name",
+                    "tax"
+                ],
+                "type": "object",
+                "properties": {
+                    "tax": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "level": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "amounts": {
+                        "$ref": "#/components/schemas/BudgetAmounts"
+                    }
+                }
+            },
             "StateBudget": {
                 "title": "StateBudget",
                 "required": [
                     "expenditureByDivision",
+                    "jstTaxShares",
                     "latestMonth",
                     "months",
                     "revenueBySource",
@@ -1271,6 +2234,41 @@
                         }
                     },
                     "expenditureByDivision": {
+                        "title": "ArrayList<BudgetLine>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BudgetLine"
+                        }
+                    },
+                    "jstTaxShares": {
+                        "title": "ArrayList<JstTaxShare>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/JstTaxShare"
+                        }
+                    }
+                }
+            },
+            "BudgetTransfers": {
+                "title": "BudgetTransfers",
+                "required": [
+                    "month",
+                    "transfers",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "year": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "month": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "transfers": {
                         "title": "ArrayList<BudgetLine>",
                         "type": "array",
                         "items": {
@@ -1350,10 +2348,579 @@
                 "type": "string",
                 "enum": [
                     "sejm",
+                    "mps",
                     "eli",
+                    "government",
                     "budget",
+                    "public_finance",
+                    "inflation",
                     "all"
                 ]
+            },
+            "VotingSummaryDto": {
+                "title": "VotingSummaryDto",
+                "required": [
+                    "kind",
+                    "legislative",
+                    "notParticipating",
+                    "number",
+                    "result",
+                    "sitting",
+                    "sittingDay",
+                    "term",
+                    "title",
+                    "votedAt"
+                ],
+                "type": "object",
+                "properties": {
+                    "term": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sitting": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "number": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sittingDay": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "votedAt": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/VotingKindDto"
+                    },
+                    "title": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "topic": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/VotingDto"
+                    },
+                    "notParticipating": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "legislative": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    }
+                }
+            },
+            "VotingKindDto": {
+                "title": "VotingKindDto",
+                "type": "string",
+                "enum": [
+                    "electronic",
+                    "traditional",
+                    "on_list",
+                    "other"
+                ]
+            },
+            "VotingPage": {
+                "title": "VotingPage",
+                "required": [
+                    "items",
+                    "page",
+                    "pageSize",
+                    "sittings",
+                    "total"
+                ],
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "title": "ArrayList<VotingSummaryDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VotingSummaryDto"
+                        }
+                    },
+                    "total": {
+                        "title": "Long",
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "page": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "pageSize": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sittings": {
+                        "title": "ArrayList<Int>",
+                        "type": "array",
+                        "items": {
+                            "title": "Int",
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                }
+            },
+            "VotingMajorityDto": {
+                "title": "VotingMajorityDto",
+                "type": "string",
+                "enum": [
+                    "simple",
+                    "absolute",
+                    "statutory",
+                    "absolute_statutory",
+                    "three_fifths",
+                    "other"
+                ]
+            },
+            "VotingOptionDto": {
+                "title": "VotingOptionDto",
+                "required": [
+                    "index",
+                    "option",
+                    "votes"
+                ],
+                "type": "object",
+                "properties": {
+                    "index": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "option": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "votes": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "VotingProcessDto": {
+                "title": "VotingProcessDto",
+                "required": [
+                    "number",
+                    "title"
+                ],
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "title": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                }
+            },
+            "ClubResultDto": {
+                "title": "ClubResultDto",
+                "required": [
+                    "absent",
+                    "abstain",
+                    "no",
+                    "onList",
+                    "yes"
+                ],
+                "type": "object",
+                "properties": {
+                    "club": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "yes": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "no": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "abstain": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "absent": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "onList": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "OffClubVoteDto": {
+                "title": "OffClubVoteDto",
+                "required": [
+                    "club",
+                    "clubVote",
+                    "mpId",
+                    "name",
+                    "vote"
+                ],
+                "type": "object",
+                "properties": {
+                    "mpId": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "club": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "vote": {
+                        "$ref": "#/components/schemas/VoteDto"
+                    },
+                    "clubVote": {
+                        "$ref": "#/components/schemas/VoteDto"
+                    }
+                }
+            },
+            "VoteDto": {
+                "title": "VoteDto",
+                "type": "string",
+                "enum": [
+                    "yes",
+                    "no",
+                    "abstain",
+                    "absent",
+                    "on_list",
+                    "other"
+                ]
+            },
+            "MpVoteDto": {
+                "title": "MpVoteDto",
+                "required": [
+                    "mpId",
+                    "name",
+                    "vote"
+                ],
+                "type": "object",
+                "properties": {
+                    "mpId": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "club": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "vote": {
+                        "$ref": "#/components/schemas/VoteDto"
+                    }
+                }
+            },
+            "VotingDetail": {
+                "title": "VotingDetail",
+                "required": [
+                    "clubs",
+                    "kind",
+                    "legislative",
+                    "notParticipating",
+                    "number",
+                    "offClub",
+                    "options",
+                    "processes",
+                    "result",
+                    "sitting",
+                    "sittingDay",
+                    "term",
+                    "title",
+                    "totalVoted",
+                    "votedAt",
+                    "votes"
+                ],
+                "type": "object",
+                "properties": {
+                    "term": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sitting": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "number": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sittingDay": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "votedAt": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/VotingKindDto"
+                    },
+                    "title": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "topic": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/VotingDto"
+                    },
+                    "notParticipating": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalVoted": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "majority": {
+                        "$ref": "#/components/schemas/VotingMajorityDto"
+                    },
+                    "majorityVotes": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32",
+                        "nullable": true
+                    },
+                    "options": {
+                        "title": "ArrayList<VotingOptionDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VotingOptionDto"
+                        }
+                    },
+                    "legislative": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    },
+                    "processes": {
+                        "title": "ArrayList<VotingProcessDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VotingProcessDto"
+                        }
+                    },
+                    "clubs": {
+                        "title": "ArrayList<ClubResultDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClubResultDto"
+                        }
+                    },
+                    "offClub": {
+                        "title": "ArrayList<OffClubVoteDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OffClubVoteDto"
+                        }
+                    },
+                    "votes": {
+                        "title": "ArrayList<MpVoteDto>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MpVoteDto"
+                        }
+                    }
+                }
+            },
+            "SourceFetch": {
+                "title": "SourceFetch",
+                "required": [
+                    "lastFetchedAt",
+                    "source"
+                ],
+                "type": "object",
+                "properties": {
+                    "source": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "lastFetchedAt": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                }
+            },
+            "MinisterRoleDto": {
+                "title": "MinisterRoleDto",
+                "required": [
+                    "office",
+                    "person",
+                    "source"
+                ],
+                "type": "object",
+                "properties": {
+                    "office": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "person": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "startedOn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "endedOn": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "source": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "endSource": {
+                        "title": "String",
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "PublicFinanceRow": {
+                "title": "PublicFinanceRow",
+                "required": [
+                    "item",
+                    "subject",
+                    "unit",
+                    "values"
+                ],
+                "type": "object",
+                "properties": {
+                    "subject": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "item": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "unit": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "values": {
+                        "title": "ArrayList<QuarterValue>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuarterValue"
+                        }
+                    }
+                }
+            },
+            "QuarterValue": {
+                "title": "QuarterValue",
+                "required": [
+                    "quarter",
+                    "value",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "year": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "quarter": {
+                        "title": "Int",
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "value": {
+                        "title": "Double",
+                        "type": "number",
+                        "format": "double"
+                    }
+                }
+            },
+            "PublicFinanceEntity": {
+                "title": "PublicFinanceEntity",
+                "required": [
+                    "entity",
+                    "fetchedAt",
+                    "rows",
+                    "sourceUrl"
+                ],
+                "type": "object",
+                "properties": {
+                    "entity": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "sourceUrl": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fetchedAt": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "rows": {
+                        "title": "ArrayList<PublicFinanceRow>",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicFinanceRow"
+                        }
+                    }
+                }
             }
         },
         "examples": {}

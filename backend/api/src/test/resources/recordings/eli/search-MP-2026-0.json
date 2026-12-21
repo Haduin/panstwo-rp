@@ -1,0 +1,123 @@
+{
+ "count": 2,
+ "offset": 0,
+ "totalCount": 2,
+ "searchQuery": {
+  "comparator": {
+   "column": "publisher",
+   "dir": "asc"
+  },
+  "dateEffectType": "NONE",
+  "dateType": "NONE",
+  "exile": false,
+  "keyword": [],
+  "position": -1,
+  "pubDateType": "NONE",
+  "publisher": "MP",
+  "publisherName": "Monitor Polski",
+  "statusInForce": false,
+  "title": "postanowienie prezydenta",
+  "type": [],
+  "volume": -1,
+  "year": 2026
+ },
+ "items": [
+  {
+   "address": "WMP20260001165",
+   "announcementDate": "2026-11-19",
+   "changeDate": "2026-11-23T10:39:43",
+   "displayAddress": "M.P. 2026 poz. 1165",
+   "pos": 1165,
+   "promulgation": "2026-11-20",
+   "publisher": "MP",
+   "status": "akt indywidualny",
+   "textHTML": false,
+   "textPDF": true,
+   "title": "Postanowienie Prezydenta Rzeczypospolitej Polskiej z dnia 19 listopada 2026 r. nr 1131.31.2026 o zmianie w składzie Rady Ministrów",
+   "type": "Postanowienie",
+   "volume": 0,
+   "year": 2026,
+   "authorizedBody": [],
+   "directives": [],
+   "inForce": "IN_FORCE",
+   "keywords": [
+    "ministrowie"
+   ],
+   "keywordsNames": [
+    "Rada Ministrów"
+   ],
+   "obligated": [],
+   "previousTitle": [],
+   "prints": [],
+   "references": {
+    "Podstawa prawna": [
+     {
+      "id": "DU/1997/483"
+     }
+    ],
+    "Podstawa prawna z art.": [
+     {
+      "id": "DU/1997/483",
+      "art": "art. 161"
+     }
+    ]
+   },
+   "releasedBy": [
+    "PREZYDENT RZECZYPOSPOLITEJ POLSKIEJ"
+   ],
+   "texts": [
+    {
+     "fileName": "M20261165.pdf",
+     "type": "O"
+    },
+    {
+     "fileName": "M20261165.pdf",
+     "type": "I"
+    }
+   ],
+   "ELI": "MP/2026/1165"
+  },
+  {
+   "address": "WMP20260001127",
+   "announcementDate": "2026-09-17",
+   "changeDate": "2026-11-12T10:06:28",
+   "displayAddress": "M.P. 2026 poz. 1127",
+   "pos": 1127,
+   "promulgation": "2026-11-09",
+   "publisher": "MP",
+   "status": "akt indywidualny",
+   "textHTML": false,
+   "textPDF": true,
+   "title": "Postanowienie Prezydenta Rzeczypospolitej Polskiej z dnia 17 września 2026 r. nr rej. 560/2026 o nadaniu orderu",
+   "type": "Postanowienie",
+   "volume": 0,
+   "year": 2026,
+   "authorizedBody": [],
+   "directives": [],
+   "entryIntoForce": "2026-09-17",
+   "inForce": "IN_FORCE",
+   "keywords": [
+    "ordery, odznaczenia i odznaki"
+   ],
+   "keywordsNames": [],
+   "obligated": [],
+   "previousTitle": [],
+   "prints": [],
+   "references": {},
+   "releasedBy": [
+    "PREZYDENT RZECZYPOSPOLITEJ POLSKIEJ"
+   ],
+   "texts": [
+    {
+     "fileName": "M20261127.pdf",
+     "type": "O"
+    },
+    {
+     "fileName": "M20261127.pdf",
+     "type": "I"
+    }
+   ],
+   "ELI": "MP/2026/1127"
+  }
+ ]
+}

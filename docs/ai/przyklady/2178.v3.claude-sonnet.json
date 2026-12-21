@@ -1,0 +1,76 @@
+{
+  "summary": "Ustawa z dnia 13 lutego 2026 r. zmienia dwie ustawy. Podnosi opłatę, którą wydawca wnosi z wnioskiem o dopuszczenie podręcznika do użytku szkolnego: z przedziału od 800 zł do 6000 zł na przedział od 2800 zł do 14 000 zł. Zwiększa limity wydatków z budżetu państwa na podręczniki i materiały dla uczniów szkół podstawowych w 2026 r. i 2027 r. oraz ustala nowe limity na lata 2028–2035. Pozwala też Radzie Ministrów szybciej, do 30 marca 2026 r., ustalić nowe maksymalne kwoty dotacji na podręczniki, tak aby obowiązywały od 1 kwietnia 2026 r.",
+  "affected": [
+    {
+      "group": "wydawcy podręczników szkolnych",
+      "how": "Za wniosek o dopuszczenie podręcznika do użytku szkolnego zapłacą opłatę z przedziału od 2800 zł do 14 000 zł zamiast od 800 zł do 6000 zł. Uzasadnienie zakłada, że maksymalna opłata 14 000 zł będzie dotyczyć podręczników w postaci elektronicznej. Dokładne stawki ma określić późniejsze rozporządzenie ministra. Zmiana działa od 2026-06-01.",
+      "basis": ["art. 1", "obowiązujący art. 22an ust. 4 ustawy o systemie oświaty", "uzasadnienie", "OSR pkt 4"]
+    },
+    {
+      "group": "rzeczoznawcy opiniujący podręczniki",
+      "how": "Według uzasadnienia wyższa opłata ma pozwolić na wyższe wynagrodzenie za opinię o podręczniku. Obecnie jest to 1600 zł brutto na jednego rzeczoznawcę. OSR zakłada kwotę 2800 zł brutto. Uzasadnienie zapowiada też zmianę rozporządzenia, które zwiększy liczbę wymaganych opinii z trzech do czterech (podręcznik papierowy) lub do pięciu (podręcznik elektroniczny). Same te zmiany nie wynikają wprost z tekstu ustawy.",
+      "basis": ["uzasadnienie", "OSR pkt 4", "OSR pkt 6"]
+    },
+    {
+      "group": "wydawcy podręczników, materiałów edukacyjnych i ćwiczeniowych dla szkół podstawowych",
+      "how": "Wyższe limity wydatków budżetu państwa mają umożliwić wyższe maksymalne kwoty dotacji na ucznia. OSR wskazuje wzrost przychodów wydawców. Uzasadnienie szacuje jednak, że nie przełoży się to na wzrost ich dochodów, z powodu wzrostu cen towarów i usług potrzebnych do wytworzenia podręczników.",
+      "basis": ["uzasadnienie", "OSR pkt 4"]
+    },
+    {
+      "group": "jednostki samorządu terytorialnego (JST) prowadzące publiczne szkoły podstawowe i uczniowie tych szkół",
+      "how": "Uczniowie mają prawo do bezpłatnych podręczników, a JST dostaje na to dotację celową z budżetu państwa, udzielaną przez wojewodę. Ustawa nie zmienia tych zasad. Zmienia limity wydatków i otwiera drogę do podwyższenia maksymalnych kwot dotacji na ucznia. Według uzasadnienia planowane nowe kwoty to np. 119 zł na ucznia w klasach I–III (podręczniki) zamiast obecnych 99 zł oraz 396 zł w klasach VII i VIII zamiast 330 zł. Kwoty ma ustalić rozporządzenie Rady Ministrów, a nie ta ustawa.",
+      "basis": ["obowiązujący art. 54 ust. 1 ustawy o finansowaniu zadań oświatowych", "obowiązujący art. 55 ust. 3 ustawy o finansowaniu zadań oświatowych", "uzasadnienie"]
+    },
+    {
+      "group": "organy prowadzące szkoły podstawowe i dyrektorzy szkół",
+      "how": "Szybsze wydanie rozporządzenia ma pozwolić organom prowadzącym wnioskować od 1 kwietnia 2026 r. o dotację w nowych, wyższych kwotach na rok szkolny 2026/2027. Dyrektorzy szkół mają wcześniej przekazywać organom informacje potrzebne do ustalenia dotacji.",
+      "basis": ["art. 3 ust. 1", "art. 3 ust. 2", "uzasadnienie"]
+    },
+    {
+      "group": "budżet państwa (część 30 – Oświata i wychowanie oraz rezerwa celowa poz. 26)",
+      "how": "Z budżetu państwa mają być pokrywane wyższe wydatki na dotację celową na podręczniki. Wydatki na dopuszczanie podręczników są finansowane z części 30. Opłaty wnoszone przez wydawców są dochodem budżetu państwa.",
+      "basis": ["OSR pkt 6", "art. 2"]
+    }
+  ],
+  "legal_changes": [
+    {
+      "act": "ustawa z dnia 7 września 1991 r. o systemie oświaty",
+      "what": "Zmienia się art. 22an ust. 4. Opłata, którą wnosi podmiot wnioskujący o dopuszczenie podręcznika do użytku szkolnego, wynosi od 2800 zł do 14 000 zł. Przed zmianą było od 800 zł do 6000 zł.",
+      "basis": ["art. 1", "obowiązujący art. 22an ust. 4 ustawy o systemie oświaty"],
+      "entry_into_force": "2026-06-01"
+    },
+    {
+      "act": "ustawa z dnia 27 października 2017 r. o finansowaniu zadań oświatowych",
+      "what": "Zmienia się art. 120 ust. 1 (maksymalny limit wydatków z budżetu państwa na podręczniki i materiały dla szkół podstawowych). Limit na 2026 r. rośnie z 475 mln zł do 593 mln zł. Limit na 2027 r. rośnie z 536 mln zł do 625 mln zł. Dodane są nowe limity: 2028 r. – 469 mln zł, 2029 r. – 587 mln zł, 2030 r. – 617 mln zł, 2031 r. – 448 mln zł, 2032 r. – 548 mln zł, 2033 r. – 573 mln zł, 2034 r. – 408 mln zł, 2035 r. – 497 mln zł. Wcześniej limity były ustalone tylko do 2027 r.",
+      "basis": ["art. 2", "obowiązujący art. 120 ust. 1 ustawy o finansowaniu zadań oświatowych", "uzasadnienie"],
+      "entry_into_force": "2026-03-13"
+    },
+    {
+      "act": "ustawa z dnia 27 października 2017 r. o finansowaniu zadań oświatowych (przepis przejściowy, jednorazowy)",
+      "what": "Jeśli w 2026 r. zostanie dokonana weryfikacja maksymalnych kwot dotacji, Rada Ministrów może je ustalić do 30 marca 2026 r. Dotąd termin wynosił do końca sierpnia roku weryfikacji. Nowe kwoty obowiązują wtedy od 1 kwietnia 2026 r. Zwykle obowiązują dopiero od roku budżetowego po roku weryfikacji. Ta zasada (art. 55 ust. 8) w tym przypadku nie jest stosowana.",
+      "basis": ["art. 3 ust. 1", "art. 3 ust. 2", "obowiązujący art. 55 ust. 8 ustawy o finansowaniu zadań oświatowych", "obowiązujący art. 55 ust. 10 ustawy o finansowaniu zadań oświatowych"],
+      "entry_into_force": "2026-03-13"
+    }
+  ],
+  "budget_impact": {
+    "summary": "OSR przewiduje dodatkowe wydatki budżetu państwa w latach 2026–2035: 4354,0 mln zł łącznie, w tym 118,0 mln zł w 2026 r. i 89,0 mln zł w 2027 r. Dochody według tabeli OSR to 0, a JST i pozostałe jednostki nie mają skutków. Zmiana opłat za dopuszczenie podręczników jest według OSR neutralna dla budżetu państwa. Środki mają pochodzić z budżetu państwa, z rezerwy celowej w poz. 26.",
+    "mechanism": "Wydatki wynikają ze zmiany art. 120 ust. 1 ustawy o finansowaniu zadań oświatowych (art. 2 ustawy): podwyższenia limitów na 2026 r. i 2027 r. oraz nowych limitów na lata 2028–2035. Limity zostały obliczone przy założeniu podwyższenia maksymalnych kwot dotacji na ucznia o 20 %. Limit jest górną granicą wydatków, a nie kwotą gwarantowaną. Przy zagrożeniu jego przekroczenia kwoty dotacji na ucznia są pomniejszane (obowiązujący art. 120 ust. 3). Zmiana opłaty z art. 1 nie powoduje skutków netto, bo OSR zakłada, że wydatki na umowy z rzeczoznawcami nie przekroczą wysokości opłat wniesionych przez wydawców.",
+    "assumptions": [
+      "Kwoty z tabeli OSR pkt 6 to łączny skutek dla sektora finansów publicznych ze wszystkich tytułów naraz. Dotyczy to dwóch tytułów: opłat za dopuszczenie podręczników (OSR opisuje je jako neutralne dla budżetu państwa) oraz limitów wydatków na dotację podręcznikową. Wydatki w tabeli, w latach 2028–2035, zgadzają się liczbowo z nowymi limitami z art. 120 ust. 1.",
+      "Opłaty wnoszone przez wydawców to dochód budżetu państwa. Wydatki na umowy z rzeczoznawcami nie przekroczą wysokości tych opłat. OSR zakłada, że większość opłat za podręcznik papierowy wyniesie 11 200 zł.",
+      "Liczba wniosków o dopuszczenie podręczników: 300 rocznie w latach 2026–2028 (opłaty 3,4 mln zł rocznie), 250 w latach 2029–2030 (2,8 mln zł rocznie), 150 od 2031 r. (1,7 mln zł rocznie), oszacowana na podstawie wniosków z lat 2017–2019 i następnych.",
+      "Limity na lata 2026–2035 uwzględniają podwyższenie o 20 % maksymalnych kwot dotacji celowej, skumulowany wzrost cen towarów i usług konsumpcyjnych w latach 2015–2026 (61,5 %), prognozowaną liczbę uczniów i 7 % rezerwę na wahania liczby uczniów.",
+      "OSR uwzględnia także około 107 tys. uczniów z Ukrainy, rosnącą liczbę uczniów z orzeczeniem o potrzebie kształcenia specjalnego oraz ograniczenia wydatków wynikające z procedury nadmiernego deficytu.",
+      "Dotacja na zakup podręczników jest udzielana co 3 lata, a dotacja na materiały ćwiczeniowe co roku."
+    ],
+    "basis": ["art. 2", "obowiązujący art. 120 ust. 1 ustawy o finansowaniu zadań oświatowych", "obowiązujący art. 120 ust. 3 ustawy o finansowaniu zadań oświatowych", "OSR pkt 6", "uzasadnienie"]
+  },
+  "uncertainties": [
+    "Analiza opiera się na tekście projektu ustawy (druk 2178). Ustawa uchwalona mogła zostać zmieniona poprawkami Sejmu lub Senatu, więc jej brzmienie i kwoty mogą się różnić od opisanych.",
+    "Ustawa zmienia limity wydatków, a nie same kwoty dotacji na ucznia. Kwoty podane w uzasadnieniu (np. 119 zł, 396 zł) to planowane wartości z przyszłego rozporządzenia Rady Ministrów. Nie wynikają z tekstu ustawy i nie wiadomo, czy zostaną ustalone w takiej wysokości.",
+    "Wysokość opłat za dopuszczenie podręcznika ustawa określa tylko jako przedział. Konkretne stawki ma ustalić rozporządzenie ministra. Uzasadnienie podaje, że większość opłat za podręcznik papierowy wyniesie około 11 000 zł, a OSR podaje 11 200 zł. Tekst nie rozstrzyga, która kwota jest właściwa.",
+    "Tabela OSR pkt 6 pokazuje dochody 0, a część „Dodatkowe informacje” opisuje dochody z opłat i wydatki na rzeczoznawców, które się równoważą. Tekst nie wyjaśnia wprost, jak te dwie informacje są ze sobą powiązane w tabeli.",
+    "Limity wydatków to górne granice. Rzeczywiste wydatki zależą m.in. od liczby uczniów i od późniejszej weryfikacji kwot dotacji. Dane z OSR to prognoza rządu, a nie wykonanie budżetu.",
+    "Tekst nie rozstrzyga, czy Rada Ministrów faktycznie wyda rozporządzenie do 30 marca 2026 r. Przepis art. 3 dotyczy sytuacji, w której weryfikacja w 2026 r. zostanie dokonana."
+  ]
+}

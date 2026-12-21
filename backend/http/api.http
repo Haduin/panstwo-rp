@@ -20,8 +20,20 @@ POST {{baseUrl}}/api/import-runs?source=all&term=10&year=2026
 ### Uruchom import Sejmu (przyrostowo po changeDate)
 POST {{baseUrl}}/api/import-runs?source=sejm&term=10&year=2026
 
+### Uruchom import posłów, klubów, komisji i głosowań (przyrostowo: tylko nowe głosowania)
+POST {{baseUrl}}/api/import-runs?source=mps&term=10
+
+### Głosowanie z wynikiem według klubów i głosami imiennymi (druk 3136, III czytanie)
+GET {{baseUrl}}/api/votings/10/67/63
+
+### Lista głosowań kadencji: tylko ustawowe, z frazą
+GET {{baseUrl}}/api/votings/10?legislative=true&q=akcyz
+
 ### Uruchom import ELI (ustawy z nowym adresem ELI i akty przywołane)
 POST {{baseUrl}}/api/import-runs?source=eli&term=10
+
+### Uruchom import składu Rady Ministrów (nowe postanowienia Prezydenta w M.P. od 2023 r.)
+POST {{baseUrl}}/api/import-runs?source=government
 
 ### Przelicz dane ze wszystkich źródeł z surowych kopii, bez zapytań
 POST {{baseUrl}}/api/import-runs?source=all&term=10&year=2026&rederive=true
@@ -31,6 +43,12 @@ POST {{baseUrl}}/api/import-runs?source=budget&year=2026
 
 ### Budżet państwa 2026: plan po zmianach i wykonanie
 GET {{baseUrl}}/api/budget/2026
+
+### Uruchom import szeregów czasowych MF (dane.gov.pl, zbiór 4315; plik pobierany tylko, gdy MF opublikował nowy)
+POST {{baseUrl}}/api/import-runs?source=public_finance
+
+### Samorządy (JST): dochody, udziały w PIT i CIT, wydatki, wynik; wartości kwartalne w mld zł
+GET {{baseUrl}}/api/public-finance/entities/JST
 
 ### Nieznane źródło (400)
 POST {{baseUrl}}/api/import-runs?source=gus

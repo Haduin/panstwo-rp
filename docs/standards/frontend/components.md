@@ -39,7 +39,7 @@ Propsy z cudzego typu jako alias z komentarzem: `export type CrumbLinkProps = An
 **Dlaczego:** kontrakt komponentu jest w jednym miejscu, łatwo go znaleźć i opisać. Pilnuje tego `app/conventions.test.ts`.
 
 ### Plik powstaje tylko, gdy ma treść
-**Rób:** komponent bez stanu i logiki to `.tsx` z ewentualnym `.props.ts` i `.css` (`source-note/`, `ai-soon/`, `act-link/`); komponent bez propsów nie ma `.props.ts` (`list-loading/`).
+**Rób:** komponent bez stanu i logiki to `.tsx` z ewentualnym `.props.ts` i `.css` (`ai-soon/`, `act-link/`); komponent bez propsów nie ma `.props.ts` (`list-loading/`).
 **Unikaj:** pustych `.hook.ts` i `.utils.ts` „na zapas”.
 **Dlaczego:** pliki tworzone dla porządku to szum, który trzeba otwierać i utrzymywać.
 

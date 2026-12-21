@@ -1,0 +1,3328 @@
+{
+ "entity": "JST",
+ "sourceUrl": "https://api.dane.gov.pl/media/resources/20261102/Szeregi_czasowe__finanse_publiczne.xlsx",
+ "fetchedAt": "2026-12-11T03:20:00Z",
+ "rows": [
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Dochody ogółem",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 51.5899
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 45.7457
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 47.4018
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": 49.5998
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 53.5536
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 46.6908
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 47.7296
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 51.0449
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 53.6878
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 53.983
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 52.390379
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 53.607751
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 62.175526
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 54.097288
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 55.363594
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 58.242333
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 65.315304
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 60.40625
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 61.894103
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 64.230762
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 69.050446
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 65.106429
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 70.838146
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 73.512093
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 76.710884
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 70.320704
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 79.579768
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 78.31875
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 83.005719
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 80.088725
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 75.594306
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 94.720356
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 89.736723
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 81.090766
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 79.937285
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 94.90817
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 90.994927
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 81.130875
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 93.167418
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 96.722067
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 113.312134
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 102.21849
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 100.718198
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 115.162581
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 140.046446
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 109.667389
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 111.580723
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 106.91758
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 148.953574
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 118.087019
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Dochody własne",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 25.0456
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 23.0852
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 24.3687
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": 26.0932
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 26.5181
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 23.9267
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 25.1573
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 27.8389
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 27.7105
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 25.3702
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 25.470316
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 28.132452
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 29.171839
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 26.724209
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 27.049914
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 30.299311
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 31.393181
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 30.135513
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 29.504081
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 33.009369
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 32.469586
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 33.280562
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 32.638942
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 37.379498
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 33.402471
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 31.027064
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 39.291773
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 42.635176
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 37.720983
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 41.749994
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 35.455519
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 43.693152
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 41.560145
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 42.616208
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 36.490998
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 54.538643
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 46.395433
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 43.234942
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 43.10431
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 46.522644
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 55.07633
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 51.032451
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 50.919415
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 60.626636
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 105.315793
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 75.309782
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 74.879072
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 63.943232
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 114.283886
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 83.716813
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Podatek dochodowy od osób prawnych",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 1.9603
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 1.2346
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 1.4968
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": 1.7488
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 2.3352
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 1.3679
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 1.5175
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 1.8555
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 2.3844
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 1.4743
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 1.60733
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 1.975168
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 2.813694
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 1.671879
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 1.733282
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 2.162249
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 2.617508
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 2.602253
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 2.007424
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 2.470449
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 2.884161
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 3.283111
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 2.152162
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 2.582201
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 2.635294
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 3.445338
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 2.267304
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 2.977548
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 2.798041
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 4.732334
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 2.768917
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 4.000682
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 3.774992
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 3.793851
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 3.792479
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 3.792468
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 5.453171
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 5.453326
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 5.453253
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 5.453262
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 6.592548
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 6.59262
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 6.592536
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 6.592585
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 7.039829
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 7.03845
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 7.039718
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 7.039344
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 6.8662
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 6.866302
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Podatek dochodowy od osób fizycznych",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 7.5972
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 7.782
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 9.2268
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": 10.4994
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 8.3419
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 8.6036
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 9.8656
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 11.289
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 9.2076
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 9.4354
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 10.463532
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 12.001602
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 9.612471
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 10.416611
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 11.43227
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 13.424078
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 11.351348
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 11.732297
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 12.838655
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 14.98562
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 11.910359
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 14.116975
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 14.721509
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 15.391434
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 11.902066
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 12.351154
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 14.275091
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 16.549303
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 12.831405
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 15.167544
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 15.445624
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 18.636848
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 13.49291
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 13.491995
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 13.492453
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 27.165451
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 12.933844
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 12.933844
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 12.933844
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 12.933859
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 18.09805
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 18.09805
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 18.09805
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 26.314861
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 66.723246
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 40.020116
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 40.024208
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 26.685031
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 74.304951
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 44.568359
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Dotacje celowe",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 5.8189
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 7.078
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 6.8807
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": 9.1161
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 6.0674
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 7.2989
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 7.085
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 8.9614
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 5.9173
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 13.1172
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 13.538741
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 14.717847
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 12.536107
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 13.319394
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 13.531024
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 14.760443
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 11.95079
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 13.589217
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 14.815021
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 15.123581
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 12.053794
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 13.810476
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 18.838188
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 18.45457
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 16.967664
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 18.442919
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 19.63369
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 18.033752
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 17.713302
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 18.366373
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 20.131328
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 21.483915
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 19.802278
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 16.562068
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 22.286556
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 21.102366
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 12.156105
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 14.663438
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 17.180211
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 23.051866
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 15.918109
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 19.735585
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 18.968187
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 26.91948
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 15.330956
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 18.850976
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 19.169987
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 25.465178
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 13.175854
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 15.684773
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Dotacje rozwojowe",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 2.7812
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 3.5926
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 3.9875
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": 5.2859
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 2.8761
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 3.3621
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 3.3153
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 5.0497
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 1.1565
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 2.7752
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 0.579207
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 0.388492
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 0.333185
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 0.207632
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 0.367744
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 0.451697
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 0.470849
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 0.37343
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 0.562703
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 0.663921
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 0.508215
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 0.465159
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 0.506658
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 0.651826
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 0.554206
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 0.72105
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 0.631422
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 0.546423
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 0.594357
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 0.5621
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 0.450248
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 0.454104
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 0.439282
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 0.517827
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 0.44785
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 0.400389
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 0.472461
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 0.378034
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 0.360633
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 0.656561
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 0.324281
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 0.327058
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 0.36205
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 0.420885
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 0.45239
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 0.339527
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 0.441017
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 0.53803
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 0.515941
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 0.587642
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Dotacje §§ 205 i 625",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 0.0008
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 0.0039
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 0.0407
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 0.1733
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 0.2402
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 0.2101
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 0.313206
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 0.995376
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 1.117068
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 1.010703
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 1.636749
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 3.080972
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 1.806529
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 3.018505
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 3.707731
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 5.292267
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 2.888338
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 3.416013
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 3.9959
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 5.40384
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 2.787975
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 4.314941
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 4.303042
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 4.607124
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 2.804885
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 2.845377
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 2.948762
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 4.116315
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 2.898138
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 3.611899
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 2.826575
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 4.654661
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 2.389432
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 2.775966
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 3.623022
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 5.339482
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 1.982327
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 2.604395
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 2.919888
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 3.54529
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 2.361597
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 3.466663
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 4.76704
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 6.824389
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 3.403912
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 4.770644
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Subwencja ogólna",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 17.9443
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 11.9898
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 12.1649
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": 9.1046
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 18.0912
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 12.0993
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 12.1313
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 9.0215
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 18.6633
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 12.5103
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 12.48891
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 9.373583
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 19.017328
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 12.835349
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 12.778162
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 9.649911
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 19.693954
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 13.289584
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 13.304568
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 10.141623
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 21.130513
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 14.134219
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 14.858458
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 11.622359
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 22.998567
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 15.81473
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 15.719842
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 12.496275
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 24.172192
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 16.56488
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 16.608448
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 24.972872
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 25.03688
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 17.782764
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 17.885304
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 14.212111
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 29.581496
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 20.078495
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 28.899242
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 21.151515
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 40.011087
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 28.519001
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 27.548658
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 23.65029
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 16.58571
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 11.700441
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 12.323606
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 10.14675
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 17.573982
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 13.327146
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Wydatki ogółem",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 41.9824
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 45.7429
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 46.96
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": 62.0689
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 42.7659
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 46.9728
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 45.5972
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 61.0794
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 41.7461
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 49.3292
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 50.038455
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 64.920803
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 49.773254
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 52.981504
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 54.141283
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 73.270303
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 53.400248
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 58.930754
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 63.924578
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 83.130688
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 58.025583
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 62.640925
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 70.309826
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 89.232639
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 66.904122
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 68.164541
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 72.770583
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 91.401378
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 68.287629
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 72.367024
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 74.59793
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 100.714686
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 73.976418
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 82.422238
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 79.50009
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 117.954011
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 79.111903
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 88.155904
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 89.736694
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 127.950701
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 89.683016
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 104.667663
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 100.832944
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 137.04707
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 98.732208
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 111.442499
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 108.43881
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 147.779693
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 104.251794
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 117.165973
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Wydatki majątkowe",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 3.779
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 7.1156
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 10.6913
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": 19.7643
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 4.1189
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 7.3136
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 8.9977
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 18.1457
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 1.8868
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 3.6835
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 5.822998
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 14.437346
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 2.198674
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 4.591045
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 8.378831
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 20.046086
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 3.710645
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 8.381748
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 14.255397
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 26.530148
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 4.860199
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 9.199476
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 13.099977
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 23.892713
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 5.479974
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 9.216
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 11.761663
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 22.294179
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 4.474488
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 8.490404
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 12.061326
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 26.81396
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 5.381438
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 11.149316
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 15.493103
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 32.878509
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 8.501616
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 16.354163
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 23.066802
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 45.197422
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 9.292637
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 16.719904
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 20.755251
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 39.749653
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 10.290012
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 17.854855
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 22.785405
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 43.969006
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 9.217135
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 18.026736
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Wydatki bieżące",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 38.2034
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 38.6273
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 36.2687
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": 42.3045
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 38.647
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 39.6592
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 36.5995
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 42.9337
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 39.8593
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 45.6458
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 44.215356
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 50.483458
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 47.57458
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 48.39046
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 45.762452
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 53.224216
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 49.689603
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 50.549006
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 49.669181
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 56.60054
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 53.165384
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 53.441449
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 57.209849
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 65.339927
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 61.424149
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 58.948541
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 61.00892
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 69.107199
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 63.813141
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 63.87662
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 62.536603
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 73.900726
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 68.59498
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 71.272922
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 64.006986
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 85.075501
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 70.610286
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 71.801741
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 66.669892
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 82.753279
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 80.39038
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 87.947759
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 80.077693
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 97.297417
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 88.442196
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 93.587644
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 85.653405
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 103.810688
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 95.034658
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 99.139238
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "w tym: wydatki na wynagrodzenia z pochodnymi",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 19.3031
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 16.3094
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 15.8913
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": 17.7944
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 19.9205
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": 16.9848
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 16.4002
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": 18.1328
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 20.4673
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 17.373
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 16.921273
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": 18.814793
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 21.068816
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 18.136457
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 17.745068
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": 20.074751
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 22.360825
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 19.364532
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": 19.301763
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": 21.67368
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 24.373138
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 20.232572
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 21.113516
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": 24.153517
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 26.780443
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 21.38947
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 22.757011
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": 25.529288
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 28.445524
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 23.872523
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 24.121299
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": 27.345915
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 30.076968
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": 26.332308
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 26.642087
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": 30.071467
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 34.600077
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": 29.916139
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 29.933211
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": 34.062224
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 41.601272
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": 38.287211
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": 37.29211
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": 42.185982
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 47.53929
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": 42.383212
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 40.694543
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": 45.777286
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 50.871178
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 44.848294
+    }
+   ]
+  },
+  {
+   "subject": "jednostki samorządu terytorialnego",
+   "item": "Wynik",
+   "unit": "mld zł",
+   "values": [
+    {
+     "year": 2014,
+     "quarter": 1,
+     "value": 9.6075
+    },
+    {
+     "year": 2014,
+     "quarter": 2,
+     "value": 0.0028
+    },
+    {
+     "year": 2014,
+     "quarter": 3,
+     "value": 0.4418
+    },
+    {
+     "year": 2014,
+     "quarter": 4,
+     "value": -12.4691
+    },
+    {
+     "year": 2015,
+     "quarter": 1,
+     "value": 10.7877
+    },
+    {
+     "year": 2015,
+     "quarter": 2,
+     "value": -0.282
+    },
+    {
+     "year": 2015,
+     "quarter": 3,
+     "value": 2.1324
+    },
+    {
+     "year": 2015,
+     "quarter": 4,
+     "value": -10.0345
+    },
+    {
+     "year": 2016,
+     "quarter": 1,
+     "value": 11.9417
+    },
+    {
+     "year": 2016,
+     "quarter": 2,
+     "value": 4.6537
+    },
+    {
+     "year": 2016,
+     "quarter": 3,
+     "value": 2.352025
+    },
+    {
+     "year": 2016,
+     "quarter": 4,
+     "value": -11.313053
+    },
+    {
+     "year": 2017,
+     "quarter": 1,
+     "value": 12.402272
+    },
+    {
+     "year": 2017,
+     "quarter": 2,
+     "value": 1.115784
+    },
+    {
+     "year": 2017,
+     "quarter": 3,
+     "value": 1.222311
+    },
+    {
+     "year": 2017,
+     "quarter": 4,
+     "value": -15.027969
+    },
+    {
+     "year": 2018,
+     "quarter": 1,
+     "value": 11.915056
+    },
+    {
+     "year": 2018,
+     "quarter": 2,
+     "value": 1.475496
+    },
+    {
+     "year": 2018,
+     "quarter": 3,
+     "value": -2.030475
+    },
+    {
+     "year": 2018,
+     "quarter": 4,
+     "value": -18.899926
+    },
+    {
+     "year": 2019,
+     "quarter": 1,
+     "value": 11.024863
+    },
+    {
+     "year": 2019,
+     "quarter": 2,
+     "value": 2.465504
+    },
+    {
+     "year": 2019,
+     "quarter": 3,
+     "value": 0.52832
+    },
+    {
+     "year": 2019,
+     "quarter": 4,
+     "value": -15.720547
+    },
+    {
+     "year": 2020,
+     "quarter": 1,
+     "value": 9.806761
+    },
+    {
+     "year": 2020,
+     "quarter": 2,
+     "value": 2.156163
+    },
+    {
+     "year": 2020,
+     "quarter": 3,
+     "value": 6.809186
+    },
+    {
+     "year": 2020,
+     "quarter": 4,
+     "value": -13.082628
+    },
+    {
+     "year": 2021,
+     "quarter": 1,
+     "value": 14.71809
+    },
+    {
+     "year": 2021,
+     "quarter": 2,
+     "value": 7.721701
+    },
+    {
+     "year": 2021,
+     "quarter": 3,
+     "value": 0.996376
+    },
+    {
+     "year": 2021,
+     "quarter": 4,
+     "value": -5.994329
+    },
+    {
+     "year": 2022,
+     "quarter": 1,
+     "value": 15.760305
+    },
+    {
+     "year": 2022,
+     "quarter": 2,
+     "value": -1.331472
+    },
+    {
+     "year": 2022,
+     "quarter": 3,
+     "value": 0.437195
+    },
+    {
+     "year": 2022,
+     "quarter": 4,
+     "value": -23.045841
+    },
+    {
+     "year": 2023,
+     "quarter": 1,
+     "value": 11.883024
+    },
+    {
+     "year": 2023,
+     "quarter": 2,
+     "value": -7.02503
+    },
+    {
+     "year": 2023,
+     "quarter": 3,
+     "value": 3.430724
+    },
+    {
+     "year": 2023,
+     "quarter": 4,
+     "value": -31.228634
+    },
+    {
+     "year": 2024,
+     "quarter": 1,
+     "value": 23.629118
+    },
+    {
+     "year": 2024,
+     "quarter": 2,
+     "value": -2.449173
+    },
+    {
+     "year": 2024,
+     "quarter": 3,
+     "value": -0.114746
+    },
+    {
+     "year": 2024,
+     "quarter": 4,
+     "value": -21.884489
+    },
+    {
+     "year": 2025,
+     "quarter": 1,
+     "value": 41.314238
+    },
+    {
+     "year": 2025,
+     "quarter": 2,
+     "value": -1.77511
+    },
+    {
+     "year": 2025,
+     "quarter": 3,
+     "value": 3.141913
+    },
+    {
+     "year": 2025,
+     "quarter": 4,
+     "value": -40.862113
+    },
+    {
+     "year": 2026,
+     "quarter": 1,
+     "value": 44.701781
+    },
+    {
+     "year": 2026,
+     "quarter": 2,
+     "value": 0.921046
+    }
+   ]
+  }
+ ]
+}

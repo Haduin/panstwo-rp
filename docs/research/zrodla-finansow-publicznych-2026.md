@@ -103,7 +103,13 @@ Kolejność według sposobu dostępu: API, potem pliki strukturalne, na końcu P
   ```
 - Starszy kanał „Dostęp do bazy danych systemu BeSTi@” (dataset 1490) kończy się na III kw. 2020.
 - **Licencja:** CC BY 4.0.
-- **Pułapki:** pliki są duże (dziesiątki MB na kwartał). Dane są narastające. Separator `;`, przecinek dziesiętny, kod JST rozbity na WK/PK/GK/GT. Kolumny R1…R11 trzeba mapować według wzoru sprawozdania (znaczenie kolumn: **niezweryfikowane**, potrzebny jest opis z rozporządzenia o sprawozdawczości budżetowej). Plik w UTF-8 (próba cp1250 psuła znaki).
+- **Pułapki:** pliki są duże (dziesiątki MB na kwartał). Dane są narastające. Separator `;`, przecinek dziesiętny, kod JST rozbity na WK/PK/GK/GT. Plik w UTF-8 (próba cp1250 psuła znaki).
+- **Uzupełnienie 2026-12-11 [sprawdzone]:**
+  - Historia od III kw. 2016 (brak Rb-27S za III kw. 2020). Do 2022 ZIP po 5–7 MB, potem CSV: Rb-27S IV kw. 2025 to 67 MB (459 tys. wierszy, 3011 REGON-ów, jedna wersja na REGON), Rb-28S III kw. 2026 to 190,6 MB.
+  - Narastająco (rozporządzenie MF z 29.01.2025, Dz.U. 2025 poz. 133, § 18 ust. 1), więc plik za IV kw. to wynik roku każdej JST. Miesięczne Rb-27S (ZIP) są na <https://www.gov.pl/web/finanse/bazy-danych8>.
+  - Kolumny według MF „Struktura sprawozdań v10.5” (<https://www.gov.pl/attachment/47cd8c80-0e14-41ec-8c13-0d7f21003630>). **Rb-27S:** R1 plan, R2 należności, R3 potrącenia, R4 dochody wykonane, R10 należności pozostałe ogółem, R5 w tym zaległości netto, R6 nadpłaty, R7 skutki obniżenia górnych stawek, R8 skutki ulg i zwolnień, R11Z umorzenia, R11R raty i odroczenia; R9 (wygaszone w 2021) i R11 (wygaszone w 2006) to zera. Kontrola R2 − R4 = R10 − R6 zgadza się w 99,9% wierszy. **Rb-28S:** R1 plan, R10 zaangażowanie, R4 wydatki wykonane, R11 zobowiązania ogółem, R12U/R12B zobowiązania wymagalne z lat ubiegłych / roku bieżącego, R13 fundusz sołecki, R9 wydatki niewygasające.
+  - Kod jednostki: WK województwo, PK powiat, GK gmina, GT typ gminy (1 miejska, 2 wiejska, 3 miejsko-wiejska, Z związek); WK+PK+GK+GT = TERYT. PT: 0 województwo, 1 powiat, 2 miasto na prawach powiatu, 6–9 związki. Słownik: MF „Słownik JST 2025” (<https://www.gov.pl/attachment/737c9fd5-8f45-4424-8f8d-9fd5a2e656fe>), 2413 gmin, 66 miast na prawach powiatu, 314 powiatów, 16 województw, 265 związków. `NAZWAJST` nie wystarcza jako klucz (trzy różne „BOLESŁAWIEC”, brak typu).
+  - GUS BDL daje te same kwoty rocznie per JST od 1995: `https://bdl.stat.gov.pl/api/v1/data/by-unit/011212001011?var-id=76046&var-id=76037&format=json` (76046 udział w PIT, 76043 w CIT, 76037 dochody gmin). Identyfikator BDL ma 12 znaków (TERYT = znaki 3–4 i 8–12). Limit `data` 10 000 zapytań na 7 dni, `units/search` 1000 na 12 h.
 
 ### 3.6. dane.gov.pl: MF, szeregi czasowe finansów publicznych (4315) i Informacja kwartalna (1002)
 
@@ -127,7 +133,11 @@ Kolejność według sposobu dostępu: API, potem pliki strukturalne, na końcu P
 ### 3.8. dane.gov.pl: MF, udziały JST w PIT i CIT (3313, 1878)
 
 - <https://api.dane.gov.pl/1.4/datasets/3313/resources?sort=-data_date> → **200**. Najnowszy zasób: „Informacja o udziałach JST w podatku PIT w okresie 1.01.–…”, xlsx, `data_date 2026-09-30`, opublikowany 2026-10-28. CIT (1878) analogicznie.
-- **Znaczenie:** wypełnia lukę z CLAUDE.md („Dochody samorządów (udziały w PIT/CIT): znaleźć źródło”). Zawartość arkuszy **niezweryfikowana** (nie pobierano pliku).
+- **Znaczenie:** wypełnia lukę z CLAUDE.md („Dochody samorządów (udziały w PIT/CIT)”).
+- **Zawartość [sprawdzone 2026-12-11]:** jeden arkusz, około 2,8 tys. wierszy, wiersz = jedna JST. Kolumny: rodzaj (GMI/POW/WOJ/ZJS), TERYT (gmina 7 cyfr, powiat 4, województwo 2), kod województwa, nazwa, dział, rozdział, paragraf, należności, dochody wykonane, przekazane, zaległości netto, nadpłaty. Kwoty w zł, narastająco. Rozdziały 75621 gminy, 75622 powiaty, 75640 miasta na prawach powiatu (od 2025), 75623 województwa, 75634 metropolia; § 0010 PIT, § 0020 CIT.
+- **Historia:** PIT od I kw. 2023 (15 zasobów), CIT od IV kw. 2019 (2019 – I kw. 2020 to CSV w cp1250, wiersz na urząd skarbowy, kody bez zer wiodących).
+- **Zgodność:** IV kw. 2025 identyczny z Rb-27S i BDL co do grosza (Bolesławiec, gmina miejska: 134 076 096,50 zł). Suma gmin w PIT 2025: 79,593 mld zł, tyle samo co rozdział 75621 w Rb-27 budżetu państwa (ze znakiem minus).
+- **W Rb-27 budżetu państwa (Trezor)** te same rozdziały są ujemnymi dochodami, sumami krajowymi według szczebla, za 2015–2026; w `budget_item` są już zapisane (#64). Plan w tych rozdziałach wynosi 0 we wszystkich latach, więc planu brutto ani planu udziałów nie ma; plan PIT (75691 § 1600) jest netto. Rozdziały 75656 (1,5% dla OPP) i 75657 (ulga na dzieci) też mają § 001x z kwotą ujemną, ale nie są udziałami JST (PIT 2025: wpływy brutto 202,8 mld zł, udziały −174,1 mld zł, netto 28,8 mld zł). Arkusz JST zbioru 4315 ma osobne pozycje udziałów w PIT i CIT, ale bez metropolii (75634); po jej odjęciu zgadza się z Rb-27 do 0,012 mld zł w 26 okresach 2015 – III kw. 2026 (#29, samokontrola).
 - Strony gov.pl: `/web/finanse/udzial-jst-we-wplywach-z-pit`, `/web/finanse/dochody-budzetowe-na-rzecz-jst-i-udzialy-jst-w-podatku-cit` (linki z <https://www.gov.pl/web/finanse/budzet-panstwa>; samych stron nie pobierano).
 - **Licencja:** CC0 1.0.
 
@@ -225,8 +235,7 @@ Kolejność według sposobu dostępu: API, potem pliki strukturalne, na końcu P
 - Dokładny dzień publikacji kolejnych miesięcy w Trezor API (zaobserwowano tylko stan: M09 jest, M10 nie ma na 2026-12-05).
 - Czy pole `uwagi` „[Niestandardowa ścieżka przekazania]” w Trezorze może powodować podwójne liczenie przy sumowaniu.
 - Stabilność URL-i załączników gov.pl (UUID) po podmianie pliku.
-- Znaczenie kolumn R1–R11 w CSV Rb-27S/Rb-28S (wymaga wzoru sprawozdania).
-- Zawartość arkuszy udziałów JST w PIT/CIT (3313, 1878) oraz który załącznik ustawy budżetowej 2026 zawiera plany funduszy celowych i BGK.
+- Który załącznik ustawy budżetowej 2026 zawiera plany funduszy celowych i BGK.
 - Format załącznika z planem NFZ 2026 (zarządzenie 107/2026/DEF).
 - Zakres endpointów `api.nfz.gov.pl` (założono, że nie ma finansów).
 - Limity zapytań DBW GUS i dane.gov.pl (nie zaobserwowano nagłówków).

@@ -1,0 +1,64 @@
+.votings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-8);
+  margin-block-start: var(--spacing-6);
+}
+
+@media (min-width: 56rem) {
+  .votings-layout {
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+  }
+}
+
+.votings-filters {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-6);
+}
+
+.votings-search {
+  display: flex;
+  min-width: 0;
+  align-items: end;
+  gap: var(--spacing-2);
+}
+
+.votings-search > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.votings-search .astryx-text-input,
+.votings-search .astryx-button {
+  min-height: var(--size-element-lg);
+}
+
+.votings-day {
+  display: grid;
+  gap: var(--spacing-2);
+  margin-block-start: var(--spacing-4);
+}
+
+:where(.votings-day > *) {
+  margin: 0;
+}
+
+.votings-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.votings-results .astryx-pagination {
+  margin-block-start: var(--spacing-3);
+}
+
+/* cele dotykowe 44 px na telefonie */
+@media (max-width: 55.99rem) {
+  .votings-results .astryx-pagination :is(a, button) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

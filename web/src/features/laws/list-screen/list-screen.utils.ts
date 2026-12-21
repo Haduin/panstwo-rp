@@ -1,5 +1,6 @@
 import { instanceOfProjectStatusDto, type ProjectStatusDto } from '../../../api/generated';
 import { isNil } from '../../../shared/type-guards/type-guards';
+import { TERM } from '../laws.utils';
 
 export const PAGE_SIZE = 20;
 
@@ -16,3 +17,5 @@ export function parseListSearch(raw: Record<string, unknown>): ListSearch {
     page: Number.isInteger(page) && page > 1 ? page : undefined,
   };
 }
+
+export const processesApiUrl = `https://api.sejm.gov.pl/sejm/term${TERM}/processes?documentType=projekt%20ustawy`;

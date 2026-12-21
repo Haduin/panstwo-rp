@@ -1,0 +1,103 @@
+{
+  "data": [
+    {
+      "rok": 2025,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2025",
+      "id_dysp": 39076,
+      "czesc": "85/14",
+      "symbol": "14",
+      "dzial": "851",
+      "rozdzial": "85132",
+      "paragraf": "3020",
+      "grupa": "3",
+      "plan": 7577,
+      "zaangazowanie": 7576.58,
+      "wykonanie": 7576.58,
+      "zobowiazania_ogolem": 0,
+      "zobowiazania_lata_ubiegle": 0,
+      "zobowiazania_rok_biezacy": 0,
+      "wydatki_wygasle": 0,
+      "uwagi": ""
+    },
+    {
+      "rok": 2025,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2025",
+      "id_dysp": 39076,
+      "czesc": "85/14",
+      "symbol": "14",
+      "dzial": "851",
+      "rozdzial": "85132",
+      "paragraf": "4000",
+      "grupa": "4",
+      "plan": 184264,
+      "zaangazowanie": 0,
+      "wykonanie": 0,
+      "zobowiazania_ogolem": 0,
+      "zobowiazania_lata_ubiegle": 0,
+      "zobowiazania_rok_biezacy": 0,
+      "wydatki_wygasle": 184000,
+      "uwagi": ""
+    },
+    {
+      "rok": 2025,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2025",
+      "id_dysp": 39076,
+      "czesc": "85/14",
+      "symbol": "14",
+      "dzial": "851",
+      "rozdzial": "85132",
+      "paragraf": "4010",
+      "grupa": "4",
+      "plan": 3974801,
+      "zaangazowanie": 3973589.86,
+      "wykonanie": 3973589.86,
+      "zobowiazania_ogolem": 0,
+      "zobowiazania_lata_ubiegle": 0,
+      "zobowiazania_rok_biezacy": 0,
+      "wydatki_wygasle": 0,
+      "uwagi": ""
+    },
+    {
+      "rok": 2025,
+      "miesiac": 12,
+      "okres_sprawozdawczy": "Y01.2025",
+      "id_dysp": 39076,
+      "czesc": "85/14",
+      "symbol": "14",
+      "dzial": "851",
+      "rozdzial": "85132",
+      "paragraf": "4040",
+      "grupa": "4",
+      "plan": 310487,
+      "zaangazowanie": 310486.93,
+      "wykonanie": 310486.93,
+      "zobowiazania_ogolem": 324991.59,
+      "zobowiazania_lata_ubiegle": 0,
+      "zobowiazania_rok_biezacy": 0,
+      "wydatki_wygasle": 0,
+      "uwagi": ""
+    }
+  ],
+  "meta": [
+    {
+      "dc:title": "Sprawozdanie Rb-28",
+      "schema:provider": "Departament Budżetu Państwa Ministerstwa Finansów",
+      "dc:language": "pl-PL",
+      "schema:contentType": "UTF-8",
+      "dc:description": "",
+      "dc:count": "4"
+    }
+  ],
+  "links": [
+    {
+      "first": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?page=1&limit=500&rok=2025&miesiac=12",
+      "prev": null,
+      "self": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?page=1&limit=500&rok=2025&miesiac=12",
+      "next": null,
+      "last": "https://trezor-api.mf.gov.pl/api/v1/sprawozdania-RB28?page=1&limit=500&rok=2025&miesiac=12"
+    }
+  ]
+}

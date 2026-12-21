@@ -1,6 +1,6 @@
 package pl.panstworp.importeli
 
-import pl.panstworp.persistence.StoredJson
+import pl.panstworp.persistence.repositories.StoredJson
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals

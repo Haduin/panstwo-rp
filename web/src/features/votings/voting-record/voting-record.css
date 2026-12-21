@@ -1,0 +1,23 @@
+.voting-intro {
+  display: grid;
+  gap: var(--spacing-3);
+  margin-block: var(--spacing-6) var(--spacing-8);
+}
+
+:where(.voting-intro > *) {
+  margin: 0;
+}
+
+.voting-sections {
+  display: grid;
+  gap: var(--spacing-12);
+  margin-block-end: var(--spacing-8);
+}
+
+.voting-processes {
+  display: grid;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

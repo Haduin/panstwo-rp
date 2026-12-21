@@ -1,0 +1,5 @@
+.voting-intro {
+  display: grid;
+  gap: var(--spacing-3);
+  margin-block-start: var(--spacing-6);
+}

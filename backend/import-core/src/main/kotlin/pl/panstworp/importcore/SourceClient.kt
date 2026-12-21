@@ -11,7 +11,8 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import org.slf4j.LoggerFactory
 
-class SourceResponse(val url: String, val status: Int, val contentType: String?, val body: ByteArray)
+/** [retryAfter]: nagłówek `Retry-After` w sekundach (429, 503), jeśli źródło go podało. */
+class SourceResponse(val url: String, val status: Int, val contentType: String?, val body: ByteArray, val retryAfter: Duration? = null)
 
 /** Silnik pobierania ze źródeł; w testach podstawiany nagranymi odpowiedziami. */
 fun interface SourceClient {
@@ -22,7 +23,8 @@ const val USER_AGENT = "panstwo-rp/0.1 (+https://github.com/Haduin/panstwo-rp)"
 
 /**
  * Klient JDK z `User-Agent` projektu i odstępem między zapytaniami, żeby nie obciążać źródła.
- * [hostIntervals]: dłuższy odstęp dla hostów z limitem zapytań (np. Trezor).
+ * [hostIntervals]: dłuższy odstęp dla hostów z limitem zapytań (np. Trezor) albo z zaporą (API Sejmu).
+ * Ponawianie po zerwanym połączeniu i rozpoznanie blokady są w [RawFetcher], żeby działały też na nagraniach.
  */
 class JdkSourceClient(
     private val minInterval: Duration = Duration.ofMillis(200),
@@ -51,6 +53,7 @@ class JdkSourceClient(
         val started = System.nanoTime()
         val response = http.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray()).await()
         log.debug("GET {} -> {} w {} ms, {} B", url, response.statusCode(), (System.nanoTime() - started) / 1_000_000, response.body().size)
-        return SourceResponse(url, response.statusCode(), response.headers().firstValue("Content-Type").orElse(null), response.body())
+        val retryAfter = response.headers().firstValue("Retry-After").orElse(null)?.trim()?.toLongOrNull()?.let(Duration::ofSeconds)
+        return SourceResponse(url, response.statusCode(), response.headers().firstValue("Content-Type").orElse(null), response.body(), retryAfter)
     }
 }

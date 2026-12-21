@@ -93,7 +93,3 @@
   list-style: none;
   border-block-start: var(--border-width) solid var(--color-border);
 }
-
-.list-source {
-  margin-block-start: var(--spacing-3);
-}

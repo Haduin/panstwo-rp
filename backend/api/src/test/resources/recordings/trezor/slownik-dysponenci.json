@@ -239,6 +239,66 @@
       "aktywny_od": "2016-02-12",
       "aktywny_do": "2020-04-14",
       "uwagi": ""
+    },
+    {
+      "id_dysp": 16587,
+      "czesc": "46",
+      "nazwa": "Ministerstwo Zdrowia-zbiorczy - cz.46",
+      "id_jb": 213,
+      "id_dysp_nadrz": 15357,
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 15357,
+      "czesc": "46",
+      "nazwa": "Ministerstwo Zdrowia - cz.46_zbiorczy",
+      "id_jb": 213,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 15814,
+      "czesc": "72",
+      "nazwa": "Kasa Rolniczego Ubezpieczenia Społecznego - cz.72",
+      "id_jb": 2438,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 15815,
+      "czesc": "73",
+      "nazwa": "Zakład Ubezpieczeń Społecznych - cz.73",
+      "id_jb": 2439,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 19489,
+      "czesc": "82",
+      "nazwa": "MF ST Subwencje ogólne dla jednostek samorządu terytorialnego - cz.82",
+      "id_jb": 718,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
+    },
+    {
+      "id_dysp": 16078,
+      "czesc": "85/14",
+      "nazwa": "Mazowiecki Urząd Wojewódzki Wydział Finansów i Budżetu w Warszawie - cz.85/14_zbiorczy",
+      "id_jb": 1403,
+      "id_dysp_nadrz": 1,
+      "aktywny_od": "2015-01-01",
+      "aktywny_do": "",
+      "uwagi": ""
     }
   ],
   "meta": [
@@ -248,7 +308,7 @@
       "dc:language": "pl-PL",
       "schema:contentType": "UTF-8",
       "dc:description": null,
-      "dc:count": "24"
+      "dc:count": "30"
     }
   ],
   "links": [

@@ -1,7 +1,8 @@
 package pl.panstworp.api
 
-import pl.panstworp.persistence.PlanAndExecution
-import pl.panstworp.persistence.StoredBudgetLine
+import pl.panstworp.api.models.*
+import pl.panstworp.persistence.repositories.PlanAndExecution
+import pl.panstworp.persistence.repositories.StoredBudgetLine
 import java.math.BigDecimal
 import kotlin.test.Test
 import kotlin.test.assertEquals

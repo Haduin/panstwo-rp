@@ -179,19 +179,35 @@
    }
   },
   {
-   "code": "cit",
-   "name": "Podatek dochodowy od osób prawnych (CIT)",
-   "amounts": {
-    "planAfterChanges": 63700000000.0,
-    "executed": 49200000000.0
-   }
-  },
-  {
    "code": "pit",
    "name": "Podatek dochodowy od osób fizycznych (PIT)",
    "amounts": {
-    "planAfterChanges": 28800000000.0,
-    "executed": 16400000000.0
+    "planAfterChanges": 32036796000.0,
+    "executed": 156814096870.04
+   }
+  },
+  {
+   "code": "cit",
+   "name": "Podatek dochodowy od osób prawnych (CIT)",
+   "amounts": {
+    "planAfterChanges": 80423109000.0,
+    "executed": 83299948277.31
+   }
+  },
+  {
+   "code": "pit_jst_share",
+   "name": "Udziały samorządów w PIT",
+   "amounts": {
+    "planAfterChanges": 0.0,
+    "executed": -163945204167.0
+   }
+  },
+  {
+   "code": "cit_jst_share",
+   "name": "Udziały samorządów w CIT",
+   "amounts": {
+    "planAfterChanges": 0.0,
+    "executed": -20598655680.0
    }
   }
  ],
@@ -330,6 +346,26 @@
    "amounts": {
     "planAfterChanges": 3200000000.0,
     "executed": 1100000000.0
+   }
+  }
+ ],
+ "jstTaxShares": [
+  {
+   "tax": "pit",
+   "level": "municipalities",
+   "name": "Gminy",
+   "amounts": {
+    "planAfterChanges": 0.0,
+    "executed": -74572855115.0
+   }
+  },
+  {
+   "tax": "pit",
+   "level": "cities_with_county_rights",
+   "name": "Miasta na prawach powiatu",
+   "amounts": {
+    "planAfterChanges": 0.0,
+    "executed": -61629739127.0
    }
   }
  ]

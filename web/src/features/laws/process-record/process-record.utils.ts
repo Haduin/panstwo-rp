@@ -1,14 +1,5 @@
 import { TERM } from '../laws.utils';
 
-export const fetchedAt = new Intl.DateTimeFormat('pl-PL', {
-  timeZone: 'Europe/Warsaw',
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-
 export const sejmUrl = (number: string) => `https://www.sejm.gov.pl/Sejm${TERM}.nsf/PrzebiegProc.xsp?nr=${number}`;
 export const processApiUrl = (number: string) => `https://api.sejm.gov.pl/sejm/term${TERM}/processes/${number}`;
 

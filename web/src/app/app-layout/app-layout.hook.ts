@@ -26,6 +26,7 @@ export function useAppLayout() {
   return {
     pathname,
     inLaws: pathname === '/' || pathname.startsWith('/ustawy'),
+    inVotings: pathname.startsWith('/glosowania'),
     themeMode: chosenMode ?? ('system' as const),
     isDark,
     setDark,

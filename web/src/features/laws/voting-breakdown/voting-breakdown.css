@@ -1,0 +1,11 @@
+.voting-breakdown {
+  display: grid;
+  /* bez tego szeroka tabela rozpycha siatkę i całą stronę zamiast przewijać się we własnym obszarze */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-3);
+  margin-block-start: var(--spacing-6);
+}
+
+:where(.voting-breakdown > *) {
+  margin: 0;
+}

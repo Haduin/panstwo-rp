@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Analiza AI ustawy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "affected", "legal_changes", "budget_impact", "uncertainties"],
+  "$defs": {
+    "basis": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+  },
+  "properties": {
+    "summary": { "type": "string", "minLength": 1 },
+    "affected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["group", "how", "basis"],
+        "properties": {
+          "group": { "type": "string" },
+          "how": { "type": "string" },
+          "basis": { "$ref": "#/$defs/basis" }
+        }
+      }
+    },
+    "legal_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["act", "what", "basis", "entry_into_force"],
+        "properties": {
+          "act": { "type": "string" },
+          "what": { "type": "string" },
+          "basis": { "$ref": "#/$defs/basis" },
+          "entry_into_force": { "type": ["string", "null"], "format": "date" }
+        }
+      }
+    },
+    "budget_impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "mechanism", "assumptions", "basis"],
+      "properties": {
+        "summary": { "type": "string" },
+        "mechanism": { "type": "string" },
+        "assumptions": { "type": "array", "items": { "type": "string" } },
+        "basis": { "$ref": "#/$defs/basis" }
+      }
+    },
+    "uncertainties": { "type": "array", "items": { "type": "string" } }
+  }
+}

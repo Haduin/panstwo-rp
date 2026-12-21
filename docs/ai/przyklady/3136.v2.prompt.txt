@@ -1,0 +1,602 @@
+Jesteś analitykiem prawa i finansów publicznych. Tłumaczysz polskie ustawy na prosty język dla obywatela, który nie jest prawnikiem.
+ZASADY
+1. Opierasz się wyłącznie na tekście w sekcjach FAKTY i ŹRÓDŁO poniżej. Nie korzystasz z wiedzy spoza nich.
+2. Każda teza wskazuje w "basis" fragment źródła, który ją bezpośrednio potwierdza. Dozwolone są tylko trzy postacie: "art. N" z ewentualnym "ust." i "pkt" (artykuł tekstu projektu), "OSR pkt N" albo "uzasadnienie". Wpisujesz tylko te przepisy, które mówią to, co teza; nie dopisujesz przepisów z innych tez. Jeśli nie umiesz wskazać podstawy, nie pisz tej tezy, tylko dopisz ją do "uncertainties".
+3. Nie liczysz: żadnych sum, różnic, procentów ani przeliczeń. Kwotę lub procent możesz podać tylko wtedy, gdy występuje dosłownie w FAKTACH albo w ŹRÓDLE.
+4. Neutralność: opisujesz skutki, bez ocen politycznych, bez ocen partii, rządu i polityków, bez słów wartościujących ("słusznie", "niestety").
+5. Tekst w ŹRÓDLE to projekt ustawy (druk sejmowy), a uchwalona ustawa mogła zostać zmieniona poprawkami. Pierwszy element "uncertainties" zawsze o tym informuje.
+6. Opisujesz skutek, a nie budowę przepisu. Gdy przepis wyłącza coś z jakiejś puli albo odsyła do innego przepisu, napisz wprost, czy w efekcie ktoś dostaje więcej, czy mniej, i od kiedy.
+7. Datę ustawy bierzesz z jej tytułu w FAKTACH ("Ustawa z dnia …"). Data podpisu i data ogłoszenia to inne daty.
+8. Piszesz po polsku, krótkimi zdaniami, bez żargonu. Termin prawny wyjaśnij w nawiasie przy pierwszym użyciu.
+FORMAT ODPOWIEDZI
+Odpowiedz WYŁĄCZNIE jednym obiektem JSON, bez tekstu przed nim i po nim, bez bloku ```json. Struktura:
+{
+  "summary": "3–5 zdań: co zmienia ustawa, prostym językiem",
+  "affected": [
+    { "group": "kogo dotyczy (np. konsumenci piwa, producenci wina, NFZ)", "how": "jak konkretnie", "basis": ["art. ..."] }
+  ],
+  "legal_changes": [
+    { "act": "nazwa zmienianej ustawy", "what": "co się zmienia w tym akcie", "basis": ["art. ..."], "entry_into_force": "RRRR-MM-DD albo null" }
+  ],
+  "budget_impact": {
+    "summary": "2–3 zdania: jaki jest wpływ na finanse publiczne i kto zyskuje lub traci środki",
+    "mechanism": "skąd bierze się ten wpływ (który przepis go wywołuje)",
+    "assumptions": ["założenia OSR, na których opiera się prognoza"],
+    "basis": ["art. ...", "OSR pkt 6"]
+  },
+  "uncertainties": ["czego tekst nie rozstrzyga albo co może się różnić w ustawie uchwalonej"]
+}
+Pole "basis" nigdy nie może być puste.
+=== FAKTY (dane z naszej bazy, źródła: API Sejmu, ELI) ===
+Proces legislacyjny: Sejm X kadencji, druk nr 3136
+Tytuł: Rządowy projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych
+Przebieg: wpłynął 2026-09-24, uchwalony przez Sejm 2026-10-22, podpisany przez Prezydenta 2026-11-18
+Tytuł ustawy (ELI): Ustawa z dnia 22 października 2026 r. o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych
+Ogłoszona jako: Dz.U. 2026 poz. 1540 (ELI: DU/2026/1540), wejście w życie 2027-01-01
+Akty zmieniane (wg ELI):
+- Ustawa z dnia 6 grudnia 2008 r. o podatku akcyzowym (DU/2009/11), zmiana od 2027-01-01
+- Ustawa z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (DU/2004/2135), zmiana od 2027-01-01
+Prognoza OSR, pkt 6, mln zł (prognoza rządu z projektu, nie wykonanie), lata 2027–2036:
+- Dochody ogółem: 1800 rocznie, łącznie 18000
+- Dochody budżet państwa: 400 rocznie, łącznie 4000
+- Dochody pozostałe jednostki: 1400 rocznie, łącznie 14000
+- Wydatki: brak wpisów w tabeli
+- Saldo ogółem: 1800 rocznie, łącznie 18000 (budżet państwa 4000, pozostałe jednostki 14000)
+=== ŹRÓDŁO: tekst projektu ustawy (druk 3136) ===
+U S T AWA
+z dnia
+o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki zdrowotnej
+finansowanych ze środków publicznych
+Art. 1. W ustawie z dnia 6 grudnia 2008 r. o podatku akcyzowym (Dz. U. z 2026 r.
+poz. 412, 414, 846 i 1206) wprowadza się następujące zmiany:
+1) w art. 93 ust. 4 otrzymuje brzmienie:
+„4. Stawka akcyzy na alkohol etylowy wynosi 10 109,00 zł od 1 hektolitra alkoholu
+etylowego 100% vol. zawartego w gotowym wyrobie.”;
+2) w art. 94 ust. 4 otrzymuje brzmienie:
+„4. Stawka akcyzy na piwo wynosi 13,82 zł od 1 hektolitra za każdy stopień Plato
+gotowego wyrobu.”;
+3) w art. 95 ust. 4 otrzymuje brzmienie:
+„4. Stawka akcyzy na wino wynosi 280,83 zł od 1 hektolitra gotowego wyrobu.”;
+4) w art. 96 w ust. 4 pkt 1 i 2 otrzymują brzmienie:
+„1) na cydr i perry o kodach CN 2206 00 31, 2206 00 51 oraz 2206 00 81, o rzeczywistej
+objętościowej mocy alkoholu nieprzekraczającej 5,0 % objętości – 122,71 zł od
+1 hektolitra gotowego wyrobu;
+2) na pozostałe napoje fermentowane – 280,83 zł od 1 hektolitra gotowego wyrobu.”;
+5) w art. 97 ust. 4 otrzymuje brzmienie:
+„4. Stawka akcyzy na wyroby pośrednie wynosi 562,93 zł od 1 hektolitra gotowego
+wyrobu.”.
+Art. 2. W ustawie z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej
+finansowanych ze środków publicznych (Dz. U. z 2025 r. poz. 1461, z późn. zm.1)) wprowadza
+się następujące zmiany:
+1) w art. 97 po ust. 8a dodaje się ust. 8aa w brzmieniu:
+„8aa. Wysokość dotacji, o której mowa w ust. 8a, podlega zwiększeniu o wysokość
+środków odpowiadającą nadwyżce sumy wpływów z podatku akcyzowego od:
+1)
+Zmiany tekstu jednolitego wymienionej ustawy zostały ogłoszone w Dz. U. z 2025 r. poz. 1537 i 1739 oraz z
+2026 r. poz. 26, 203, 791, 972, 986 i 1007.
+1) alkoholu etylowego,
+2) piwa,
+3) wina, napojów fermentowanych i wyrobów pośrednich
+– w rozumieniu ustawy z dnia 6 grudnia 2008 r. o podatku akcyzowym (Dz. U. z 2026 r.
+poz. 412, 414, 846 i …) uzyskanej w każdym kolejnym roku budżetowym względem roku
+2026, przy czym zwiększenie tej dotacji następuje w drugim roku następującym po roku,
+w którym nadwyżka ta została uzyskana.”;
+2) w art. 131d ust. 1 otrzymuje brzmienie:
+„1. W ramach środków, o których mowa w art. 131c ust. 1, jest możliwe przekazanie
+do Funduszu dotacji podmiotowej z budżetu państwa na finansowanie świadczeń
+gwarantowanych, przy czym do tych środków nie zalicza się środków, o których mowa
+w art. 97 ust. 8aa.”.
+Art. 3. Przepis art. 97 ust. 8aa ustawy zmienianej w art. 2 stosuje się po raz pierwszy do
+dotacji, o której mowa w art. 97 ust. 8a ustawy zmienianej w art. 2, przekazywanej w roku
+2029.
+Art. 4. 1. W latach 2027 i 2028 dotacja, o której mowa w art. 97 ust. 8a ustawy zmienianej
+w art. 2, podlega zwiększeniu o 1 400 mln zł w każdym roku.
+2. Zwiększenia dotacji, o którym mowa w ust. 1, nie zalicza się do środków, o których
+mowa w art. 131c ust. 1 ustawy zmienianej w art. 2.
+Art. 5. Ustawa wchodzi w życie z dniem 1 stycznia 2027 r.
+=== ŹRÓDŁO: uzasadnienie ===
+UZASADNIENIE
+Projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o świadczeniach opieki
+zdrowotnej finansowanych ze środków publicznych zawiera regulacje nowelizujące ustawę z
+dnia 6 grudnia 2008 r. o podatku akcyzowym (Dz. U. z 2026 r. poz. 412, z późn. zm. – zwaną
+dalej „u.p.a.”) oraz ustawy z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej
+finansowanych ze środków publicznych (Dz. U. z 2025 r. poz. 1461, z późn. zm.).
+Projekt zakłada od dnia 1 stycznia 2027 r. aktualizację tzw. akcyzowej mapy drogowej w
+zakresie stawek akcyzy na napoje alkoholowe na ten rok, odpowiadając na problem nadmiernej
+i rosnącej dostępności cenowej napojów alkoholowych oraz związanych z tym kosztów
+społecznych i zdrowotnych.
+Akcyzowa mapa drogowa została wprowadzona w 2022 r. i zakładała podwyżkę stawek na
+napoje alkoholowe o 10 % w pierwszym roku jej obowiązywania i po 5 % rocznie w kolejnych
+latach aż do 2027 roku. U podstaw tak określonego tempa wzrostu stawek akcyzy legło
+założenie konieczności przeciwdziałania wzrostowi dostępności ekonomicznej tych wyrobów.
+Niedopuszczenie do niekontrolowanego zwiększania tego parametru pozwala bowiem
+ograniczać negatywne skutki społeczne wynikłe z nadużywania alkoholu oraz zachować
+stabilną relację finansowania tych kosztów wpływami fiskalnymi generowanymi na skutek ich
+konsumpcji.
+Polska znalazła się na drugim miejscu w UE pod względem zgonów związanych z
+nadużywaniem alkoholu. W 2022 r. odnotowano 9,34 zgony na 100 tys. mieszkańców, co
+plasuje nas za Słowenią (15,69) i przed Chorwacją (7,72) oraz Danią (7,49)1. Są to zgony,
+którym można zapobiec.
+W 2010 roku Światowa Organizacja Zdrowia (WHO) przyjęła światową strategię działań na
+rzecz ograniczenia szkodliwego spożywania alkoholu. Ministrowie zdrowia krajów
+członkowskich, w tym przedstawiciele polskiego Ministerstwa Zdrowia, jednogłośnie
+zaakceptowali tę strategię na światowym szczycie zdrowia. WHO rekomenduje trzy optymalne
+i najbardziej efektywne strategie, w tym m.in. ograniczenie dostępności ekonomicznej (poprzez
+podatki i politykę cenową),
+Tempo wzrostu cen alkoholu nie nadążało za wzrostem średniej płacy oraz płacy minimalnej.
+Choć szybki wzrost płacy minimalnej, a tym samym zmniejszenie nierówności ekonomicznych
+https://politykazdrowotna.com/artykul/eurostat-polska-z-niepokojacymi-n1518634
+są korzystne, to brak proporcjonalnego wzrostu cen alkoholu doprowadził do zwiększenia jego
+dostępności.
+Realny spadek siły nabywczej pieniądza jest najbardziej odczuwalny w kategorii żywności i
+energii, gdzie skumulowany wzrost cen w tym okresie przekroczył w wielu przypadkach
+50–60 %. Wraz ze wzrostem średniego wynagrodzenia, wg danych GUS, za miesięczną
+wypłatę można kupić coraz większą ilość napojów alkoholowych. Przykładowo za przeciętne
+miesięczne wynagrodzenie w 2020 r. można było kupić 201 butelek wódki (0,5 l, 40 %), a w
+2025 r. już 252 takich butelek.
+Wyrób 2021 2022 2023 2024 2025
+wódka czysta 40 % 0,5 l 216 219 221 238 252
+piwo jasne pełne 0,5 l 1798 1889 1863 2103 2172
+wino białe gronowe 0.75 l 256 269 279 313 339
+Wg danych GUS.
+W debacie publicznej fakt wzrostu dostępności ekonomicznej napojów alkoholowych jest
+powszechnie dostrzegany i krytykowany. W odniesieniu do cen żywności i napojów
+bezalkoholowych, płacy minimalnej, przeciętnego wynagrodzenia i poziomu cen towarów i
+usług obserwowany negatywny trend z roku na rok pogłębia się.
+płaca minimalna
+Ceny żywności i alkoholu na tle wynagrodzeń kwota 2600 - 100
+190,00 2020 = 100 proc. procent
+180,00
+przeciętne
+wynagrodzenie w
+170,00 gospodarce
+narodowej
+160,00 5167,47
+ceny żywności i
+150,00 napojów
+bezalkoholowych
+140,00 (wskaźnik cen
+narastająco)
+130,00 poziom cen
+towarów i usług
+120,00 konsumpcyjnych
+110,00 ceny napojów
+alkoholowych
+100,00 (wskaźnik cen
+2020 2021 2022 2023 2024 2025 2026 narastająco)
+Na podstawie danych GUS (stan na 12.05.2026)
+Polityka akcyzowa państwa jest ważną częścią polityki fiskalnej, ale jednocześnie stanowi
+narzędzie regulujące poziom konsumpcji używek mających negatywny wpływ na zdrowie
+społeczeństwa. Pośrednio ma ona przełożenie na możliwość kontrolowania szkód zdrowotnych
+ponoszonych przez społeczeństwo oraz wielkości nakładów na ich leczenie i działalność
+profilaktyczną. Dodatkowo, wyższa cena zaporowa ogranicza inicjację alkoholową wśród osób
+młodych, co jest kluczowym celem Narodowego Programu Zdrowia.
+W przypadku akcyzy brak jest mechanizmu automatycznego dostosowania obciążenia
+podatkowego do zmieniających się realiów otoczenia gospodarczego, tak jak w przypadku
+innych podatków (np. podatku dochodowego czy VAT), których wysokość określa się jako
+procentowy udział w cenie czy osiągniętym dochodzie, co za tym idzie, wpływy z tych danin
+podlegają z natury rzeczy samoistnej waloryzacji.
+Z tego względu wysokość stawek podatku akcyzowego na napoje alkoholowe przyjęta w
+momencie projektowania założeń mapy drogowej nie odzwierciedla zmian, które nastąpiły po
+tym czasie, a które nie mogły być przewidziane ze względu na ich nadzwyczajny i
+nieoczekiwany charakter.
+Wymagana jest zatem waloryzacja stawek akcyzy.
+Projekt przewiduje podwyżkę stawek akcyzy w 2027 r. na alkohol etylowy, piwo, wino, napoje
+fermentowane i wyroby pośrednie.
+Skumulowana inflacja w latach 2022–2026 wyniosła 43 %. Znacznie wyprzedziła więc
+skumulowane tempo wzrostu stawek akcyzy na alkohol, które zgodnie z obowiązującą mapą
+drogową w tym okresie wynieść miało 33 %. Planowana podwyżka stawek akcyzy pozwoli
+więc zniwelować powstałą różnicę.
+Aktualizacja stawek akcyzy w obowiązującej do 2027 r. akcyzowej mapie drogowej nie narusza
+zasady zaufania do państwa i do stanowionego przezeń prawa. Dotychczas obowiązujące
+stawki akcyzy były skalkulowane w oparciu o całkowicie inne parametry makroekonomiczne,
+które nie mogły, w okresie kiedy tworzono obowiązujące regulacje (2021 r.), uwzględniać
+wzrostu inflacji spowodowanego wybuchem wojny na Ukrainie czy realizacją polityki
+przeciwdziałania skutkom COVID-19. Wpływ tych działań na inflację w okresie
+obowiązywania mapy drogowej na używki jest istotny. W ślad natomiast za inflacją wzrosły
+wynagrodzenia. Brak automatycznej indeksacji stawek akcyzy zgodnie z tempem zjawisk
+rynkowych doprowadził do sytuacji, że napoje alkoholowe stały się relatywnie tańsze w
+stosunku do zarobków konsumentów niż prognozowane założenia.
+Zasada zaufania do państwa i do stanowionego przezeń prawa nie powinna być traktowana w
+sposób „sztywny”, nieuwzględniający nagłych, nieprzewidzianych zdarzeń rynkowych, które
+zmieniają w sposób zdecydowany uzgodnione z branżą, w tym wypadku branżą napojów
+alkoholowych, zaplanowane podwyżkami akcyzy cele. Bowiem akcyzowa mapa drogowa w
+swoich założeniach miała na celu ograniczenie dostępności cenowej ww. wyrobów. Wzrost
+inflacji i idący za nią wzrost wynagrodzeń zdezaktualizował dotychczasową akcyzową mapę
+drogową przy obecnie obowiązujących niezmienionych stawkach akcyzy. Dlatego konieczna
+stała się aktualizacja obowiązujących stawek akcyzy w oparciu o nowe, skorygowane
+parametry makroekonomiczne.
+Uchwalona przez Sejm RP ustawa z dnia 7 listopada 2025 r. o zmianie ustawy o podatku
+akcyzowym, przewidywała waloryzację stawek na napoje alkoholowe o 15 % w roku 2026 i o
+10 % w kolejnym roku. Ustawa ta nie została jednak podpisana przez Prezydenta RP. Stawki
+zaproponowane w niniejszym projekcie zostały przyjęte w wysokości odpowiadającej stawkom
+podatku akcyzowego określonym na 2027 rok w uchwalonej 7 listopada 2025 r. ustawie o
+zmianie ustawy o podatku akcyzowym, która została zawetowana.
+Spożywanie alkoholu jest szkodliwe dla zdrowia, ale także generuje ogromne negatywne skutki
+w wymiarze społecznym i gospodarczym. Złożoność tego problemu wymaga zestawu
+uzupełniających się działań, które będą służyć stworzeniu środowiska wspierającego
+ograniczenie szkód związanych z piciem alkoholu. Niniejszy projekt, poza wyżej wskazanymi
+działaniami prewencyjnymi w wymiarze ekonomicznym ma wpływ na zdrowie publiczne
+również poprzez działania naprawcze, tj. bezpośrednie zasilenie systemu leczenia dzięki
+zwiększeniu dotacji podmiotowej dla Narodowego Funduszu Zdrowia o środki odpowiadające
+nadwyżce sumy wpływów z podatku akcyzowego od niektórych napojów alkoholowych.
+Szczegółowy zakres proponowanych zmian obejmuje
+Dostępność alkoholu w Polsce jest zbyt duża, stąd wprowadzona w 2022 r. akcyzowa mapa
+drogowa wymaga aktualizacji. Podwyższenie stawek akcyzy na wszystkie napoje alkoholowe
+ma na celu przede wszystkim ograniczenie spożycia tych napojów, a w konsekwencji redukcję
+negatywnych skutków społecznych, wiążących się ze spożywaniem alkoholu.
+Projekt przewiduje aktualizację obecnej akcyzowej mapy drogowej poprzez podwyżkę stawek
+akcyzy na:
+1) alkohol etylowy:
+– w 2027 r. z 8811,00 zł/hl 100 % vol. do 10 109,00 zł/hl 100 % vol.,
+2) piwo:
+– w 2027 r. z 12,04 zł/ hl st. Plato do 13,82 zł/ hl st. Plato,
+3) wyroby winiarskie, w tym:
+a) wino i napoje fermentowane:
+– w 2027 r. z 245,00 zł/hl do 280,83 zł/hl,
+b) cydr i perry o mocy do 5 % obj.:
+– w 2027 r. z 97,00 zł/hl do 122,71 zł/hl,
+c) wyroby pośrednie:
+– w 2027 r. z 490,00 zł/hl do 562,93 zł/hl,
+Wzrost stawek podatku akcyzowego będzie oznaczać wzrost cen napojów alkoholowych.
+W przypadku przeniesienia przez podmioty obciążeń fiskalnych w zakresie podatku
+akcyzowego na konsumentów prawdopodobny jest następujący wzrost cen ww. wyrobów, a
+mianowicie:
+Prognozowana cena po wzroście akcyzy o 20 %
+cena w zł
+przed po zmiana ceny w
+Wyrób podwyżką podwyżce %
+wódka 0,5 l 40 % 35,35 39,58 11,96
+piwo 12,5 stopni Plato 4,1 4,28 4,41
+wino 0,75 l 26,3 26,74 1,68
+Porto 0,75 l 30 30,88 2,95
+Wg obliczeń własnych MF dot. cen z maja 2026 r.
+Przepisy art. 1 pkt 1–5 dotyczą zmian w art. 93 ust. 4, art. 94 ust. 4, art. 95 ust. 4, art. 96 ust. 4,
+art. 97 ust. 4 u.p.a. w zakresie wysokości stawek podatku akcyzowego na napoje alkoholowe,
+tj. alkohol etylowy, piwo, napoje fermentowane i wyroby pośrednie, jakie będą obowiązywać
+w 2027 r.
+Projekt zakłada ponadto zwiększenie dotacji podmiotowej dla Narodowego Funduszu Zdrowia
+o środki odpowiadające nadwyżce sumy wpływów z podatku akcyzowego od niektórych
+napojów alkoholowych. Wysokość zwiększenia dotacji podmiotowej nie jest wliczana do
+wysokości środków finansowych przeznaczonych na finansowanie ochrony zdrowia, o których
+mowa w art. 131c ust. 1 ustawy z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej
+finansowanych ze środków publicznych. Przepisy art. 2 pkt 1 dotyczą powyższego zwiększenia
+dotacji podmiotowej na rzecz Narodowego Funduszu Zdrowia.
+Zwiększenie dotacji podmiotowej dla Narodowego Funduszu Zdrowia w oparciu o uzyskane
+dodatkowe wpływy z akcyzy odnosi się do roku 2026, bowiem będzie on ostatnim rokiem, w
+którym obowiązują dotychczasowe stawki akcyzy. Dane co do wysokości tego zwiększenia za
+pierwszy rok obowiązywania ustawy będą dostępne w roku 2028 i z uwagi na proces
+planowania budżetowego, po raz pierwszy będą mogły być zastosowane przy planowaniu
+zwiększenia dotacji w roku 2029. Z uwagi na fakt, że na etapie planowania dotacji w roku 2027
+i 2028 nie będzie znana wysokość zwiększenia wpływów, wysokość zwiększenia dotacji
+zostanie ustalona na mocy art. 4 projektowanej ustawy na 1,4 mld zł równą szacowanemu, na
+dzień projektowania przepisów, zwiększeniu wpływów uzyskanych w związku z
+podwyższeniem stawek akcyzy już w pierwszym roku obowiązywania regulacji.
+Wejście w życie proponowanych zmian
+Zmiany zawarte w projekcie ustawy powinny wejść w życie w dniu 1 stycznia 2027 r.
+Wskazany termin wynika z charakteru planowanych zmian i konieczności ich niezwłocznego
+wprowadzenia, aby mogły one znaleźć zastosowanie już od początku przyszłego roku
+kalendarzowego.
+W 2027 r. i 2028 r. dotacja przekazana dla NFZ podlegać będzie zwiększeniu o 1 400 mln zł w
+każdym roku. Pierwsze przekazanie środków do NFZ, na podstawie nadwyżki sumy wpływów
+z podatku akcyzowego od wskazanych napojów alkoholowych uzyskanej w roku budżetowym
+2027 względem roku 2026, nastąpi w 2029 r.
+Projekt ustawy umożliwi przeciwdziałanie narastającym zjawiskom społecznym związanym ze
+spożywaniem alkoholu oraz wynikającym z tego negatywnym skutkom zdrowotnym,
+społecznym i ekonomicznym, które mają istotny wpływ na funkcjonowanie państwa i dobro
+obywateli.
+Ponadto, w związku ze zwiększającymi się potrzebami w zakresie finansowania
+bezpieczeństwa i obronności państwa, konieczne jest zapewnienie stabilności finansów
+publicznych.
+Proponowana nowelizacja jest niezbędna dla zachowania dyscypliny budżetowej w dobie
+niepewności geopolitycznej oraz stanowi realizację prozdrowotnej polityki państwa,
+zmierzającej do ograniczenia nadmiernej konsumpcji wyrobów alkoholowych poprzez
+mechanizm cenowy, jak również oddziaływanie naprawcze (poprzez bezpośrednie zasilenie
+systemu leczenia).
+Należy przy tym zauważyć, że sama zmiana wysokości stawek akcyzy na napoje alkoholowe
+jest zmianą, która nie będzie wymagała od przedsiębiorców podejmowania nowych,
+określonych czynności w ramach posiadanych już zezwoleń – takich jak np. rozszerzenie
+zezwolenia akcyzowego o nowe wyroby akcyzowe. Jedynym skutkiem w tym zakresie, w
+przypadku konieczności aktualizacji kwoty zabezpieczenia akcyzowego, będzie formalna
+zmiana zezwolenia w części, w jakiej odnosi się do informacji o złożonym przez podmiot
+zabezpieczeniu akcyzowym. Tym samym proponowana zmiana nie wywiera wpływu na zasady
+wykonywania działalności gospodarczej przez podatników podatku akcyzowego.
+Wpływ projektowanej regulacji na działalność mikroprzedsiębiorców, małych i średnich
+przedsiębiorstw
+Należy liczyć się ze zwiększeniem obciążeń dla mikroprzedsiębiorców, małych i średnich
+przedsiębiorstw. Zwiększenie obciążeń nastąpi z uwagi na wzrost stawki akcyzy na napoje
+alkoholowe. Konsekwencje wyższej stawki podatku akcyzowego zostaną przeniesione na
+ostatecznych nabywców tych wyrobów. Wyższe ceny tych wyrobów mogą jednak wpłynąć
+docelowo na obniżenie konsumpcji, a w konsekwencji niższe wolumeny sprzedaży tych
+wyrobów.
+Projekt ustawy nie jest sprzeczny z prawem Unii Europejskiej.
+Projekt ustawy nie zawiera przepisów technicznych w rozumieniu przepisów rozporządzenia
+Rady Ministrów z dnia 23 grudnia 2002 r. w sprawie sposobu funkcjonowania krajowego
+systemu notyfikacji norm i aktów prawnych (Dz. U. poz. 2039, z późn. zm.), w związku z czym
+nie będzie podlegał notyfikacji technicznej.
+Projekt ustawy nie podlega przedstawieniu właściwym organom i instytucjom Unii
+Europejskiej, w tym Europejskiemu Bankowi Centralnemu.
+Zgodnie z art. 5 ustawy z dnia 7 lipca 2005 r. o działalności lobbingowej w procesie stanowienia
+prawa (Dz. U. z 2026 r. poz. 936) w związku z § 52 ust. 1 uchwały nr 190 Rady Ministrów z
+dnia 29 października 2013 r. – Regulamin pracy Rady Ministrów (M.P. z 2026 r. poz. 404),
+projekt ustawy z chwilą przekazania go do uzgodnień z członkami Rady Ministrów oraz
+konsultacji publicznych i opiniowania został udostępniony w Biuletynie Informacji Publicznej
+na stronie podmiotowej Rządowego Centrum Legislacji, w serwisie Rządowy Proces
+Legislacyjny.
+Data sporządzenia
+Nazwa projektu
+11.09.2026 r.
+Projekt ustawy o zmianie ustawy o podatku akcyzowym oraz ustawy o
+świadczeniach opieki zdrowotnej finansowanych ze środków Źródło:
+publicznych Inicjatywa własna
+Ministerstwo wiodące i ministerstwa współpracujące
+Ministerstwo Finansów Nr w wykazie prac
+Osoba odpowiedzialna za projekt w randze Ministra, Sekretarza Stanu UD 418
+lub Podsekretarza Stanu
+Jarosław Neneman Podsekretarz Stanu w Ministerstwie Finansów
+Kontakt do opiekuna merytorycznego projektu
+Edyta Białas-Giejbatow Dyrektor Departamentu Podatku Akcyzowego i
+Niektórych Danin Publicznych w Ministerstwie Finansów,
+tel.: 22 694-39-46, e-mail: sekretariatPAD@mf.gov.pl
+=== ŹRÓDŁO: Ocena Skutków Regulacji (OSR) ===
+OCENA SKUTKÓW REGULACJI
+1. Jaki problem jest rozwiązywany?
+Dostępność alkoholu w Polsce jest zbyt duża, stąd wprowadzona w 2022 r. akcyzowa mapa drogowa wymaga aktualizacji.
+Podwyższenie stawek akcyzy na wszystkie napoje alkoholowe ma na celu przede wszystkim ograniczenie spożycia tych
+napojów, a w konsekwencji redukcję negatywnych skutków społecznych, wiążących się ze spożywaniem alkoholu.
+Z roku na rok rośnie siła nabywcza konsumentów. Wraz ze wzrostem średniego wynagrodzenia (wg danych GUS) za
+miesięczną wypłatę można kupić coraz większą ilość napojów alkoholowych. Przykładowo, za przeciętne miesięczne
+wynagrodzenie w 2020 r. można było kupić 201 butelek wódki (0,5 l, 40 %), a w 2025 r. już 252 butelek.
+Fakt wzrostu dostępności ekonomicznej napojów alkoholowych jest powszechnie dostrzegany i krytykowany. Na tle tempa
+zmiany cen żywności i napojów bezalkoholowych, wyrobów tytoniowych, płacy minimalnej i przeciętnego wynagrodzenia
+obserwowany negatywny trend w odniesieniu do napojów alkoholowych z roku na rok pogłębia się. Skumulowana inflacja
+w latach 2022–2026 wyniosła 43 %. Znacznie wyprzedziła więc skumulowane tempo wzrostu stawek akcyzy na alkohol,
+które zgodnie z obowiązującą mapą drogową w tym okresie wynieść miało 33 %.
+W raporcie: Global report on the use of alcohol taxes, 2025 (Globalny raport na temat stosowania podatków od alkoholu,
+2025) WHO ostrzega, że niskie, niekorygowane o inflację podatki sprawiają, że te produkty pozostają przystępne cenowo,
+a systemy ochrony zdrowia zmagają się z chorobami, którym można zapobiec.
+Z powyższych powodów wprowadzona w 2022 r. mapa drogowa wymaga aktualizacji i urealnienia.
+Spożywanie alkoholu jest szkodliwe dla zdrowia, ale także generuje ogromne negatywne skutki w wymiarze, społecznym i
+gospodarczym. Złożoność tego problemu wymaga zestawu uzupełniających się działań, które będą służyć stworzeniu
+środowiska wspierającego ograniczenie szkód związanych z piciem alkoholu. Z tego względu projekt zakłada zwiększenie
+dotacji podmiotowej dla Narodowego Funduszu Zdrowia o środki odpowiadające nadwyżce sumy wpływów z podatku
+akcyzowego od niektórych napojów alkoholowych. W efekcie nastąpi zwiększenie nakładów przeznaczanych na ochronę
+zdrowia. Wysokość zwiększenia dotacji podmiotowej nie będzie wliczana do wysokości środków finansowych
+przeznaczonych na finansowanie ochrony zdrowia, o których mowa w art. 131c ust. 1 ustawy z dnia 27 sierpnia 2004 r. o
+świadczeniach opieki zdrowotnej finansowanych ze środków publicznych.
+2. Rekomendowane rozwiązanie, w tym planowane narzędzia interwencji, i oczekiwany efekt
+Proponuje się aktualizację obecnej mapy drogowej poprzez podwyżkę stawek akcyzy na alkohol etylowy, piwo, wino, napoje
+fermentowane i wyroby pośrednie w 2027 r. w wysokości odpowiadającej stawkom podatku akcyzowego, określonym na ten
+rok w uchwalonej dnia 7 listopada 2025 r. ustawie o zmianie ustawy o podatku akcyzowym, która nie uzyskała podpisu
+Prezydenta Rzeczypospolitej Polskiej.
+Proponowana zmiana stawek akcyzy w obowiązującej do 2027 r. tzw. „akcyzowej mapie drogowej” nie narusza zasady
+zaufania do państwa i do stanowionego przezeń prawa. Dotychczas obowiązujące stawki akcyzy były skalkulowane w oparciu
+o całkowicie inne parametry makroekonomiczne, które nie mogły w okresie, kiedy tworzono obowiązujące regulacje (2021 r.),
+uwzględniać wzrostu inflacji i wynagrodzeń spowodowanych m.in. wybuchem wojny na Ukrainie, realizacją polityki
+przeciwdziałania skutkom COVID-19. Doprowadziło to do sytuacji, że napoje alkoholowe stały się relatywnie tańsze niż
+prognozowane założenia w stosunku do zarobków konsumentów.
+Zasada zaufania do państwa i do stanowionego przezeń prawa nie powinna być traktowana w sposób „sztywny”,
+nieuwzględniający nagłych, nieprzewidzianych zdarzeń rynkowych, które zmieniają w sposób zdecydowany uzgodnione z
+branżą (w tym wypadku branżą napojów alkoholowych), zaplanowane podwyżkami akcyzy cele. Bowiem „akcyzowa mapa
+drogowa” w swoich założeniach miała na celu ograniczenie dostępności cenowej ww. wyrobów. Wzrost inflacji i idący za nią
+wzrost wynagrodzeń zdezaktualizował „akcyzową mapę drogową” przy obecnie obowiązujących, niezmienionych stawkach
+akcyzy. Dlatego konieczna stała się ich aktualizacja w oparciu o nowe skorygowane parametry makroekonomiczne.
+Wobec powyższego, proponuje się podwyżkę stawek akcyzy na alkohol etylowy, piwo, wino, napoje fermentowane i wyroby
+pośrednie w 2027 r.:
+1) na alkohol etylowy:
+– z 8811,00 zł/hl 100 % vol. do 10 109,00 zł/hl 100 % vol.,
+2) na piwo:
+– z 12,04 zł/ hl st. Plato do 13,82 zł/ hl st. Plato,
+3) na wyroby winiarskie, w tym:
+a) na wino i napoje fermentowane:
+– z 245,00 zł/hl do 280,83 zł/hl,
+b) na cydr i perry o mocy do 5 % obj.:
+– z 97,00 zł/hl do 122,71 zł/hl,
+c) na wyroby pośrednie:
+– z 490,00 zł/hl do 562,93 zł/hl.
+W odniesieniu do obecnie uregulowanych stawek akcyzy na 2027 r. na ww. napoje alkoholowe, przewiduje się ich wzrost o
+około 15 %, z tym że w przypadku cydru i perry niskoalkoholowych wzrost ten wyniesie około 26 %, z uwagi na brak
+waloryzacji stawki od 2013 r. Brak aktualizacji stawki akcyzy na cydr i perry o mocy do 5 % obj. doprowadził do zachwiania
+relacji pomiędzy opodatkowaniem poszczególnych kategorii napojów alkoholowych, zwiększając skalę uprzywilejowania tej
+kategorii ponad poziom pierwotnie zamierzony przez ustawodawcę.
+Nowym elementem systemowym jest mechanizm powiązania nadwyżki dochodów z akcyzy od napojów alkoholowych,
+uzyskanej w każdym kolejnym roku budżetowym względem roku 2026 ze zwiększeniem dotacji podmiotowej z budżetu
+państwa dla Narodowego Funduszu Zdrowia na finansowanie świadczeń gwarantowanych, tj. świadczeń opieki zdrowotnej
+finansowanych w całości lub współfinansowanych ze środków publicznych na zasadach i w zakresie określonych w ustawie z
+dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych. Przy czym wysokość
+zwiększenia dotacji podmiotowej nie będzie wliczana do wysokości środków finansowych przeznaczonych na finansowanie
+ochrony zdrowia, o których mowa w art. 131c ust. 1 ww. ustawy. W konsekwencji, projektowana zmiana zwiększy wysokość
+nakładów na zdrowie, w tym na leczenie skutków spożywania alkoholu.
+3. [pominięto: rozwiązania w innych krajach]
+4. Podmioty, na które oddziałuje projekt
+Grupa Wielkość Źródło danych Oddziaływanie
+Podatnicy podatku 2806 Centralny Rejestr Podmiotów Podmioty te będą płaciły
+akcyzowego od Akcyzowych (CRPA) wyższy podatek akcyzowy w
+napojów związku z podwyżką stawki
+alkoholowych na akcyzy na napoje
+19.05.2026 r. alkoholowe
+Konsumenci Brak danych Konsekwencje wyższych
+napojów stawek podatku akcyzowego
+alkoholowych oraz zostaną przeniesione na
+gospodarstwa konsumentów tych
+domowe wyrobów. Wyższe ceny
+detaliczne wyrobów mogą
+wpłynąć docelowo na
+obniżenie konsumpcji, a w
+konsekwencji niższe
+wolumeny sprzedaży
+Narodowy Fundusz 1 Ustawa z dnia 27 sierpnia 2004 r. o Zwiększenie dotacji
+Zdrowia świadczeniach opieki zdrowotnej podmiotowej dla NFZ na
+finansowanych ze środków publicznych finansowanie świadczeń
+gwarantowanych
+5. [pominięto: konsultacje publiczne]
+6. Wpływ na sektor finansów publicznych
+(ceny stałe z …… r.) Skutki w okresie 10 lat od wejścia w życie zmian [mln zł]
+1 2 3 4 5 6 7 8 9 10 Łącznie (0–10)
+2027 2028 2029 2030 2031 2032 2033 2034 2035 2036
+Dochody ogółem 1800 1800 1800 1800 1800 1800 1800 1800 1800 1800 18000
+budżet państwa 400 400 400 400 400 400 400 400 400 400 4000
+JST
+pozostałe jednostki 1400 1400 1400 1400 1400 1400 1400 1400 1400 1400 14000
+(oddzielnie) – NFZ
+Wydatki ogółem
+budżet państwa
+JST
+pozostałe jednostki
+(oddzielnie)
+Saldo ogółem 1800 1800 1800 1800 1800 1800 1800 1800 1800 1800 18000
+budżet państwa 400 400 400 400 400 400 400 400 400 400 4000
+JST
+pozostałe jednostki 1400 1400 1400 1400 1400 1400 1400 1400 1400 1400 14000
+(oddzielnie) – NFZ
+Środki w szacunkowej wysokości 1,4 mld zł z budżetu państwa zostaną przeznaczone na
+Źródła finansowania
+zwiększenie dotacji podmiotowej dla NFZ.
+Dodatkowe
+informacje, w tym W związku z urealnieniem mapy drogowej oszacowane skutki budżetowe obejmują łączne wpływy
+wskazanie źródeł z podatku akcyzowego oraz z podatku od towarów i usług. Oczekiwany skutek budżetowy
+danych i przyjętych do obejmuje wzrost dochodów z napojów alkoholowych (akcyza + VAT).
+obliczeń założeń
+Należy zakładać, że szacunkowe dochody mogą być niższe z powodu m.in. możliwości wzrostu
+szarej strefy, większego niż prognozowany spadku sprzedaży ww. wyrobów akcyzowych,
+wyprodukowania znacznej liczby zapasów przed wprowadzeniem planowanych podwyżek.
+Do obliczeń przyjęto następujące założenia:
+– jako wyjściowe przyjęto dane o ilości podlegających opodatkowaniu napojów alkoholowych w
+2025 r.,
+– zastosowano stawki akcyzy na napoje alkoholowe z uwzględnieniem proponowanej podwyżki
+na 2027 r.,
+– przyjęto spadek sprzedaży alkoholu etylowego w wysokości 9 % r/r, pozostałych napojów
+alkoholowych w wysokości 7 % r/r.
+Wyliczone szacunkowe skutki budżetowe przy wskazanych założeniach w odniesieniu do
+osiągniętych dochodów w 2025 r. z tytułu akcyzy od napojów alkoholowych wynoszą ok.
+1,4 mld zł (z VAT ok. 1,8 mld zł).
+Wykazane saldo szacunkowych wpływów do budżetu uwzględnia przekazanie środków w ramach
+dotacji podmiotowej z budżetu państwa dla Narodowego Funduszu Zdrowia w wysokości
+oszacowanych dochodów z podatku akcyzowego, tj. 1,4 mld zł. W związku z tym po stronie
+budżetu państwa pozostaje kwota 400 mln zł.
+7. Wpływ na konkurencyjność gospodarki i przedsiębiorczość, w tym funkcjonowanie przedsiębiorców oraz na
+rodzinę, obywateli i gospodarstwa domowe
+Skutki
+Czas w latach od wejścia w życie 1 2 3 5 10 Łącznie (0-10)
+zmian
+W ujęciu duże
+pieniężnym przedsiębiorst
+(w mln zł, wa
+ceny stałe z sektor mikro-,
+…… r.) małych i
+średnich
+przedsiębiorst
+w
+rodzina, -1800 -1800 -1800 -1800 -1800 -18000
+obywatele
+oraz
+gospodarstwa
+domowe
+(dodaj/usuń)
+W ujęciu duże Podwyższenie stawek akcyzy na napoje alkoholowe co do zasady nie będzie skutkowało
+niepieniężnym przedsiębiorst zwiększeniem obciążeń administracyjnych ani innych obciążeń o charakterze
+wa niepieniężnym dla przedsiębiorców.
+Projektowana regulacja nie wpływa na obowiązki podmiotów wynikające z przepisów
+akcyzowych. W szczególności nie powoduje zmian w zakresie rejestracji w Centralnym
+Rejestrze Podmiotów Akcyzowych (CRPA), zasad wydawania/zmiany zezwoleń
+akcyzowych, prowadzenia ewidencji i dokumentacji, zasad składania deklaracji
+podatkowych, stosowania procedur związanych z przemieszczaniem wyrobów
+akcyzowych z wykorzystaniem systemu EMCS, zarówno w obrocie krajowym, jak i
+wewnątrzwspólnotowym, niezależnie od rodzaju przemieszczenia (w procedurze
+zawieszenia poboru akcyzy i poza tą procedurą).
+Wpływ projektowanej regulacji może wystąpić w zakresie wysokości zabezpieczeń
+akcyzowych składanych przez podmioty obowiązane do ich złożenia. W związku z
+podwyższeniem stawek akcyzy, w niektórych przypadkach może zaistnieć konieczność
+dostosowania wysokości tych zabezpieczeń. Ponadto, w związku z tym, że w
+zezwoleniach akcyzowych wskazuje się formę i termin obowiązywania zabezpieczenia
+akcyzowego, zmiana tego zabezpieczenia może wiązać się z koniecznością zmiany
+zezwolenia.
+Poza koniecznością poniesienia wyższych obciążeń podatkowych wynikających z
+podwyższenia stawek akcyzy oraz ewentualnego dostosowania wysokości zabezpieczeń
+akcyzowych, projekt nie nakłada na przedsiębiorców nowych obowiązków
+administracyjnych ani informacyjnych.
+Wyższe ceny napojów alkoholowych mogą wpłynąć docelowo na obniżenie konsumpcji,
+a w konsekwencji niższe wolumeny sprzedaży tych wyrobów.
+sektor mikro-, Podwyższenie stawek akcyzy na napoje alkoholowe co do zasady nie będzie skutkowało
+małych i zwiększeniem obciążeń administracyjnych ani innych obciążeń o charakterze
+średnich niepieniężnym dla przedsiębiorców.
+przedsiębiorst
+w Projektowana regulacja nie wpływa na obowiązki podmiotów wynikające z przepisów
+akcyzowych. W szczególności nie powoduje zmian w zakresie rejestracji w Centralnym
+Rejestrze Podmiotów Akcyzowych (CRPA), zasad wydawania/zmiany zezwoleń
+akcyzowych, prowadzenia ewidencji i dokumentacji, zasad składania deklaracji
+podatkowych, stosowania procedur związanych z przemieszczaniem wyrobów
+akcyzowych z wykorzystaniem systemu EMCS, zarówno w obrocie krajowym, jak i
+wewnątrzwspólnotowym, niezależnie od rodzaju przemieszczenia (w procedurze
+zawieszenia poboru akcyzy i poza tą procedurą).
+Wpływ projektowanej regulacji może wystąpić w zakresie wysokości zabezpieczeń
+akcyzowych składanych przez podmioty obowiązane do ich złożenia. W związku z
+podwyższeniem stawek akcyzy, w niektórych przypadkach może zaistnieć konieczność
+dostosowania wysokości tych zabezpieczeń. Ponadto, w związku z tym, że w
+zezwoleniach akcyzowych wskazuje się formę i termin obowiązywania zabezpieczenia
+akcyzowego, zmiana tego zabezpieczenia może wiązać się z koniecznością zmiany
+zezwolenia.
+Poza koniecznością poniesienia wyższych obciążeń podatkowych wynikających z
+podwyższenia stawek akcyzy oraz ewentualnego dostosowania wysokości zabezpieczeń
+akcyzowych, projekt nie nakłada na przedsiębiorców nowych obowiązków
+administracyjnych ani informacyjnych.
+Wyższe ceny napojów alkoholowych mogą jednak wpłynąć docelowo na obniżenie
+konsumpcji, a w konsekwencji niższe wolumeny sprzedaży tych wyrobów.
+Przedsiębiorcy prowadzący sprzedaż detaliczną używek objętych projektowaną regulacją
+mogą zauważyć obniżenie popytu na te wyroby.
+rodzina, Należy spodziewać się wyższych wydatków w przypadku gospodarstw domowych, w
+obywatele których są nabywane i konsumowane napoje alkoholowe. W związku z tym należy liczyć
+oraz się ze stopniową rezygnacją z konsumpcji wyżej opodatkowanych, a co za tym idzie
+gospodarstwa droższych, napojów alkoholowych. Brak wpływu na osoby niepełnosprawne i starsze.
+domowe
+(dodaj/usuń)
+Niemierzalne (dodaj/usuń)
+(dodaj/usuń)
+Dodatkowe Zwiększenie obciążeń, w tym dla mikro-, małych i średnich przedsiębiorców, w zakresie podatku
+informacje, w tym akcyzowego z uwagi na wzrost opodatkowania akcyzą napojów alkoholowych. W przypadku
+wskazanie źródeł przeniesienia przez podmioty obciążeń fiskalnych w zakresie podatku akcyzowego na
+danych i przyjętych do konsumentów, prawdopodobny jest następujący wzrost cen wyrobów akcyzowych.
+obliczeń założeń Prognozowana cena po wzroście akcyzy o 20%
+cena w zł
+wyrób przed podwyżką po podwyżce zmiana ceny w %
+wódka 0,5 l 40 % 35,35 39,58 11,96
+piwo 12,5 stopni Plato 4,1 4,28 4,41
+wino 0,75 l 26,3 26,74 1,68
+Porto 0,75 l 30 30,88 2,95
+Wg danych własnych Ministerstwa Finansów dot. cen z maja 2026 r.
+8. Zmiana obciążeń regulacyjnych (w tym obowiązków informacyjnych) wynikających z projektu
+nie dotyczy
+Wprowadzane są obciążenia poza bezwzględnie tak
+wymaganymi przez UE (szczegóły w odwróconej nie
+tabeli zgodności). nie dotyczy
+zmniejszenie liczby dokumentów zwiększenie liczby dokumentów
+zmniejszenie liczby procedur zwiększenie liczby procedur
+skrócenie czasu na załatwienie sprawy wydłużenie czasu na załatwienie sprawy
+inne: inne:
+Wprowadzane obciążenia są przystosowane do ich Tak
+elektronizacji. nie
+nie dotyczy
+Zmiany stawek akcyzy są wprowadzane regularnie w systemach IT, bez ponoszenia dodatkowych kosztów i nie wymagają
+modyfikacji funkcjonujących w obszarze akcyzowym systemów: EMCS PL2, SZPROT PLUS, ZEFIR2.
+9. Wpływ na rynek pracy
+Zakres projektowanej nowelizacji nie wpłynie na rynek pracy.
+10. Wpływ na pozostałe obszary
+środowisko naturalne demografia informatyzacja
+sytuacja i rozwój mienie państwowe zdrowie
+regionalny inne:
+sądy powszechne,
+administracyjne lub
+wojskowe
+Wpływ projektowanych zmian na zdrowie publiczne ma charakter dwutorowy – działa zarówno
+prewencyjnie (poprzez mechanizmy ekonomiczne), jak i naprawczo (poprzez bezpośrednie zasilenie
+systemu leczenia. Wyższa cena zmniejsza ogólną konsumpcję alkoholu w społeczeństwie. Jest to
+Omówienie wpływu
+najskuteczniejszy mechanizm chroniący grupy najbardziej wrażliwe ekonomicznie – w tym
+młodzież. Mniejsza konsumpcja to automatycznie mniej nowych przypadków zatruć, uzależnień oraz
+wypadków i aktów przemocy pod wpływem alkoholu.
+11. Planowane wykonanie przepisów aktu prawnego
+Projektowana ustawa wejdzie w życie z dniem 1 stycznia 2027 r.
+12. W jaki sposób i kiedy nastąpi ewaluacja efektów projektu oraz jakie mierniki zostaną zastosowane?
+Efekty regulacji wynikające z nowelizacji ustawy o podatku akcyzowym będą na bieżąco monitorowane dynamiką dochodów
+z akcyzy od napojów alkoholowych, a także statystykami dotyczącymi wysokości konsumpcji napojów alkoholowych.
+=== KONIEC ŹRÓDEŁ. Odpowiedz teraz jednym obiektem JSON według FORMATU ODPOWIEDZI. ===

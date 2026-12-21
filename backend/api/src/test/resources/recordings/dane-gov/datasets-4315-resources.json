@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "id": "2912714",
+      "type": "resource",
+      "attributes": {
+        "title": "szeregi czasowe_ finanse publiczne",
+        "format": "xlsx",
+        "data_date": "2026-11-02",
+        "modified": "2026-11-02T14:05:14Z",
+        "link": "https://api.dane.gov.pl/media/resources/20261102/Szeregi_czasowe__finanse_publiczne.xlsx",
+        "download_url": "https://api.dane.gov.pl/resources/2912714,szeregi-czasowe_-finanse-publiczne/file",
+        "file_size": 135323
+      }
+    }
+  ],
+  "meta": {
+    "count": 1
+  }
+}

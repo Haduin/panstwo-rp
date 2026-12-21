@@ -6,16 +6,16 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import pl.panstworp.domain.LegalAct
 import pl.panstworp.importcore.RawFetcher
-import pl.panstworp.importcore.addError
+import pl.panstworp.importcore.recordOrNull
 import pl.panstworp.importcore.progress
 import pl.panstworp.importcore.str
 import pl.panstworp.importsejm.SEJM
 import pl.panstworp.importsejm.SejmImport
-import pl.panstworp.persistence.ImportRuns
-import pl.panstworp.persistence.LegalActSource
-import pl.panstworp.persistence.Processes
-import pl.panstworp.persistence.RawResponses
-import pl.panstworp.persistence.StoredJson
+import pl.panstworp.persistence.repositories.ImportRunRepository
+import pl.panstworp.persistence.repositories.LegalActSource
+import pl.panstworp.persistence.repositories.ProcessRepository
+import pl.panstworp.persistence.repositories.RawResponseRepository
+import pl.panstworp.persistence.repositories.StoredJson
 import java.time.Clock
 import java.time.LocalDate
 import org.slf4j.LoggerFactory
@@ -29,9 +29,9 @@ const val ELI = "eli"
  */
 class EliImport(
     private val fetcher: RawFetcher,
-    private val raw: RawResponses,
-    private val processes: Processes,
-    private val runs: ImportRuns,
+    private val raw: RawResponseRepository,
+    private val processes: ProcessRepository,
+    private val runs: ImportRunRepository,
     private val baseUrl: String = "https://api.sejm.gov.pl",
     private val clock: Clock = Clock.systemUTC(),
 ) {
@@ -54,7 +54,7 @@ class EliImport(
         for ((i, entry) in laws.entries.withIndex()) {
             val (number, eli) = entry
             log.progress("Ustawy z adresem ELI", i + 1, laws.size)
-            try {
+            runs.recordOrNull(log, runId, "druk $number", prefix = "ELI: ") {
                 fetched[eli]?.let { stored ->
                     val inForce = stored.str("entryIntoForce")?.let(LocalDate::parse)?.let { it <= today } == true
                     if (stored.refs(AMENDED).isEmpty() || !inForce) fetched.remove(eli)
@@ -62,53 +62,43 @@ class EliImport(
                 for (ref in act(eli).refs(AMENDED)) {
                     act(ref.id).refs(CONSOLIDATED_FOR).firstOrNull()?.let { act(it.id) }
                 }
-            } catch (e: Exception) {
-                runs.addError(log, runId, "druk $number", e, prefix = "ELI: ")
             }
         }
         val texts = billTexts(term)
         for ((i, entry) in texts.entries.withIndex()) {
             val (number, text) = entry
             log.progress("Akty przywołane w projektach", i + 1, texts.size)
-            try {
+            runs.recordOrNull(log, runId, "druk $number", prefix = "ELI (akty przywołane): ") {
                 for (address in citedAddresses(text)) {
                     act(address).refs(CONSOLIDATED_FOR).firstOrNull()?.let { act(it.id) }
                 }
-            } catch (e: Exception) {
-                runs.addError(log, runId, "druk $number", e, prefix = "ELI (akty przywołane): ")
             }
         }
     }
 
     /** Wyprowadza ustawy i akty zmieniane z najnowszych zapisanych odpowiedzi; zwraca liczbę ustaw. */
-    fun derive(runId: Long?, term: Int): Int {
+    suspend fun derive(runId: Long?, term: Int): Int {
         val acts = raw.latestJson(ELI, "act/").associateBy { it.resource.removePrefix("act/") }
-        var count = 0
-        for ((number, eli) in processes.eliAddresses(term)) {
-            val law = acts[eli] ?: continue
-            try {
+        val count = processes.eliAddresses(term).count { (number, eli) ->
+            val law = acts[eli] ?: return@count false
+            runs.recordOrNull(log, runId, "druk $number", prefix = "wyprowadzenie ELI: ") {
                 val amended = parse(law).refs(AMENDED).map { ref ->
                     val target = resolveConsolidated(acts[ref.id] ?: error("brak odpowiedzi ELI dla aktu ${ref.id}"), acts)
                     target.toSource() to ref.date
                 }
                 processes.saveLaw(term, number, law.toSource(), amended)
-                count++
-            } catch (e: Exception) {
-                runs.addError(log, runId, "druk $number", e, prefix = "wyprowadzenie ELI: ")
-            }
+            } != null
         }
         for ((number, text) in billTexts(term)) {
-            try {
+            runs.recordOrNull(log, runId, "druk $number", prefix = "wyprowadzenie aktów przywołanych: ") {
                 processes.saveCitations(term, number, resolveCited(citedAddresses(text), acts).map { it.toSource() })
-            } catch (e: Exception) {
-                runs.addError(log, runId, "druk $number", e, prefix = "wyprowadzenie aktów przywołanych: ")
             }
         }
         return count
     }
 
     /** Teksty projektów bez adresu ELI: numer druku → tekst (ustawa ogłoszona bierze akty z ELI, nie z tekstu). */
-    private fun billTexts(term: Int): Map<String, String> {
+    private suspend fun billTexts(term: Int): Map<String, String> {
         val withoutEli = processes.numbersWithoutEli(term)
         return raw.latestFiles(SEJM, SejmImport.billTextResource(term, ""))
             .map { it.resource.substringAfterLast('/') to it }

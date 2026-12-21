@@ -1,0 +1,97 @@
+.hemicycle {
+  display: grid;
+  gap: var(--spacing-3);
+  max-width: 45rem;
+  margin: 0;
+}
+
+.hemicycle svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* znaczniki jak w pasku głosów: za pełne, przeciw kreskowane, wstrzymał się jasne, nieobecny pusty obrys */
+.hemicycle circle {
+  stroke: var(--color-text-primary);
+  stroke-width: 0.002;
+}
+
+.hemicycle circle[data-vote='yes'],
+.hemicycle circle[data-vote='on_list'] {
+  fill: var(--color-accent);
+}
+
+.hemicycle circle[data-vote='abstain'] {
+  fill: var(--prp-vote-abstain);
+}
+
+.hemicycle circle[data-vote='absent'],
+.hemicycle circle[data-vote='other'] {
+  fill: var(--color-background-body);
+  stroke: var(--color-text-secondary);
+}
+
+/* pusty obrys na sali: stała grubość w pikselach, bo w skali rysunku na telefonie ma ułamek piksela */
+.hemicycle > svg circle[data-vote='absent'],
+.hemicycle > svg circle[data-vote='other'] {
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.hemicycle-border {
+  stroke: var(--color-text-primary);
+  stroke-width: 0.008;
+}
+
+.hemicycle-label {
+  fill: var(--color-text-primary);
+  font-size: 0.075px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.hemicycle-hatch {
+  fill: var(--prp-vote-against);
+}
+
+.hemicycle-hatch-bg {
+  fill: var(--color-background-body);
+}
+
+.hemicycle-legend,
+.hemicycle-clubs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.hemicycle-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+/* w legendzie znacznik większy, więc obrys grubszy niż na sali */
+.hemicycle-legend svg {
+  width: 16px;
+}
+
+.hemicycle-legend circle {
+  stroke-width: 0.15;
+}
+
+.hemicycle-clubs span {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* na telefonie podpisy w rysunku byłyby mniejsze niż 9 px; kolejność klubów podaje lista pod rysunkiem */
+@media (max-width: 35.99rem) {
+  .hemicycle-label {
+    display: none;
+  }
+}

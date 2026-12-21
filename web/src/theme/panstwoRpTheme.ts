@@ -173,6 +173,8 @@ export const panstwoRpTheme = defineTheme({
       base: { fontSize: 'var(--text-body-size)' },
       'status:info': { backgroundColor: 'var(--color-background-muted)', color: 'var(--color-text-primary)' },
     },
+    // bez cieni (propozycja A) popover odcina się od treści ramką jak komunikat
+    popover: { base: { border: '2px solid var(--color-text-primary)' } },
     'empty-state-title':{ base: { alignSelf: 'flex-start', textAlign: 'start' } },
     'empty-state-description': { base: { alignSelf: 'flex-start', textAlign: 'start' } },
   },

@@ -1,0 +1,82 @@
+{
+ "count": 1,
+ "offset": 2,
+ "totalCount": 3,
+ "searchQuery": {
+  "comparator": {
+   "column": "publisher",
+   "dir": "asc"
+  },
+  "dateEffectType": "NONE",
+  "dateType": "NONE",
+  "exile": false,
+  "keyword": [],
+  "position": -1,
+  "pubDateType": "NONE",
+  "publisher": "MP",
+  "publisherName": "Monitor Polski",
+  "statusInForce": false,
+  "title": "postanowienie prezydenta",
+  "type": [],
+  "volume": -1,
+  "year": 2025
+ },
+ "items": [
+  {
+   "address": "WMP20250000689",
+   "announcementDate": "2025-07-24",
+   "changeDate": "2025-07-25T11:23:33",
+   "displayAddress": "M.P. 2025 poz. 689",
+   "pos": 689,
+   "promulgation": "2025-07-24",
+   "publisher": "MP",
+   "status": "akt indywidualny",
+   "textHTML": false,
+   "textPDF": true,
+   "title": "Postanowienie Prezydenta Rzeczypospolitej Polskiej z dnia 24 lipca 2025 r. nr 1131.27.2025 o zmianie w składzie Rady Ministrów",
+   "type": "Postanowienie",
+   "volume": 0,
+   "year": 2025,
+   "authorizedBody": [],
+   "directives": [],
+   "entryIntoForce": "2025-07-24",
+   "inForce": "IN_FORCE",
+   "keywords": [
+    "ministrowie"
+   ],
+   "keywordsNames": [
+    "Rada Ministrów"
+   ],
+   "obligated": [],
+   "previousTitle": [],
+   "prints": [],
+   "references": {
+    "Podstawa prawna": [
+     {
+      "id": "DU/1997/483"
+     }
+    ],
+    "Podstawa prawna z art.": [
+     {
+      "id": "DU/1997/483",
+      "art": "art. 161"
+     }
+    ]
+   },
+   "releasedBy": [
+    "PREZYDENT RZECZYPOSPOLITEJ POLSKIEJ"
+   ],
+   "texts": [
+    {
+     "fileName": "M20250689.pdf",
+     "type": "O"
+    },
+    {
+     "fileName": "M20250689.pdf",
+     "type": "I"
+    }
+   ],
+   "ELI": "MP/2025/689"
+  }
+ ]
+}

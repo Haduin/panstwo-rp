@@ -11,7 +11,7 @@ Strona ustawy lub projektu (`/ustawy/{nr druku}`) zaczyna się od statusu, dat i
 - Przebieg prac: etapy w Sejmie, Senacie, u Prezydenta i w Dzienniku Ustaw, z zaznaczonym miejscem „tu jest teraz”, powrotami do komisji, sprawozdaniami komisji i wynikami głosowań.
 - Głosowanie nad całością: wynik trzeciego czytania, wynik według klubów i głosy imienne, z linkiem do pełnej strony głosowania.
 - Na co wpływa: dla ustawy ogłoszonej lista ustaw, które zmienia, z datą wejścia zmiany w życie i liczbą aktów wykonawczych oraz orzeczeń TK zmienianej ustawy. Dla projektu zamiast tego „akty przywołane” w tekście, oznaczone jako niepotwierdzone, bo projekt może akt tylko wspominać, a nie zmieniać.
-- Wpływ na budżet według rządu (OSR): tabela z oceny skutków regulacji, w mln zł na 10 lat, oznaczona jako prognoza. Jest tylko dla projektów rządowych; gdy OSR nie ma tabeli, strona to mówi.
+- Wpływ na budżet według rządu (OSR): tabela z oceny skutków regulacji, w mln zł na 10 lat, oznaczona jako prognoza. Druki z tabelą w tys. zł są przeliczane na mln zł. Gdy druk nie wypełnił kolumny „Łącznie”, pokazujemy w niej sumę lat. Tabela jest tylko dla projektów rządowych; gdy OSR nie ma tabeli, strona to mówi.
 - Analiza AI: na razie tylko zapowiedź.
 
 ## Skąd są dane
@@ -30,7 +30,7 @@ Strona ustawy lub projektu (`/ustawy/{nr druku}`) zaczyna się od statusu, dat i
 ## Czego nie ma i dlaczego
 
 - Po poprawkach Senatu, gdy ustawa wraca do Sejmu, status pokazuje „w Sejmie”. Projekt wycofany ma status „odrzucony”.
-- Parser OSR myli się przy kwotach zapisanych ze spacją tysięcy (np. „1 800” czyta jako dwie liczby).
+- Parser OSR myli się, gdy tabela w PDF ma komórkę rozbitą na kilka linii albo przesunięte kolumny. Część rządowych druków ma przez to kwoty w złych latach. Import zapisuje wtedy ostrzeżenie, ale tabela i tak trafia na stronę.
 - Liczba aktów wykonawczych i orzeczeń TK zmienianej ustawy jest z dnia pierwszego pobrania i potem się nie odświeża. Tak samo PDF i DOCX druku.
 - Akty przywołane obejmują tylko Dziennik Ustaw i pomijają kolejne pozycje wymienione po „i”.
 - Projekty, które mają tylko PDF (część poselskich), nie mają listy aktów przywołanych.

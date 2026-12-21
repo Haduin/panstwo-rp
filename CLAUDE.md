@@ -107,13 +107,9 @@ Szczegóły w `docs/koncepcja-prawo-jak-git.md`. W skrócie:
 ## TODO
 
 ### Parser OSR (skutki ustaw dla budżetu)
-- [ ] Pobierać z API Sejmu rządowe projekty ustaw (`/sejm/term{N}/prints`, tytuł zaczyna się od „Rządowy projekt ustawy”); kadencja jako parametr.
-- [ ] Ściągać PDF druku (`/prints/{nr}/{nr}.pdf`) i zamieniać na tekst przez `pdftotext -layout`.
-- [ ] Znajdować sekcję „OCENA SKUTKÓW REGULACJI”, pkt 6 „Wpływ na sektor finansów publicznych”, i parsować tabelę: lata (0–10, nagłówek z rokiem), wiersze dochody/wydatki/saldo × budżet państwa/JST/pozostałe jednostki (np. NFZ), kwoty w mln zł, kolumna „Łącznie”.
-- [ ] Zapisywać też tekst „Źródła finansowania” i „Dodatkowe informacje… założenia”, bo to kontekst dla analizy AI.
-- [ ] Obsłużyć przypadki brzegowe: puste wiersze (brak skutków), OSR bez tabeli („projekt nie wpływa na…”), tabela łamana na dwie strony, starsze formaty OSR.
-- [ ] Samokontrola: dla każdego wiersza suma lat = „Łącznie”; saldo = dochody − wydatki.
-- [ ] Przetestować na kilku drukach (punkt startowy: nr 3136, akcyza na alkohol, sprawdzony ręcznie) i na projektach z poprzednich kadencji.
+Działa w `import-sejm` (`OsrParser`, opis w README modułu): PDF druku rządowego, `pdftotext -layout`, tabela pkt 6 czytana po położeniu kolumn (tys. zł → mln zł, wiersze łamane, pusta „Łącznie” = suma lat), tekst pkt 6 jako kontekst, samokontrola sum i salda jako ostrzeżenia importu. Zostało:
+- [ ] Tabele, w których `pdftotext` rozbija komórkę na kilka linii albo przesuwa kolumny (na próbce 45 druków z 2026-12-16 poprawne 19): dziś trafiają na stronę z ostrzeżeniem; rozważyć stan „tabela nieczytelna” zamiast złych kwot.
+- [ ] Przetestować na projektach z poprzednich kadencji (starsze formaty OSR).
 - [ ] Powiązać druk z ustawą uchwaloną (proces legislacyjny / ELI), bo OSR dotyczy projektu, a wersja uchwalona może się różnić (poprawki Sejmu i Senatu).
 - [ ] Porównanie „prognoza OSR a wykonanie”: zestawić prognozę z wykonaniem dochodów/wydatków z MF (zbiór 163) dla właściwego podatku lub działu w kolejnych latach.
 

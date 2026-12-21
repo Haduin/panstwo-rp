@@ -14,6 +14,12 @@ import org.koin.ktor.ext.getKoin
 import org.testcontainers.postgresql.PostgreSQLContainer
 import pl.panstworp.importbudget.TrezorImport
 import pl.panstworp.persistence.database.DatabaseConfig
+import pl.panstworp.persistence.database.SCHEMA
+import pl.panstworp.persistence.repositories.JstTaxShare
+import pl.panstworp.persistence.repositories.PublicFinanceRepository
+import java.math.BigDecimal
+import java.sql.Connection
+import java.sql.DriverManager
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -99,6 +105,78 @@ class BudgetImportApiTest {
         val reports = source.requested.filter { "sprawozdania" in it }
         assertEquals(2, reports.size)
         assertTrue(reports.all { "miesiac=10" in it })
+    }
+
+    @Test
+    fun `every revenue source code is in the recorded Trezor dictionary for each year it is mapped, including the 2027 classification`() = testApplication {
+        application { module(dbConfig, RecordedSourceClient.trezor2026(), DURING_2026) }
+        client.post("/api/import-runs?source=budget&year=2026")
+        assertEquals(emptyList(), awaitFinishedRun(client).errors)
+
+        // No HTTP route exposes the map, so it is checked against the stored dictionaries in SQL.
+        connect().use { db ->
+            val unmatched = db.query(
+                """
+                SELECT m.source, k.kind, k.code, y
+                FROM budget_revenue_source_map m
+                         CROSS JOIN generate_series(m.year_from, coalesce(m.year_to, 2027)) y
+                         CROSS JOIN LATERAL (VALUES ('chapters', m.chapter), ('paragraphs', m.paragraph)) k (kind, code)
+                WHERE k.code IS NOT NULL
+                  AND NOT EXISTS (SELECT 1
+                                  FROM budget_classification c
+                                  WHERE c.kind = k.kind
+                                    AND c.code = k.code
+                                    AND c.valid_from <= make_date(y, 12, 31)
+                                    AND (c.valid_to IS NULL OR c.valid_to >= make_date(y, 1, 1))
+                                    AND c.name ILIKE CASE
+                                                         WHEN m.source LIKE '%jst_share' AND k.kind = 'chapters' THEN 'Udziały%'
+                                                         WHEN m.source = 'vat' THEN '%towarów i usług%'
+                                                         WHEN m.source = 'excise' THEN '%akcyzow%'
+                                                         WHEN m.source LIKE 'cit%' THEN '%osób prawnych%'
+                                                         ELSE '%osób fizycznych%' END)
+                ORDER BY 1, 2, 3, 4
+                """
+            )
+            assertEquals(emptyList(), unmatched, "kod źródła dochodu bez pasującego wpisu w słowniku w danym roku")
+        }
+    }
+
+    @Test
+    fun `items with the 2027 paragraphs get the same revenue sources and local government shares as before`() = testApplication {
+        lateinit var koin: Koin
+        application {
+            module(dbConfig, RecordedSourceClient.trezor2026(), DURING_2026)
+            koin = getKoin()
+        }
+        client.post("/api/import-runs?source=budget&year=2026")
+        assertEquals(emptyList(), awaitFinishedRun(client).errors)
+
+        // Trezor has no 2027 reports yet, so the rows are made up: chapter, paragraph with the financing digit, amount.
+        connect().use { db ->
+            db.createStatement().executeUpdate(
+                """
+                INSERT INTO budget_item (report, year, month, disposer_id, aggregate, part, division, chapter, paragraph, plan, executed, raw_response_id)
+                SELECT 'rb27', 2027, 3, 1, false, '77', '756', t.chapter, t.paragraph, 0, t.executed, (SELECT min(id) FROM raw_response)
+                FROM (VALUES ('75652', '1010', 100), ('75610', '1060', 50), ('75603', '1200', 40), ('75601', '1100', 80),
+                             ('75621', '1190', -30), ('75634', '1190', -1), ('75640', '1220', -10),
+                             ('75601', '1180', 2), ('75652', '0140', 3)) t (chapter, paragraph, executed)
+                """
+            )
+            assertEquals(
+                listOf("cit 40.00", "cit_jst_share -10.00", "excise 50.00", "other 5.00", "pit 80.00", "pit_jst_share -31.00", "vat 100.00"),
+                db.query("SELECT source, executed FROM budget_revenue_by_source WHERE year = 2027 ORDER BY source"),
+                "odsetki (118) i wygasły paragraf 014 to inne dochody",
+            )
+            assertEquals(
+                listOf("cit cities_with_county_rights -10.00", "pit metropolitan_union -1.00", "pit municipalities -30.00"),
+                db.query("SELECT tax, level, executed FROM budget_jst_tax_share WHERE year = 2027 ORDER BY tax, level"),
+            )
+        }
+        // The self-check against the MF series leaves the metropolitan union out.
+        assertEquals(
+            listOf(JstTaxShare(2027, 3, "cit", BigDecimal("-10.00")), JstTaxShare(2027, 3, "pit", BigDecimal("-30.00"))),
+            koin.get<PublicFinanceRepository>().stateBudgetJstTaxShares().filter { it.year == 2027 },
+        )
     }
 
     @Test
@@ -211,6 +289,12 @@ class BudgetImportApiTest {
         val transfers = client.get("/api/budget/2025/transfers")
         assertEquals(HttpStatusCode.NotFound, transfers.status)
         Contract.assertResponseMatches(client, "GET", "/api/budget/2025/transfers", transfers)
+    }
+
+    private fun connect() = DriverManager.getConnection(postgres.jdbcUrl, postgres.username, postgres.password).also { it.schema = SCHEMA }
+
+    private fun Connection.query(sql: String) = createStatement().executeQuery(sql).use { r ->
+        buildList { while (r.next()) add((1..r.metaData.columnCount).joinToString(" ") { r.getString(it) }) }
     }
 
     private fun assertAmounts(plan: Double, executed: Double, actual: BudgetAmounts, what: String = "") {

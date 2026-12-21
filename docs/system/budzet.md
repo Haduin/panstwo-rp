@@ -25,6 +25,7 @@ Inflacja: wskaźnik cen towarów i usług konsumpcyjnych (CPI) z Banku Danych Lo
 ## Jak to się łączy
 
 - Udziały samorządów w PIT i CIT pochodzą z tego samego sprawozdania Rb-27 co reszta dochodów: budżet państwa księguje je jako pomniejszenie swoich dochodów. Od 2025 r. udział samorządów w PIT jest dużo większy. Do udziałów nie liczymy 1,5% dla organizacji pożytku publicznego ani ulgi na dzieci; te kwoty zostają we wpływach PIT.
+- Od 2027 r. Ministerstwo Finansów zmienia kody, pod którymi księguje podatki. Serwis przypisuje VAT, akcyzę, CIT, PIT i udziały samorządów według kodów obowiązujących w danym roku, więc lata przed zmianą i po niej można porównywać. Nazwy działów też są z danego roku.
 - Plan jest tylko dla kwoty, która zostaje w budżecie państwa. Ministerstwo Finansów nie podaje planu wpływów ani planu udziałów.
 - Przekazy do funduszy i samorządów to strona „wypływu” z budżetu. Ile te jednostki mają łącznie, budżet państwa nie pokazuje.
 - Budżet nie jest jeszcze połączony z ustawami: prognoza z OSR nie prowadzi do wykonania.
@@ -33,12 +34,14 @@ Inflacja: wskaźnik cen towarów i usług konsumpcyjnych (CPI) z Banku Danych Lo
 ## Czego nie ma i dlaczego
 
 - Raz pobrany miesiąc nie jest pobierany ponownie, więc późniejsze korekty MF do nas nie trafiają.
-- Przypisanie przekazów do funduszy i samorządów opiera się na klasyfikacji budżetowej 2026. Od 2027 r. wymaga sprawdzenia.
+- Przypisanie przekazów do funduszy i samorządów opiera się na klasyfikacji budżetowej 2026. Od 2027 r. te same kody znaczą co innego, więc bez poprawki sekcja za 2027 r. pokaże złe kwoty.
+- Przypisanie podatków od 2027 r. opiera się na opisach kodów w słowniku Ministerstwa. Na prawdziwych danych sprawdzimy je, gdy wyjdzie pierwsze sprawozdanie za 2027 r. (luty lub marzec 2027).
 - Finanse samorządów są pokazane razem, bez podziału na gminy. Nie ma finansów NFZ, ZUS ani długu publicznego.
 - W cenach stałych jest tylko „Budżet państwa w latach”. PIT i CIT, działy i samorządy pokazujemy nominalnie.
 
 ## Ostatnie zmiany
 
+- [Nowe kody podatków od 2027 r.](zmiany/27-klasyfikacja-2027.md) (#27)
 - [Budżet państwa w cenach stałych](zmiany/87-budzet-na-tle-inflacji.md) (#87)
 - [Samorządy na stronie budżetu](zmiany/79-sekcja-samorzady.md) (#79)
 - [PIT i CIT: ile wpływa, a ile zostaje państwu](zmiany/64-pit-cit-brutto.md) (#64)

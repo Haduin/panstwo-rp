@@ -5,7 +5,6 @@ import org.jetbrains.exposed.v1.jdbc.*
 import pl.panstworp.domain.PublicFinanceValue
 import pl.panstworp.persistence.database.dbQuery
 import pl.panstworp.persistence.tables.*
-import java.math.BigDecimal
 
 class ExposedPublicFinanceRepository(private val db: Database) : PublicFinanceRepository {
     override suspend fun replaceAll(values: List<PublicFinanceValue>, rawResponseId: Long) {
@@ -45,22 +44,13 @@ class ExposedPublicFinanceRepository(private val db: Database) : PublicFinanceRe
     }
 
     override suspend fun stateBudgetJstTaxShares(): List<JstTaxShare> = db.dbQuery {
-        val b = BudgetItemTable
-        val sum = b.executed.sum()
-        b.select(b.year, b.month, b.paragraph, sum)
-            .where {
-                (b.report eq "rb27") and not(b.aggregate) and (b.month inList listOf(3, 6, 9, 12)) and
-                    (b.chapter inList JST_SHARE_CHAPTERS) and ((b.paragraph like "001%") or (b.paragraph like "002%"))
-            }
-            .groupBy(b.year, b.month, b.paragraph)
-            .groupBy({ Triple(it[b.year], it[b.month], if (it[b.paragraph].startsWith("001")) "pit" else "cit") }, { it.required(sum) })
-            .map { (key, sums) -> JstTaxShare(key.first, key.second, key.third, sums.reduce(BigDecimal::add)) }
-            .sortedWith(compareBy({ it.year }, { it.month }, { it.tax }))
-    }
-
-    private companion object {
-        // gminy, powiaty, województwa, miasta na prawach powiatu (od 2025); bez metropolii (75634), której MF nie liczy do JST w szeregach:
-        // różnica PIT 2018–2025 to dokładnie 75634 (np. 2025: 0,615 mld zł)
-        val JST_SHARE_CHAPTERS = listOf("75621", "75622", "75623", "75640")
+        val v = BudgetJstTaxShareView
+        val sum = v.executed.sum()
+        v.select(v.year, v.month, v.tax, sum)
+            // bez metropolii (75634), której MF nie liczy do JST w szeregach: różnica PIT 2018–2025 to dokładnie jej udział (np. 2025: 0,615 mld zł)
+            .where { (v.month inList listOf(3, 6, 9, 12)) and (v.level neq "metropolitan_union") }
+            .groupBy(v.year, v.month, v.tax)
+            .orderBy(v.year to SortOrder.ASC, v.month to SortOrder.ASC, v.tax to SortOrder.ASC)
+            .map { JstTaxShare(it[v.year], it[v.month], it[v.tax], it.required(sum)) }
     }
 }

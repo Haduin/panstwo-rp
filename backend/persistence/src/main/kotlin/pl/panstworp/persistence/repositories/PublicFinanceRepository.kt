@@ -19,7 +19,7 @@ interface PublicFinanceRepository {
     suspend fun series(entity: String): PublicFinanceSeries?
 
     /**
-     * Udziały JST w PIT (§ 001x) i CIT (§ 002x) z Rb-27 (rozdziały 75621, 75622, 75623, 75640; bez metropolii 75634, jak w szeregach MF), bez sprawozdań zbiorczych,
+     * Udziały JST w PIT i CIT z Rb-27 (widok `budget_jst_tax_share`, bez metropolii, jak w szeregach MF), bez sprawozdań zbiorczych,
      * dla miesięcy kończących kwartał; tylko okresy, w których są takie pozycje.
      */
     suspend fun stateBudgetJstTaxShares(): List<JstTaxShare>
